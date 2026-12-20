@@ -1,0 +1,184 @@
+/* Gerado por scripts/build-tokens.mjs a partir de design/tokens.json. Não editar. */
+
+:root {
+  --surface: #F5F2EC;
+  --surface-card: #FFFFFF;
+  --ink: #1C1B22;
+  --ink-muted: #625F69;
+  --line: #E9E4DA;
+  --outline: #8C877D;
+  --brand: #1F5F4A;
+  --on-brand: #FFFFFF;
+  --brand-tint: #DDEEE6;
+  --brand-soft: #CFE3D9;
+  --coral: #D4512F;
+  --on-coral: #FFFFFF;
+  --coral-tint: #FCE4DC;
+  --coral-ink: #9A2F12;
+  --amber: #F6C453;
+  --amber-tint: #FBEFC9;
+  --amber-ink: #7A5A00;
+  --violet: #6C63D9;
+  --violet-tint: #E6E4F7;
+  --violet-ink: #3B3790;
+  --blue-tint: #E1ECF7;
+  --blue-ink: #1D4E89;
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface-card);
+  --secondary-foreground: var(--brand);
+  --muted: var(--line);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--brand-tint);
+  --accent-foreground: var(--brand);
+  --destructive: var(--coral-ink);
+  --border: var(--line);
+  --input: var(--outline);
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: var(--amber);
+  --chart-3: var(--violet);
+  --chart-4: var(--coral);
+  --chart-5: var(--blue-ink);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --radius: var(--radius-xl);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-card: var(--surface-card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-outline: var(--outline);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-soft: var(--brand-soft);
+  --color-coral: var(--coral);
+  --color-on-coral: var(--on-coral);
+  --color-coral-tint: var(--coral-tint);
+  --color-coral-ink: var(--coral-ink);
+  --color-amber: var(--amber);
+  --color-amber-tint: var(--amber-tint);
+  --color-amber-ink: var(--amber-ink);
+  --color-violet: var(--violet);
+  --color-violet-tint: var(--violet-tint);
+  --color-violet-ink: var(--violet-ink);
+  --color-blue-tint: var(--blue-tint);
+  --color-blue-ink: var(--blue-ink);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@theme static {
+  --spacing-tap-target: 44px;
+  --spacing-control-height: 56px;
+  --spacing-tabbar-height: 88px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+  --radius-3xl: 22px;
+  --radius-pill: 99px;
+  --shadow-fab: 0 8px 20px rgba(212,81,47,0.4);
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@utility type-display-xl {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+@utility type-display {
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+@utility type-number {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+@utility type-title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@utility type-title-sm {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+@utility type-headline {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+@utility type-body {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+@utility type-caption {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+@utility type-label {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+@utility type-tab {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+}

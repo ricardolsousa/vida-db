@@ -1,0 +1,429 @@
+{
+ "name": "Vida",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Claro"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "surface",
+    "value": "#F5F2EC",
+    "usage": "Fundo de todos os ecrãs. Cartões e barras assentam em surface-card."
+   },
+   {
+    "name": "surface-card",
+    "value": "#FFFFFF",
+    "usage": "Cartões, barra inferior, campos e botões secundários, sobre surface."
+   },
+   {
+    "name": "ink",
+    "value": "#1C1B22",
+    "usage": "Texto principal e títulos sobre surface, surface-card e as cores -tint."
+   },
+   {
+    "name": "ink-muted",
+    "value": "#625F69",
+    "usage": "Texto secundário, legendas e separadores inativos, sobre surface, surface-card e line (mín. 4,9:1)."
+   },
+   {
+    "name": "line",
+    "value": "#E9E4DA",
+    "usage": "Pistas de barras de progresso, bordas da barra inferior, fundo do controlo segmentado e dias por cumprir."
+   },
+   {
+    "name": "outline",
+    "value": "#8C877D",
+    "usage": "Contorno de caixas de seleção por concluir. Elemento gráfico com 3:1 sobre surface e surface-card."
+   },
+   {
+    "name": "brand",
+    "value": "#1F5F4A",
+    "usage": "Verde-floresta: cartões de resumo, botão principal, separador ativo, valores positivos. Texto com 7,5:1 sobre surface-card."
+   },
+   {
+    "name": "on-brand",
+    "value": "#FFFFFF",
+    "usage": "Texto e ícones sobre brand."
+   },
+   {
+    "name": "brand-tint",
+    "value": "#DDEEE6",
+    "usage": "Fundo de chips e ícones de estado positivo; texto brand por cima."
+   },
+   {
+    "name": "brand-soft",
+    "value": "#CFE3D9",
+    "usage": "Texto secundário sobre brand e barras inativas de gráficos. Não é fundo de texto."
+   },
+   {
+    "name": "coral",
+    "value": "#D4512F",
+    "usage": "Coral: botão + central, barras de progresso e pontos de alerta. Só como preenchimento ou ícone; nunca texto abaixo de 24px (4,2:1 com branco)."
+   },
+   {
+    "name": "on-coral",
+    "value": "#FFFFFF",
+    "usage": "Ícone sobre coral (botão +)."
+   },
+   {
+    "name": "coral-tint",
+    "value": "#FCE4DC",
+    "usage": "Fundo de chips e ícones de aviso (vence em breve); texto coral-ink por cima."
+   },
+   {
+    "name": "coral-ink",
+    "value": "#9A2F12",
+    "usage": "Texto de aviso e valores em dívida sobre coral-tint e surface-card."
+   },
+   {
+    "name": "amber",
+    "value": "#F6C453",
+    "usage": "Destaque de progresso sobre brand. Só preenchimento gráfico."
+   },
+   {
+    "name": "amber-tint",
+    "value": "#FBEFC9",
+    "usage": "Fundo de ícones e chips de Carro e energia; texto amber-ink por cima."
+   },
+   {
+    "name": "amber-ink",
+    "value": "#7A5A00",
+    "usage": "Texto e ícones sobre amber-tint."
+   },
+   {
+    "name": "violet",
+    "value": "#6C63D9",
+    "usage": "Fatia de gráfico e ponto de categoria. Só preenchimento gráfico."
+   },
+   {
+    "name": "violet-tint",
+    "value": "#E6E4F7",
+    "usage": "Fundo de ícones e chips de Animais e informação; texto violet-ink por cima."
+   },
+   {
+    "name": "violet-ink",
+    "value": "#3B3790",
+    "usage": "Texto e ícones sobre violet-tint."
+   },
+   {
+    "name": "blue-tint",
+    "value": "#E1ECF7",
+    "usage": "Fundo de ícones e chips de Casa e Documentos; texto blue-ink por cima."
+   },
+   {
+    "name": "blue-ink",
+    "value": "#1D4E89",
+    "usage": "Texto e ícones sobre blue-tint."
+   },
+   {
+    "name": "background",
+    "value": "{surface}",
+    "usage": "shadcn/ui: fundo da página (bg-background). Alias de surface."
+   },
+   {
+    "name": "foreground",
+    "value": "{ink}",
+    "usage": "shadcn/ui: texto principal (text-foreground). Alias de ink."
+   },
+   {
+    "name": "card",
+    "value": "{surface-card}",
+    "usage": "shadcn/ui: fundo de cartões e campos (bg-card). Alias de surface-card."
+   },
+   {
+    "name": "card-foreground",
+    "value": "{ink}",
+    "usage": "shadcn/ui: texto sobre card. Alias de ink."
+   },
+   {
+    "name": "popover",
+    "value": "{surface-card}",
+    "usage": "shadcn/ui: fundo de menus, seletores e folhas. Alias de surface-card."
+   },
+   {
+    "name": "popover-foreground",
+    "value": "{ink}",
+    "usage": "shadcn/ui: texto sobre popover. Alias de ink."
+   },
+   {
+    "name": "primary",
+    "value": "{brand}",
+    "usage": "shadcn/ui: ação principal, separador ativo, foco (bg-primary). Alias de brand."
+   },
+   {
+    "name": "primary-foreground",
+    "value": "{on-brand}",
+    "usage": "shadcn/ui: texto sobre primary. Alias de on-brand."
+   },
+   {
+    "name": "secondary",
+    "value": "{surface-card}",
+    "usage": "shadcn/ui: botão secundário (bg-secondary). Alias de surface-card."
+   },
+   {
+    "name": "secondary-foreground",
+    "value": "{brand}",
+    "usage": "shadcn/ui: texto sobre secondary. Alias de brand."
+   },
+   {
+    "name": "muted",
+    "value": "{line}",
+    "usage": "shadcn/ui: pistas, fundos discretos, controlo segmentado (bg-muted). Alias de line."
+   },
+   {
+    "name": "muted-foreground",
+    "value": "{ink-muted}",
+    "usage": "shadcn/ui: texto secundário (text-muted-foreground). Alias de ink-muted."
+   },
+   {
+    "name": "accent",
+    "value": "{brand-tint}",
+    "usage": "shadcn/ui: realce ao passar o rato ou item ativo em menus (hover:bg-accent). Não é o coral da Vida, esse chama-se coral. Alias de brand-tint."
+   },
+   {
+    "name": "accent-foreground",
+    "value": "{brand}",
+    "usage": "shadcn/ui: texto sobre accent. Alias de brand."
+   },
+   {
+    "name": "destructive",
+    "value": "{coral-ink}",
+    "usage": "shadcn/ui: ações destrutivas e erros. Usa coral-ink porque o coral puro não chega a 4,5:1 com texto branco. Alias de coral-ink."
+   },
+   {
+    "name": "border",
+    "value": "{line}",
+    "usage": "shadcn/ui: bordas e separadores (border-border). Alias de line."
+   },
+   {
+    "name": "input",
+    "value": "{outline}",
+    "usage": "shadcn/ui: contorno de campos de texto e caixas (border-input), 3:1 sobre surface e card. Alias de outline."
+   },
+   {
+    "name": "ring",
+    "value": "{brand}",
+    "usage": "shadcn/ui: anel de foco de 2px (ring-ring). Alias de brand."
+   },
+   {
+    "name": "chart-1",
+    "value": "{brand}",
+    "usage": "shadcn/ui: série 1 de gráficos. Alias de brand."
+   },
+   {
+    "name": "chart-2",
+    "value": "{amber}",
+    "usage": "shadcn/ui: série 2 de gráficos. Alias de amber."
+   },
+   {
+    "name": "chart-3",
+    "value": "{violet}",
+    "usage": "shadcn/ui: série 3 de gráficos. Alias de violet."
+   },
+   {
+    "name": "chart-4",
+    "value": "{coral}",
+    "usage": "shadcn/ui: série 4 de gráficos. Alias de coral."
+   },
+   {
+    "name": "chart-5",
+    "value": "{blue-ink}",
+    "usage": "shadcn/ui: série 5 de gráficos. Alias de blue-ink."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [],
+  "families": {
+   "sans": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Vida",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "display-xl",
+      "fontSize": "48px",
+      "lineHeight": "1",
+      "fontWeight": 800,
+      "letterSpacing": "-0.03em",
+      "usage": "Valor no ecrã de adicionar despesa ou abastecimento."
+     },
+     {
+      "name": "display",
+      "fontSize": "38px",
+      "lineHeight": "1.1",
+      "fontWeight": 800,
+      "letterSpacing": "-0.02em",
+      "usage": "Saldo no cartão de resumo do ecrã Hoje."
+     },
+     {
+      "name": "number",
+      "fontSize": "34px",
+      "lineHeight": "1.1",
+      "fontWeight": 800,
+      "letterSpacing": "-0.02em",
+      "usage": "Totais em cartões de resumo (Casa, Poupança, Subscrições)."
+     },
+     {
+      "name": "title",
+      "fontSize": "26px",
+      "lineHeight": "1.2",
+      "fontWeight": 700,
+      "letterSpacing": "-0.02em",
+      "usage": "Título de ecrã e números de apoio."
+     },
+     {
+      "name": "title-sm",
+      "fontSize": "22px",
+      "lineHeight": "1.2",
+      "fontWeight": 700,
+      "usage": "Título de ecrãs de detalhe e de formulário."
+     },
+     {
+      "name": "headline",
+      "fontSize": "15px",
+      "lineHeight": "1.3",
+      "fontWeight": 700,
+      "usage": "Título de linha de lista e de secção."
+     },
+     {
+      "name": "body",
+      "fontSize": "14px",
+      "lineHeight": "1.5",
+      "fontWeight": 500,
+      "usage": "Texto corrido e notas."
+     },
+     {
+      "name": "caption",
+      "fontSize": "13px",
+      "lineHeight": "1.3",
+      "fontWeight": 500,
+      "usage": "Legendas, subtítulos de linha e rótulos de campo, em ink-muted."
+     },
+     {
+      "name": "label",
+      "fontSize": "12px",
+      "lineHeight": "1.2",
+      "fontWeight": 700,
+      "usage": "Chips de estado."
+     },
+     {
+      "name": "tab",
+      "fontSize": "11px",
+      "lineHeight": "1.2",
+      "fontWeight": 600,
+      "usage": "Rótulos da barra inferior e iniciais dos dias."
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Espaço entre ícone e rótulo de um separador."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Intervalo entre chips e entre teclas."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Espaço entre ícone e texto numa linha; intervalo da grelha de cartões."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Padding interno de cartões e espaço entre linhas."
+   },
+   {
+    "name": "space-5",
+    "value": "20px",
+    "usage": "Margem lateral do ecrã e padding do cartão de resumo."
+   },
+   {
+    "name": "space-6",
+    "value": "28px",
+    "usage": "Espaço no topo do ecrã, abaixo da barra de estado."
+   },
+   {
+    "name": "tap-target",
+    "value": "44px",
+    "usage": "Altura mínima de qualquer área tocável."
+   },
+   {
+    "name": "control-height",
+    "value": "56px",
+    "usage": "Altura de botões principais e campos de texto."
+   },
+   {
+    "name": "tabbar-height",
+    "value": "88px",
+    "usage": "Altura da barra inferior, incluindo a zona segura."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-xs",
+    "value": "6px",
+    "usage": "Barras de gráfico."
+   },
+   {
+    "name": "radius-sm",
+    "value": "10px",
+    "usage": "Opção ativa do controlo segmentado e células do calendário de hábitos."
+   },
+   {
+    "name": "radius-md",
+    "value": "12px",
+    "usage": "Quadrado de ícone das linhas."
+   },
+   {
+    "name": "radius-lg",
+    "value": "14px",
+    "usage": "Controlo segmentado e teclas do teclado numérico."
+   },
+   {
+    "name": "radius-xl",
+    "value": "18px",
+    "usage": "Botão principal, campos de texto."
+   },
+   {
+    "name": "radius-2xl",
+    "value": "20px",
+    "usage": "Cartões."
+   },
+   {
+    "name": "radius-3xl",
+    "value": "22px",
+    "usage": "Cartão de conta ou cartão bancário em destaque."
+   },
+   {
+    "name": "radius-pill",
+    "value": "99px",
+    "usage": "Chips e botões de filtro."
+   }
+  ]
+ },
+ "shadow": {
+  "tokens": [
+   {
+    "name": "shadow-fab",
+    "value": "0 8px 20px rgba(212,81,47,0.4)",
+    "usage": "Sombra do botão + central. Único elemento com sombra."
+   }
+  ]
+ }
+}
