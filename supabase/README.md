@@ -4,12 +4,15 @@ Esquema em 5 migrações, testado em Postgres 16 (36 verificações, incluindo i
 
 ## Aplicar
 
+Na raiz do repositório (passo a passo e problemas comuns no `README.md` da raiz):
+
 ```bash
-supabase link --project-ref <ref>      # projeto na região EU (Frankfurt)
-supabase db push                       # aplica supabase/migrations/*
-supabase gen types typescript --linked > src/lib/database.types.ts
+supabase link --project-ref wfikpxjwlyccsuddgxev   # uma vez por PC; projeto na região EU (Frankfurt)
+supabase migration list --linked                   # o que falta aplicar
+supabase db push --linked                          # aplica supabase/migrations/*
+supabase gen types typescript --linked > web/src/lib/database.types.ts
 ```
-Local: `supabase start && supabase db reset`.
+Local (Docker): `supabase start && supabase db reset` (aplica migrações e `seed.sql`).
 
 ## Migrações
 

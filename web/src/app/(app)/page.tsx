@@ -57,7 +57,7 @@ export default async function Hoje() {
                 key={`${a.source}-${a.source_id}`}
                 title={a.title}
                 end={
-                  <Badge variant={a.days_left < 0 ? "warn" : "amber"}>{daysLabel(a.days_left)}</Badge>
+                  <Badge variant={(a.days_left ?? 0) < 0 ? "warn" : "amber"}>{daysLabel(a.days_left ?? 0)}</Badge>
                 }
               />
             ))}

@@ -15,8 +15,11 @@ const tabs: { href: string; label: string; icon: IconName }[] = [
 ];
 
 // Quatro separadores fixos. Com `addHref` aparece o botão + coral ao centro (entrada rápida).
+// Sem `addHref`, cada aba usa a sua entrada rápida (por agora só Finanças).
+const quickAdd: Record<string, string> = { "/financas": "/financas/adicionar" };
 export function TabBar({ addHref }: { addHref?: string }) {
   const path = usePathname();
+  addHref ??= Object.entries(quickAdd).find(([tab]) => path.startsWith(tab))?.[1];
   const items = tabs.map((t) => {
     const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
     const Icon = icons[t.icon];

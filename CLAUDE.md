@@ -5,6 +5,7 @@ App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saú
 ## Estrutura
 - `supabase/migrations/` esquema (fonte da verdade) · `supabase/tests/run.sh` testa migrações + RLS
 - `web/` aplicação Next.js · `.claude/skills/` skills por módulo
+- `README.md` guia de configuração (PC novo, comandos e para que servem, problemas comuns): manter atualizado quando mudarem passos ou comandos
 
 ## Skills: carregar a que corresponde à tarefa
 - Qualquer tarefa → `vida-base` primeiro (regras transversais)
@@ -15,13 +16,16 @@ App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saú
 - Ecrã Hoje, alertas, pesquisa, push, cron, convites → `vida-hoje-alertas`
 
 ## Comandos
+`supabase …` corre na raiz do repositório (com `--linked` para o remoto); `npm …` dentro de `web/`.
 ```bash
 cd web && npm run dev            # desenvolvimento (catálogo de componentes em /dev/ui)
 cd web && npm run tokens         # regenerar tokens.css a partir de design/tokens.json
 cd web && npx shadcn@latest add <componente>
 cd web && npx tsc --noEmit && npm run build
-supabase db push                 # aplicar migrações
+supabase migration list --linked # comparar migrações locais e remotas
+supabase db push --linked        # aplicar migrações
 supabase gen types typescript --linked > web/src/lib/database.types.ts
+supabase db reset                # local (Docker): migrações + seed.sql (demo@vida.pt)
 supabase/tests/run.sh            # precisa de Postgres local (PGHOST/PGPORT/PGUSER)
 ```
 
