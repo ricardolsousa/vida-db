@@ -1,75 +1,77 @@
-# Vida · Base de dados (Supabase / Postgres 15+)
+# Vida · Database (Supabase / Postgres 15+)
 
-Esquema em 5 migrações, testado em Postgres 16 (36 verificações, incluindo isolamento RLS entre utilizadores).
+Schema in migrations, tested on Postgres 16 and 17 (36 checks, including RLS isolation between users).
 
-## Aplicar
+## Applying
 
-Na raiz do repositório (passo a passo e problemas comuns no `README.md` da raiz):
+From the repository root (step by step and common problems in the root `README.md`):
 
 ```bash
-supabase link --project-ref wfikpxjwlyccsuddgxev   # uma vez por PC; projeto na região EU (Frankfurt)
-supabase migration list --linked                   # o que falta aplicar
-supabase db push --linked                          # aplica supabase/migrations/*
+supabase link --project-ref wfikpxjwlyccsuddgxev   # once per machine; project in the EU region
+supabase migration list --linked                   # what is still to apply
+supabase db push --linked                          # applies supabase/migrations/*
 supabase gen types typescript --linked > web/src/lib/database.types.ts
 ```
-Local (Docker): `supabase start && supabase db reset` (aplica migrações e `seed.sql`).
+Local (Docker): `supabase start && supabase db reset` (applies migrations and `seed.sql`).
 
-## Migrações
+## Migrations
 
-| Ficheiro | Conteúdo |
+| File | Contents |
 |---|---|
-| 0001_core | tipos, perfis, agregados, membros, convites, entidades, `is_member()` |
-| 0002_finance | contas, categorias, movimentos, recorrências, orçamentos, poupança, dívidas, `create_transfer()` |
-| 0003_tasks_notes | listas, tarefas (repetição, compras), hábitos, notas, cofre |
-| 0004_life | lembretes, abastecimentos, medições, medicação, saúde, documentos, Storage |
-| 0005_views_rls | notificações, vistas, pesquisa, registo, convites, RLS, privilégios |
+| 0001_core | types, profiles, households, members, invites, entities, `is_member()` |
+| 0002_finance | accounts, categories, transactions, recurring items, budgets, savings, debts, `create_transfer()` |
+| 0003_tasks_notes | lists, tasks (repeating, shopping), habits, notes, vault |
+| 0004_life | reminders, refuels, measurements, medication, health, documents, Storage |
+| 0005_views_rls | notifications, views, search, sign-up, invites, RLS, privileges |
 
-## Modelo
+The applied migrations above keep their original Portuguese comments: applied migrations are never edited. New migrations are written in English.
+
+## Model
 
 ```mermaid
 erDiagram
-  households ||--o{ household_members : tem
-  households ||--o{ entities : tem
-  households ||--o{ accounts : tem
-  households ||--o{ categories : tem
-  accounts ||--o{ transactions : movimenta
-  categories ||--o{ transactions : classifica
-  entities ||--o{ transactions : "ligada a"
-  recurring_items ||--o{ transactions : gera
-  categories ||--o{ budgets : limita
-  savings_goals ||--o{ goal_contributions : recebe
-  debts ||--o{ debt_payments : paga
-  households ||--o{ task_lists : tem
-  task_lists ||--o{ tasks : contém
-  tasks ||--o{ tasks : subtarefas
-  entities ||--o{ reminders : tem
-  entities ||--o{ vehicle_fuel_logs : abastece
-  entities ||--o{ measurements : mede
-  entities ||--o{ medications : toma
-  entities ||--o{ health_events : historial
-  entities ||--o{ documents : anexa
-  households ||--o{ notes : tem
-  users ||--o{ habits : tem
-  habits ||--o{ habit_logs : regista
-  users ||--o{ vault_items : cifra
+  households ||--o{ household_members : has
+  households ||--o{ entities : has
+  households ||--o{ accounts : has
+  households ||--o{ categories : has
+  accounts ||--o{ transactions : moves
+  categories ||--o{ transactions : classifies
+  entities ||--o{ transactions : "linked to"
+  recurring_items ||--o{ transactions : generates
+  categories ||--o{ budgets : limits
+  savings_goals ||--o{ goal_contributions : receives
+  debts ||--o{ debt_payments : pays
+  households ||--o{ task_lists : has
+  task_lists ||--o{ tasks : contains
+  tasks ||--o{ tasks : subtasks
+  entities ||--o{ reminders : has
+  entities ||--o{ vehicle_fuel_logs : refuels
+  entities ||--o{ measurements : measures
+  entities ||--o{ medications : takes
+  entities ||--o{ health_events : history
+  entities ||--o{ documents : attaches
+  households ||--o{ notes : has
+  users ||--o{ habits : has
+  habits ||--o{ habit_logs : logs
+  users ||--o{ vault_items : encrypts
 ```
 
-## Decisões
+## Decisions
 
-- **Agregado (household) em vez de utilizador.** Cada pessoa ganha "A minha casa" no registo (trigger em `auth.users`, com categorias PT). Convida-se por email (`household_invites` + `accept_invite(token)`). Papéis: `owner > admin > member > viewer`.
-- **Isolamento forte.** Todas as FKs entre tabelas partilhadas são compostas `(coluna, household_id)`, por isso é impossível apontar para dados de outro agregado, mesmo com o UUID certo. RLS em todas as tabelas; `anon` sem acesso.
-- **Dinheiro**: `numeric(14,2)`; `transactions.amount` com sinal (despesa < 0, receita > 0), validado por `check`. Transferências = duas pernas com o mesmo `transfer_id` (`create_transfer`). Saldos nunca são guardados, vêm de `v_account_balances`.
-- **Entidades genéricas** (casa, carro, animal, pessoa, eletrodoméstico, viagem) com `attributes jsonb`. Lembretes, documentos, despesas, tarefas e notas ligam-se a uma entidade, o que dá a "ficha" de cada coisa.
-- **Pessoal vs partilhado**: hábitos, cofre e notificações são por utilizador; notas são `private` ou `household`.
-- **Cofre zero-knowledge**: o cliente cifra (AES-GCM, chave derivada do PIN); o servidor só guarda texto cifrado. Perder o PIN = perder o cofre.
-- **Automatismos em SQL**: próxima ocorrência de tarefas e lembretes repetidos, lembrete automático ao registar vacina com próxima data, `habit_streak()`.
-- **Vistas** (`security_invoker`): saldos, orçamentos do mês, metas, dívidas, consumo L/100km, `v_today_alerts` (alimenta "Precisa de atenção").
-- **Storage**: buckets privados `documents` e `photos`; o caminho começa por `<household_id>/`.
+- **Household instead of user.** Each person gets a household on sign-up (trigger on `auth.users`, with default categories). Others are invited by email (`household_invites` + `accept_invite(token)`). Roles: `owner > admin > member > viewer`.
+- **Strong isolation.** Every FK between shared tables is composite `(column, household_id)`, so it is impossible to point at another household's data, even with the right UUID. RLS on every table; `anon` has no access.
+- **Money**: `numeric(14,2)`; `transactions.amount` is signed (expense < 0, income > 0), enforced by a `check`. Transfers = two legs with the same `transfer_id` (`create_transfer`). Balances are never stored; they come from `v_account_balances`.
+- **Generic entities** (home, car, pet, person, appliance, trip) with `attributes jsonb`. Reminders, documents, expenses, tasks and notes link to an entity, which gives each thing its own page.
+- **Personal vs shared**: habits, vault and notifications are per user; notes are `private` or `household`.
+- **Zero-knowledge vault**: the client encrypts (AES-GCM, key derived from the PIN); the server only stores ciphertext. Losing the PIN = losing the vault.
+- **Automation in SQL**: next occurrence of repeating tasks and reminders, automatic reminder when a vaccine is logged with a next date, `habit_streak()`.
+- **Views** (`security_invoker`): balances, current-month budgets, goals, debts, L/100 km consumption, `v_today_alerts` (feeds "Needs attention").
+- **Storage**: private buckets `documents` and `photos`; paths start with `<household_id>/`.
 
-## A ter em conta
+## Things to keep in mind
 
-- `current_date` na base de dados é UTC. Para o digest diário e "hoje", calcula a data no fuso do perfil (`profiles.timezone`) na aplicação/cron.
-- Cron (Vercel) usa a service role: gera movimentos de `recurring_items.auto_post`, avança `next_due_on` e escreve em `notification_log` (único por dia, evita duplicados).
-- Apagar um utilizador que é o único `owner` apaga o agregado e tudo o que lá está. Adiciona um ecrã de confirmação / exportação antes.
-- Dívidas: `v_debt_balance` ignora juros (só principal menos pagamentos).
-- Testes: `supabase/tests/run.sh` (precisa de Postgres; usa um stub mínimo do Supabase em `00_supabase_stub.sql`).
+- `current_date` in the database is UTC. For the daily digest and "today", compute the date in the profile's time zone (`profiles.timezone`) in the app/cron.
+- The cron (Vercel) uses the service role: it creates transactions from `recurring_items.auto_post`, advances `next_due_on` and writes to `notification_log` (unique per day, prevents duplicates).
+- Deleting a user who is the only `owner` deletes the household and everything in it. Add a confirmation / export screen first.
+- Debts: `v_debt_balance` ignores interest (principal minus payments only).
+- Tests: `supabase/tests/run.sh` (needs Postgres; uses a minimal Supabase stub in `00_supabase_stub.sql`).

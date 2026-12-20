@@ -1,19 +1,19 @@
 # Vida · web (Next.js 15 + Supabase + Tailwind v4 + shadcn/ui)
 
 ```bash
-cp .env.example .env.local   # preencher URL e anon key do projeto Supabase
+cp .env.example .env.local   # fill in the Supabase project URL and anon key
 npm install
 npm run dev
 ```
 
-Feito: login/registo (Server Actions), middleware que protege rotas, callback de confirmação de email, shell com 4 abas, ecrã Hoje ligado a `v_account_balances`, `v_budget_progress`, `v_today_alerts` e `tasks`.
+Done so far: sign-in/sign-up (Server Actions), middleware protecting routes, email confirmation callback, shell with 4 tabs, Today screen wired to `v_account_balances`, `v_budget_progress`, `v_today_alerts` and `tasks`, Finance transactions list and add-transaction screen.
 
-No Supabase: Authentication → URL Configuration → adicionar `<domínio>/auth/callback` aos redirects.
-Tipos: na **raiz** do repositório (não aqui), `supabase gen types typescript --linked > web/src/lib/database.types.ts`. Os clientes em `src/lib/supabase` já usam `Database`.
+In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
+Types: from the repository **root** (not here), `supabase gen types typescript --linked > web/src/lib/database.types.ts`. The clients in `src/lib/supabase` already use `Database`.
 
-Configuração num PC novo, comandos da base de dados e problemas comuns: ver o `README.md` da raiz.
-Deploy: importar a pasta `web/` na Vercel (Root Directory = `web`) com as variáveis de ambiente.
+Setup on a new machine, database commands and common problems: see the root `README.md`.
+Deploy: import the `web/` folder in Vercel (Root Directory = `web`) with the environment variables.
 
-## Estilos
+## Styles
 
-Tokens: `design/tokens.json` → `npm run tokens` → `src/app/tokens.css` (automático antes de `dev` e `build`). Componentes shadcn/ui em `src/components/ui`, próprios da Vida em `src/components/vida`. Catálogo em `/dev/ui` (só em desenvolvimento). Para acrescentar componentes: `npx shadcn@latest add dialog`.
+Tokens: `design/tokens.json` → `npm run tokens` → `src/app/tokens.css` (automatic before `dev` and `build`). shadcn/ui components in `src/components/ui`, Vida's own in `src/components/vida`. Catalogue at `/dev/ui` (development only). To add components: `npx shadcn@latest add dialog`.
