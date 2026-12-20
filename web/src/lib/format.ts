@@ -64,6 +64,13 @@ export function monthInfo(ym: string) {
   };
 }
 
+// "YYYY-MM-DD" que existe no calendário (rejeita 2026-02-31, que o Date.parse aceita).
+export function isValidIsoDate(s: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && iso(d) === s;
+}
+
 // Texto do teclado ("12,5") -> número com 2 casas, ou null se inválido/zero.
 export function parseAmount(text: string): number | null {
   if (!/^\d{1,12}(,\d{1,2})?$/.test(text)) return null;
