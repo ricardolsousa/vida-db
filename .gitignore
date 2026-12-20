@@ -46,3 +46,6 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# Supabase CLI (ref do projeto, URL do pooler)
+supabase/.temp/
