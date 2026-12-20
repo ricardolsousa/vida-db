@@ -1,47 +1,48 @@
 ---
 name: vida-base
-description: Arquitetura, convenções e regras transversais da app Vida (Next.js 15 + Supabase + Vercel, mobile-first, pt-PT). Usar sempre antes de trabalhar em qualquer parte da Vida - autenticação, RLS, agregados familiares, design system, estrutura de pastas, padrões de Server Actions.
+description: Architecture, conventions and cross-cutting rules of the Vida app (Next.js 15 + Supabase + Vercel, mobile-first). Always use before working on any part of Vida - authentication, RLS, households, design system, folder structure, Server Action patterns.
 ---
 
 # Vida · base
 
-App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saúde, documentos, viagens). Só online por agora. Interface e mensagens em **português de Portugal**.
+Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, documents, trips). Online only for now.
+Code, comments, docs and Git are in **English**. The UI is being moved to English by default with a European Portuguese (pt-PT) translation; until that lands, existing screens are in pt-PT.
 
-## Qual skill usar
-- Componentes, estilos, tokens e shadcn/ui → `vida-componentes`
-- Dinheiro, contas, orçamentos, subscrições, dívidas, poupança → `vida-financas`
-- Tarefas, listas, compras, hábitos, notas, cofre → `vida-tarefas-notas`
-- Casa, carro, animais, saúde, documentos, viagens, lembretes → `vida-casa-carros-saude`
-- Ecrã Hoje, "Precisa de atenção", pesquisa, push, cron → `vida-hoje-alertas`
+## Which skill to use
+- Components, styles, tokens and shadcn/ui → `vida-components`
+- Money, accounts, budgets, subscriptions, debts, savings → `vida-finance`
+- Tasks, lists, shopping, habits, notes, vault → `vida-tasks-notes`
+- Home, car, pets, health, documents, trips, reminders → `vida-life`
+- Today screen, "Needs attention", search, push, cron → `vida-today-alerts`
 
-## Stack e pastas
-- `supabase/migrations/*.sql` (5 ficheiros, fonte da verdade do esquema) e `supabase/tests/` (`run.sh` cria BD limpa e corre 36 verificações RLS).
-- `web/` Next.js App Router, TS, **Tailwind CSS v4 + shadcn/ui** (ver skill `vida-componentes`). `src/lib/supabase/{server,client}.ts`, `src/middleware.ts`, rotas em `src/app/(app)/{financas,tarefas,vida}` e `/login`.
-- Tipos: na raiz do repositório, `supabase gen types typescript --linked > web/src/lib/database.types.ts`. Configuração e comandos explicados no `README.md` da raiz.
+## Stack and folders
+- `supabase/migrations/*.sql` (source of truth for the schema) and `supabase/tests/` (`run.sh` creates a clean DB and runs 36 RLS checks).
+- `web/` Next.js App Router, TS, **Tailwind CSS v4 + shadcn/ui** (see `vida-components`). `src/lib/supabase/{server,client}.ts`, `src/middleware.ts`, routes under `src/app/(app)/...` and `/login`.
+- Types: from the repository root, `supabase gen types typescript --linked > web/src/lib/database.types.ts`. Setup and commands are explained in the root `README.md`.
 
-## Modelo de dados (resumo)
-- Os dados pertencem a um **agregado** (`households`), não ao utilizador. O registo cria "A minha casa" + categorias (trigger `handle_new_user`). `profiles.default_household_id` é o agregado ativo.
-- Papéis `owner > admin > member > viewer`; ler = membro, escrever = `member`+. `is_member(hid, min_role)`.
-- Tabelas pessoais (por `user_id`): `habits`, `habit_logs`, `vault_*`, `push_subscriptions`, `notification_settings`.
-- Referências entre tabelas partilhadas são FKs **compostas** `(x_id, household_id)`: ao inserir, o `household_id` tem de ser o mesmo do registo referenciado.
-- Esquema completo em `references/0001_core.sql` e `references/0005_views_rls.sql`.
+## Data model (summary)
+- Data belongs to a **household** (`households`), not to the user. Sign-up creates a household plus default categories (trigger `handle_new_user`). `profiles.default_household_id` is the active household.
+- Roles `owner > admin > member > viewer`; read = member, write = `member` or above. `is_member(hid, min_role)`.
+- Personal tables (by `user_id`): `habits`, `habit_logs`, `vault_*`, `push_subscriptions`, `notification_settings`.
+- References between shared tables are **composite** FKs `(x_id, household_id)`: when inserting, `household_id` must match the referenced row.
+- Full schema in `references/0001_core.sql` and `references/0005_views_rls.sql` (copies of applied migrations, so their comments stay in Portuguese).
 
-## Regras
-1. Todo o acesso a dados vai pelo cliente Supabase **com a sessão do utilizador** (RLS faz o resto). Service role só em rotas de cron, nunca no browser nem em componentes.
-2. Em servidor usar `supabase.auth.getUser()`, nunca `getSession()`, para decidir permissões.
-3. Escritas: Server Actions (`"use server"`) que validam input, chamam o Supabase e fazem `revalidatePath`. Leituras: Server Components, `Promise.all` para queries independentes. UI otimista com `useOptimistic` em ações frequentes (marcar tarefa, hábito).
-4. Sempre incluir `household_id` nos inserts (obtido de `profiles.default_household_id`). Nunca confiar num `household_id` vindo do cliente sem o RLS o validar (o RLS valida).
-5. Mudar o esquema = nova migração `supabase/migrations/<timestamp>_<nome>.sql`; nunca editar as já aplicadas. Correr `supabase/tests/run.sh` e acrescentar casos a `rls_test.sql` para tabelas novas (toda a tabela nova precisa de RLS + políticas + índice em `household_id`).
-6. Dinheiro: `numeric(14,2)`; no JS usar `Number` só para mostrar, somar na BD. Formatar com `money()` de `src/lib/format.ts` (pt-PT, EUR). Datas `YYYY-MM-DD`; "hoje" no fuso do perfil (`profiles.timezone`), não UTC.
-7. Texto de UI em pt-PT, tom direto ("Tudo em dia."). Erros sem jargão.
+## Rules
+1. All data access goes through the Supabase client **with the user's session** (RLS does the rest). Service role only in cron routes, never in the browser or in components.
+2. On the server use `supabase.auth.getUser()`, never `getSession()`, to decide permissions.
+3. Writes: Server Actions (`"use server"`) that validate input, call Supabase and `revalidatePath`. Reads: Server Components, `Promise.all` for independent queries. Optimistic UI with `useOptimistic` for frequent actions (ticking a task or habit).
+4. Always include `household_id` in inserts (from `profiles.default_household_id`). Never trust a client-supplied `household_id` without RLS validating it (RLS does).
+5. Changing the schema = a new migration `supabase/migrations/<timestamp>_<name>.sql`; never edit applied ones. Run `supabase/tests/run.sh` and add cases to `rls_test.sql` for new tables (every new table needs RLS + policies + an index on `household_id`).
+6. Money: `numeric(14,2)`; in JS use `Number` only for display, sum in the DB. Format with `money()` from `src/lib/format.ts` (EUR). Dates `YYYY-MM-DD`; "today" in the profile's time zone (`profiles.timezone`), not UTC.
+7. UI copy: direct tone ("All caught up."). Errors without jargon.
 
 ## Design system
-Fonte dos tokens: `web/design/tokens.json` (cópia do design system Vida). `npm run tokens` gera `src/app/tokens.css` (corre sozinho antes de `dev` e `build`); nunca editar o `tokens.css`. Detalhe e componentes: skill `vida-componentes`.
-- Cores só por nome (`bg-brand`, `text-ink-muted`, `bg-coral-tint`) ou semânticas shadcn (`bg-primary`, `bg-card`, `text-muted-foreground`). Nunca hexadecimais. O coral chama-se `coral*`; o `accent` do shadcn é só o realce de menus.
-- Largura máx. `max-w-md`, gutter 20px (`px-5`), cartões `rounded-2xl` brancos sobre o fundo, cartão-resumo `Card variant="hero"`.
-- Alvos tocáveis ≥ 44px (`min-h-tap-target`), campos e botão principal `h-control-height`, barra inferior fixa com 4 abas, respeitar `safe-area-inset-*`.
-- Aviso `coral-tint`/`coral-ink`, atenção `amber-tint`/`amber-ink`, OK `brand-tint`/`brand`. A cor nunca é o único sinal.
-- Só tema claro (sem `dark:`). Fonte Plus Jakarta Sans (`@fontsource-variable`, já no `globals.css`).
+Token source: `web/design/tokens.json` (copy of the Vida design system). `npm run tokens` generates `src/app/tokens.css` (runs automatically before `dev` and `build`); never edit `tokens.css`. Details and components: `vida-components`.
+- Colours only by name (`bg-brand`, `text-ink-muted`, `bg-coral-tint`) or shadcn semantic names (`bg-primary`, `bg-card`, `text-muted-foreground`). Never hex values. Coral is `coral*`; shadcn's `accent` is only the menu highlight.
+- Max width `max-w-md`, 20px gutter (`px-5`), white `rounded-2xl` cards on the background, summary card `Card variant="hero"`.
+- Touch targets ≥ 44px (`min-h-tap-target`), fields and the primary button `h-control-height`, fixed bottom bar with 4 tabs, respect `safe-area-inset-*`.
+- Warning `coral-tint`/`coral-ink`, attention `amber-tint`/`amber-ink`, OK `brand-tint`/`brand`. Colour is never the only signal.
+- Light theme only (no `dark:`). Font Plus Jakarta Sans (`@fontsource-variable`, already in `globals.css`).
 
-## Checklist antes de dar por concluído
-`npx tsc --noEmit`, `npm run build`, `supabase/tests/run.sh` se mexeu em SQL, ecrã testado a 375px de largura.
+## Checklist before calling it done
+`npx tsc --noEmit`, `npm run build`, `supabase/tests/run.sh` if SQL changed, screen checked at 375px wide.

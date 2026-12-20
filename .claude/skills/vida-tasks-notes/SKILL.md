@@ -1,0 +1,37 @@
+---
+name: vida-tasks-notes
+description: Vida's Tasks tab - tasks, subtasks, lists, shopping list, weekly planning, habits with streaks, notes (search, tags, private/shared) and the encrypted vault. Use when creating screens, actions or migrations in these areas.
+---
+
+# Vida · Tasks, habits, notes, vault
+
+Read `vida-base` first. Schema: `references/0003_tasks_notes.sql`.
+
+## Screens → suggested routes
+Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tasks/week` · Lists `/tasks/lists` · Shopping `/tasks/shopping` · Habits `/tasks/habits` · HabitDetail `/tasks/habits/[id]` · Vault `/life/vault`.
+
+## Tasks (shared within the household)
+- `task_lists.kind`: `tasks | shopping | packing`. `tasks.list_id null` = inbox.
+- Subtasks: `parent_id` (deleting the parent deletes its children). Progress = completed/total.
+- Complete = `update tasks set completed_at = now(), completed_by = auth.uid()`; untick = `completed_at = null`. Repeating tasks (`repeat_frequency` + `repeat_interval`, require `due_on`) create the next one **via trigger**; don't create it by hand.
+- Shopping: use `section` (aisle) and `quantity`; group by `section` in the UI; "clear bought" = delete completed items from the list.
+- Order: `sort_order` is a double (inserting between two = their average, avoids reordering everything).
+- "Today" = `completed_at is null and due_on <= today`. Week = group by `due_on`.
+- `assignee_id` assigns to a household member; link to `entity_id` (e.g. a "Trip to Lisbon" list).
+
+## Habits (personal, not shared)
+- `habits.days_of_week` ISO (1 = Monday … 7 = Sunday), `target_per_day`. Logged in `habit_logs (habit_id, log_date, times)`, primary key (habit_id, log_date): use upsert.
+- Streak: `rpc("habit_streak", {p_habit})`; today not yet done doesn't break the streak; days outside `days_of_week` are ignored.
+- `starts_on` limits the count; the 7/30-day calendar reads `habit_logs` by range.
+
+## Notes
+- `visibility`: `private` (author only) or `household`. Shared notes can be edited by members; only the author deletes.
+- Search: `search` column (tsvector with the 'portuguese' config, title weight A): `.textSearch("search", q, {config:"portuguese", type:"websearch"})`; tags with `.contains("tags",[t])`. With English UI support, revisit the text search config (e.g. `simple`, or per-language) in a new migration.
+- Pinned first: `order pinned desc, updated_at desc`.
+
+## Vault (zero-knowledge)
+The server **never** sees plain text. Client: PIN → PBKDF2/Argon2 with `kdf_salt` → key that decrypts `wrapped_key`; items in AES-GCM (`ciphertext`, `iv`). `key_check` validates the PIN on the client. Never log, send or search vault content on the server; no recovery if the PIN is lost (tell the user). Use WebCrypto, only in Client Components.
+
+## Pitfalls
+- Habits and the vault have no `household_id`; their policies use `user_id = auth.uid()`.
+- `habit_logs.user_id` defaults to `auth.uid()`; when inserting with the service role, pass it explicitly.

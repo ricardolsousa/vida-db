@@ -1,180 +1,194 @@
 # Vida
 
-App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saúde, documentos).
-Next.js 15 + Supabase (Postgres, Auth, Storage) + Vercel. Interface em português de Portugal.
+Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, documents).
+Next.js 15 + Supabase (Postgres, Auth, Storage) + Vercel. UI in English, with a European Portuguese translation.
 
-Este ficheiro é o guia para quem vai mexer no projeto: o que instalar, como pôr a correr num PC novo,
-e que comandos usar no dia a dia, com o que cada um faz.
+This file is the guide for anyone working on the project: what to install, how to get it running on a new machine,
+and which commands to use day to day, with what each one does.
 
-| Pasta | O que tem |
+| Folder | Contents |
 |---|---|
-| `supabase/migrations/` | Esquema da base de dados (fonte da verdade). Ver `supabase/README.md`. |
-| `supabase/seed.sql` | Dados de demonstração (utilizador `demo@vida.pt`). Só para desenvolvimento. |
-| `supabase/tests/` | Testes das migrações e do RLS. |
-| `web/` | Aplicação Next.js. Ver `web/README.md`. |
-| `.claude/skills/` | Regras e convenções por módulo (usadas pelo Claude, úteis para pessoas também). |
-| `CLAUDE.md` | Resumo das regras que nunca se quebram. |
+| `supabase/migrations/` | Database schema (source of truth). See `supabase/README.md`. |
+| `supabase/seed.sql` | Demo data (user `demo@vida.pt`). Development only. |
+| `supabase/tests/` | Migration and RLS tests. |
+| `web/` | Next.js app. See `web/README.md`. |
+| `.claude/skills/` | Rules and conventions per module (used by Claude, useful for people too). |
+| `CLAUDE.md` | Summary of the rules that are never broken. |
 
-> **Regra de ouro:** os comandos `supabase …` correm **na raiz do repositório** (onde está a pasta
-> `supabase/`). Os comandos `npm …` correm **dentro de `web/`**.
+> **Golden rule:** `supabase …` commands run **from the repository root** (where the `supabase/` folder is).
+> `npm …` commands run **inside `web/`**.
 
 ---
 
-## Convenções de Git
+## Conventions
 
-- Branches, mensagens de commit e pull requests em **inglês**. A interface da app é em português de Portugal.
-- Nomes de branch: `feat/...` (funcionalidade), `fix/...` (correção), `chore/...` (manutenção), `docs/...` (documentação). Ex.: `feat/accounts-screen`.
-- Commits no formato [Conventional Commits](https://www.conventionalcommits.org): `feat(finance): add accounts screen`. Um tema por commit; o projeto compila em cada um.
-- Nada vai direto para o `master`: branch → pull request → revisão → merge.
+- **English** is the official language of the project: code, comments, docs, branches, commits and pull requests.
+  The UI is in English by default and translated into European Portuguese (pt-PT).
+- Branch names: `feat/...` (feature), `fix/...` (bug fix), `chore/...` (maintenance), `docs/...` (documentation). E.g. `feat/accounts-screen`.
+- Commits in [Conventional Commits](https://www.conventionalcommits.org) format: `feat(finance): add accounts screen`. One topic per commit; the project compiles at every commit.
+- Nothing goes straight to `master`: branch → pull request → review → merge.
 
-## 1. O que instalar
+## 1. What to install
 
-| Ferramenta | Para que serve | Como instalar (macOS) |
+| Tool | What it's for | How to install (macOS) |
 |---|---|---|
-| Node.js 20+ e npm | Correr a app Next.js | `brew install node` |
-| Supabase CLI | Ligar ao projeto, aplicar migrações, gerar tipos | `brew install supabase/tap/supabase` |
-| Git | Código | já vem com o Xcode Command Line Tools |
-| Docker Desktop *(opcional)* | Supabase completo no teu PC (`supabase start`) | docker.com |
-| PostgreSQL 16+ *(opcional)* | Correr `supabase/tests/run.sh` (precisa de `psql`) | `brew install postgresql@17` |
+| Node.js 20+ and npm | Running the Next.js app | `brew install node` |
+| Supabase CLI | Linking to the project, applying migrations, generating types | `brew install supabase/tap/supabase` |
+| Git | Code | comes with the Xcode Command Line Tools |
+| GitHub CLI *(optional)* | Pull requests from the terminal | `brew install gh` |
+| Docker Desktop *(optional)* | Full Supabase on your machine (`supabase start`) | docker.com |
+| PostgreSQL 16+ *(optional)* | Running `supabase/tests/run.sh` and `psql` | `brew install postgresql@17` (or `brew install libpq` for the client only) |
 
-Acessos de que precisas:
-- **Supabase**: ser membro da organização do projeto `life-planner` (ref `wfikpxjwlyccsuddgxev`, região EU) e saber a palavra-passe da base de dados (Project Settings → Database; pode ser redefinida aí).
+Access you need:
+- **Supabase**: membership of the organisation that owns the `life-planner` project (ref `wfikpxjwlyccsuddgxev`, EU region) and the database password (Project Settings → Database; it can be reset there).
 - **GitHub**: `ricardolsousa/vida-db`.
-- **Vercel**: acesso ao projeto, para deploy e variáveis de ambiente.
+- **Vercel**: access to the project, for deploys and environment variables.
 
 ---
 
-## 2. Primeira vez num PC novo
+## 2. First time on a new machine
 
-Faz uma vez, por esta ordem.
+Do this once, in this order.
 
 ```bash
-# 1. Código
+# 1. Code
 git clone https://github.com/ricardolsousa/vida-db.git
 cd vida-db
 
-# 2. Dependências da app
+# 2. App dependencies
 cd web && npm install && cd ..
 
-# 3. Variáveis de ambiente da app
+# 3. App environment variables
 cp web/.env.example web/.env.local
-#    Preencher com os valores de Supabase → Project Settings → API:
+#    Fill in with the values from Supabase → Project Settings → API:
 #    NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
-#    SUPABASE_SERVICE_ROLE_KEY só é preciso para testar o cron (nunca usar no browser).
+#    SUPABASE_SERVICE_ROLE_KEY is only needed to test the cron (never use it in the browser).
 
-# 4. Sessão no Supabase CLI (abre o browser)
+# 4. Supabase CLI session (opens the browser)
 supabase login
 
-# 5. Ligar esta pasta ao projeto remoto (na raiz!)
+# 5. Link this folder to the remote project (from the root!)
 supabase link --project-ref wfikpxjwlyccsuddgxev
-#    Pede a palavra-passe da base de dados. Cria supabase/.temp/ (ignorado pelo git).
+#    Asks for the database password. Creates supabase/.temp/ (ignored by git).
 
-# 6. Confirmar que está tudo bem
-supabase migration list --linked     # as migrações locais e remotas devem coincidir
-cd web && npm run dev                # abre http://localhost:3000
+# 6. Check everything is fine
+supabase migration list --linked     # local and remote migrations should match
+cd web && npm run dev                # opens http://localhost:3000
 ```
 
-O que cada passo resolve:
-- **`npm install`**: instala o Next.js, o cliente Supabase, Tailwind, etc. Os `node_modules` são específicos de cada máquina; nunca os copies entre PCs.
-- **`.env.local`**: diz à app a que projeto Supabase ligar. Não vai para o git (tem chaves).
-- **`supabase login`**: guarda um token da tua conta Supabase neste PC. Sem ele, os comandos `--linked` falham.
-- **`supabase link`**: associa a pasta ao projeto remoto. Fica guardado em `supabase/.temp/`, por isso tem de ser feito em cada PC.
+What each step solves:
+- **`npm install`**: installs Next.js, the Supabase client, Tailwind, etc. `node_modules` is machine-specific; never copy it between machines.
+- **`.env.local`**: tells the app which Supabase project to use. It doesn't go into git (it holds keys).
+- **`supabase login`**: stores a token for your Supabase account on this machine. Without it, `--linked` commands fail.
+- **`supabase link`**: associates the folder with the remote project. It is stored in `supabase/.temp/`, so it has to be done on every machine.
 
 ---
 
-## 3. Dia a dia (app)
+## 3. Day to day (app)
 
-Dentro de `web/`:
+Inside `web/`:
 
-| Comando | Para que serve |
+| Command | What it's for |
 |---|---|
-| `npm run dev` | Servidor de desenvolvimento em `localhost:3000`. Catálogo de componentes em `/dev/ui`. |
-| `npx tsc --noEmit` | Verifica os tipos TypeScript. Tem de passar antes de dar algo por concluído. |
-| `npm run build` | Build de produção (o mesmo que a Vercel faz). Tem de passar antes de dar algo por concluído. |
-| `npm run tokens` | Regenera `src/app/tokens.css` a partir de `design/tokens.json`. Corre sozinho antes de `dev` e `build`; nunca editar o `tokens.css` à mão. |
-| `npx shadcn@latest add <componente>` | Acrescenta um componente shadcn/ui a `src/components/ui`. Rever o ficheiro gerado (ver skill `vida-componentes`). |
+| `npm run dev` | Development server at `localhost:3000`. Component catalogue at `/dev/ui`. |
+| `npx tsc --noEmit` | Type-checks the TypeScript. Must pass before anything is considered done. |
+| `npm run build` | Production build (the same one Vercel runs). Must pass before anything is considered done. |
+| `npm run tokens` | Regenerates `src/app/tokens.css` from `design/tokens.json`. Runs automatically before `dev` and `build`; never edit `tokens.css` by hand. |
+| `npx shadcn@latest add <component>` | Adds a shadcn/ui component to `src/components/ui`. Review the generated file (see the `vida-components` skill). |
 
-Verificar ecrãs a 375px de largura (DevTools → modo dispositivo) antes de concluir.
+Check screens at 375px wide (DevTools → device mode) before finishing.
 
 ---
 
-## 4. Base de dados
+## 4. Database
 
-Tudo na **raiz** do repositório.
+Everything from the **root** of the repository.
 
-### Mudar o esquema
+### Changing the schema
 
-O esquema só muda com uma **migração nova**. Nunca editar migrações já aplicadas.
+The schema only changes through a **new migration**. Never edit migrations that have already been applied.
 
 ```bash
-supabase migration new nome_da_mudanca     # cria supabase/migrations/<timestamp>_nome_da_mudanca.sql
-# escrever o SQL; tabela nova = RLS + políticas + índice em household_id
-# acrescentar casos a supabase/tests/rls_test.sql
-supabase/tests/run.sh                      # testa numa BD limpa (ver abaixo)
-supabase migration list --linked           # ver o que falta aplicar no remoto
-supabase db push --linked                  # aplica as migrações em falta no projeto remoto
+supabase migration new change_name         # creates supabase/migrations/<timestamp>_change_name.sql
+# write the SQL; a new table = RLS + policies + an index on household_id
+# add cases to supabase/tests/rls_test.sql
+supabase/tests/run.sh                      # tests on a clean DB (see below)
+supabase migration list --linked           # see what still needs applying on the remote
+supabase db push --linked                  # applies the missing migrations on the remote project
 supabase gen types typescript --linked > web/src/lib/database.types.ts
-cd web && npx tsc --noEmit                 # os tipos novos não partiram nada?
+cd web && npx tsc --noEmit                 # did the new types break anything?
 ```
 
-| Comando | Para que serve |
+| Command | What it's for |
 |---|---|
-| `supabase migration new <nome>` | Cria um ficheiro de migração vazio com o timestamp certo. |
-| `supabase migration list --linked` | Compara as migrações locais com as aplicadas no remoto. Usar antes de `db push` e de `gen types`. |
-| `supabase db push --linked` | Aplica no remoto as migrações que ainda lá não estão. **Afeta dados reais.** |
-| `supabase gen types typescript --linked > web/src/lib/database.types.ts` | Gera os tipos TypeScript a partir do esquema remoto. Correr depois de cada `db push`. Opcional: `npx oxfmt web/src/lib/database.types.ts` para formatar. |
-| `supabase/tests/run.sh` | Cria a BD `vida_test` num Postgres local, aplica um stub do Supabase, as migrações e os 36 testes de RLS. Precisa de `psql` e de `PGHOST`/`PGPORT`/`PGUSER` (ex.: `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
+| `supabase migration new <name>` | Creates an empty migration file with the right timestamp. |
+| `supabase migration list --linked` | Compares local migrations with the ones applied on the remote. Use before `db push` and `gen types`. |
+| `supabase db push --linked` | Applies the migrations the remote doesn't have yet. **Affects real data.** |
+| `supabase gen types typescript --linked > web/src/lib/database.types.ts` | Generates TypeScript types from the remote schema. Run after every `db push`. Optional: `npx oxfmt web/src/lib/database.types.ts` to format it. |
+| `supabase/tests/run.sh` | Creates the `vida_test` DB on a local Postgres, applies a Supabase stub, the migrations and the 36 RLS tests. Needs `psql` and `PGHOST`/`PGPORT`/`PGUSER` (e.g. `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
 
-### Supabase local com dados de demonstração (opcional, precisa de Docker)
+### Demo data on the remote project
 
-Útil para experimentar sem tocar no projeto real.
+To try the app with realistic data (user `demo@vida.pt`, password `vida-demo-2026`), run the seed from the root:
 
 ```bash
-supabase init        # só a primeira vez: cria supabase/config.toml (ainda não existe: ver "Por fazer")
-supabase start       # arranca Postgres, Auth, Storage e Studio em Docker
-supabase db reset    # BD local limpa: aplica as migrações e corre supabase/seed.sql
-supabase status      # mostra o API URL e a anon key locais
+psql "$(cat supabase/.temp/pooler-url)" -v ON_ERROR_STOP=1 -f supabase/seed.sql
 ```
 
-Para a app usar o Supabase local, pôr em `web/.env.local` o `API URL` e a `anon key` que o `supabase status` mostra.
-Entrar com **demo@vida.pt** / **vida-demo-2026**. `supabase stop` para desligar.
+It asks for the database password. The seed is idempotent (running it twice does nothing the second time).
+To remove it: Supabase → Authentication → Users → delete `demo@vida.pt` (its household and data go with it).
 
-> Nunca correr o `seed.sql` em produção (cria um utilizador com palavra-passe conhecida).
-> Por isso, não usar `supabase db push --include-seed` no projeto real.
+### Local Supabase with demo data (optional, needs Docker)
+
+Useful for experimenting without touching the real project.
+
+```bash
+supabase init        # first time only: creates supabase/config.toml (doesn't exist yet: see "To do")
+supabase start       # starts Postgres, Auth, Storage and Studio in Docker
+supabase db reset    # clean local DB: applies the migrations and runs supabase/seed.sql
+supabase status      # shows the local API URL and anon key
+```
+
+To point the app at the local Supabase, put the `API URL` and `anon key` shown by `supabase status` in `web/.env.local`.
+Sign in with **demo@vida.pt** / **vida-demo-2026**. `supabase stop` to shut it down.
+
+> Never run `seed.sql` in production (it creates a user with a known password).
+> So don't use `supabase db push --include-seed` on a production project.
 
 ---
 
 ## 5. Deploy
 
-Vercel, a partir da pasta `web/` (Root Directory = `web`). Variáveis de ambiente iguais às do `.env.local`.
-No Supabase: Authentication → URL Configuration → acrescentar `<domínio>/auth/callback` aos redirects.
+Vercel, from the `web/` folder (Root Directory = `web`). Same environment variables as `.env.local`.
+In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
 
 ---
 
-## 6. Problemas comuns
+## 6. Common problems
 
-| Sintoma | Causa | Solução |
+| Symptom | Cause | Fix |
 |---|---|---|
-| `Target: local stack (127.0.0.1:54322)` … `ECONNREFUSED` | Correste o comando fora da raiz (ex.: em `web/`) ou sem `--linked`, e o CLI tentou o Supabase local em Docker. | `cd` para a raiz e acrescentar `--linked`. |
-| `Cannot find project ref. Have you run supabase link?` | Este PC ainda não está ligado ao projeto. | `supabase link --project-ref wfikpxjwlyccsuddgxev` na raiz. |
-| Erro de permissão / `Unauthorized` em comandos `--linked` | Sem sessão, ou sessão com uma conta sem acesso à organização. | `supabase login` com a conta certa. |
-| Pede a palavra-passe da base de dados | Normal no `link`, `migration list` e `db push`. | Project Settings → Database (pode ser redefinida). |
-| `tsc` falha depois de gerar tipos | O remoto não tem todas as migrações, ou uma migração mudou colunas usadas no código. | `supabase migration list --linked`; `db push` se faltar alguma; corrigir o código. |
-| `npm run build` falha a descarregar `@next/swc-…` | `node_modules` copiados de outra máquina/sistema. | Apagar `web/node_modules` e correr `npm install`. |
+| `Target: local stack (127.0.0.1:54322)` … `ECONNREFUSED` | You ran the command outside the root (e.g. in `web/`) or without `--linked`, and the CLI tried the local Supabase in Docker. | `cd` to the root and add `--linked`. |
+| `Cannot find project ref. Have you run supabase link?` | This machine isn't linked to the project yet. | `supabase link --project-ref wfikpxjwlyccsuddgxev` from the root. |
+| Permission error / `Unauthorized` on `--linked` commands | No session, or a session with an account that can't access the organisation. | `supabase login` with the right account. |
+| Asks for the database password | Normal for `link`, `migration list`, `db push` and `psql`. | Project Settings → Database (it can be reset). |
+| `tsc` fails after generating types | The remote doesn't have every migration, or a migration changed columns the code uses. | `supabase migration list --linked`; `db push` if any is missing; fix the code. |
+| `npm run build` fails downloading `@next/swc-…` | `node_modules` copied from another machine/OS. | Delete `web/node_modules` and run `npm install`. |
+| `command not found: psql` | The Postgres client isn't installed. | `brew install libpq` and add `/opt/homebrew/opt/libpq/bin` to your `PATH`. |
 
 ---
 
-## 7. Segredos
+## 7. Secrets
 
-- `web/.env.local` e `supabase/.temp/` estão no `.gitignore`. Não fazer commit.
-- `SUPABASE_SERVICE_ROLE_KEY` só em rotas de cron, nunca com prefixo `NEXT_PUBLIC_` nem em código do browser.
-- Ao mudar de PC, as chaves vêm do painel do Supabase (Project Settings → API), não de ficheiros copiados.
+- `web/.env.local` and `supabase/.temp/` are in `.gitignore`. Don't commit them.
+- `SUPABASE_SERVICE_ROLE_KEY` only in cron routes, never with a `NEXT_PUBLIC_` prefix or in browser code.
+- On a new machine, keys come from the Supabase dashboard (Project Settings → API), not from copied files.
 
 ---
 
-## 8. Por fazer
+## 8. To do
 
-Decisões adiadas, para não se perderem. Ao resolver um ponto, apagá-lo daqui e atualizar a secção respetiva.
+Postponed decisions, so they don't get lost. When one is resolved, remove it from here and update the relevant section.
 
-- [ ] **Criar e fazer commit de `supabase/config.toml`** (`supabase init` na raiz). Sem ele, `supabase start` não funciona e cada pessoa teria de o criar à sua maneira. Ao criar: confirmar que `[db.seed]` aponta para `./seed.sql`, acertar `[auth] site_url` e os redirects (`http://localhost:3000/auth/callback`) e a versão do Postgres (`major_version = 17`, igual ao projeto remoto). Depois, tirar a nota de "só a primeira vez" da secção 4.
-
+- [ ] **Create and commit `supabase/config.toml`** (`supabase init` from the root). Without it `supabase start` doesn't work and everyone would create their own. When creating it: check that `[db.seed]` points to `./seed.sql`, set `[auth] site_url` and the redirect URLs (`http://localhost:3000/auth/callback`) and the Postgres version (`major_version = 17`, same as the remote project). Then drop the "first time only" note in section 4.
+- [ ] **Upgrade to Next.js 16** in its own pull request (major version with breaking changes; 15.5.x is patched for now).
