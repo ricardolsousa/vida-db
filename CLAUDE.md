@@ -29,6 +29,12 @@ supabase db reset                # local (Docker): migrações + seed.sql (demo@
 supabase/tests/run.sh            # precisa de Postgres local (PGHOST/PGPORT/PGUSER)
 ```
 
+## Git
+- Branches e mensagens de commit em **inglês**: `feat/accounts-screen`, `fix/date-validation`, `chore/...`, `docs/...`.
+- Commits pequenos, um tema cada, no formato `tipo(âmbito): descrição` (Conventional Commits), e o projeto compila em cada um.
+- Nunca trabalhar diretamente no `master`: branch → pull request → merge. Títulos e descrições de PR em inglês.
+- A interface da app continua em português de Portugal.
+
 ## Regras que nunca se quebram
 1. Dados pertencem a um agregado (`household_id`); RLS em todas as tabelas, sem exceções.
 2. Esquema só muda com nova migração (nunca editar as aplicadas) e com teste em `rls_test.sql`.

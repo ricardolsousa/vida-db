@@ -20,6 +20,13 @@ e que comandos usar no dia a dia, com o que cada um faz.
 
 ---
 
+## Convenções de Git
+
+- Branches, mensagens de commit e pull requests em **inglês**. A interface da app é em português de Portugal.
+- Nomes de branch: `feat/...` (funcionalidade), `fix/...` (correção), `chore/...` (manutenção), `docs/...` (documentação). Ex.: `feat/accounts-screen`.
+- Commits no formato [Conventional Commits](https://www.conventionalcommits.org): `feat(finance): add accounts screen`. Um tema por commit; o projeto compila em cada um.
+- Nada vai direto para o `master`: branch → pull request → revisão → merge.
+
 ## 1. O que instalar
 
 | Ferramenta | Para que serve | Como instalar (macOS) |
