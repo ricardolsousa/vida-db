@@ -1,46 +1,50 @@
 # Vida
 
-App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saúde, documentos). Next.js 15 (App Router, TS, Tailwind CSS v4 + shadcn/ui) + Supabase (Postgres, Auth, Storage) + Vercel. Só online. UI em **português de Portugal**.
+Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, documents). Next.js 15 (App Router, TS, Tailwind CSS v4 + shadcn/ui) + Supabase (Postgres, Auth, Storage) + Vercel. Online only.
 
-## Estrutura
-- `supabase/migrations/` esquema (fonte da verdade) · `supabase/tests/run.sh` testa migrações + RLS
-- `web/` aplicação Next.js · `.claude/skills/` skills por módulo
-- `README.md` guia de configuração (PC novo, comandos e para que servem, problemas comuns): manter atualizado quando mudarem passos ou comandos
+## Language
+- **English** is the official language: code (names, comments), docs, skills, branches, commits and pull requests.
+- UI: English by default, with a European Portuguese (pt-PT) translation. Every user-facing string needs both. (Being introduced in the i18n PR; until then, existing screens are in pt-PT.)
+- Applied migrations keep their original Portuguese comments (rule 2); new migrations are in English.
 
-## Skills: carregar a que corresponde à tarefa
-- Qualquer tarefa → `vida-base` primeiro (regras transversais)
-- Ecrãs, componentes, estilos, shadcn/ui → `vida-componentes`
-- Dinheiro, contas, orçamentos, dívidas → `vida-financas`
-- Tarefas, compras, hábitos, notas, cofre → `vida-tarefas-notas`
-- Casa, carros, animais, saúde, documentos, viagens → `vida-casa-carros-saude`
-- Ecrã Hoje, alertas, pesquisa, push, cron, convites → `vida-hoje-alertas`
+## Structure
+- `supabase/migrations/` schema (source of truth) · `supabase/tests/run.sh` tests migrations + RLS
+- `web/` Next.js app · `.claude/skills/` skills per module
+- `README.md` setup guide (new machine, commands and what they do, common problems): keep it up to date when steps or commands change
 
-## Comandos
-`supabase …` corre na raiz do repositório (com `--linked` para o remoto); `npm …` dentro de `web/`.
+## Skills: load the one that matches the task
+- Any task → `vida-base` first (cross-cutting rules)
+- Screens, components, styles, shadcn/ui → `vida-components`
+- Money, accounts, budgets, debts → `vida-finance`
+- Tasks, shopping, habits, notes, vault → `vida-tasks-notes`
+- Home, cars, pets, health, documents, trips → `vida-life`
+- Today screen, alerts, search, push, cron, invites → `vida-today-alerts`
+
+## Commands
+`supabase …` runs from the repository root (with `--linked` for the remote project); `npm …` runs inside `web/`.
 ```bash
-cd web && npm run dev            # desenvolvimento (catálogo de componentes em /dev/ui)
-cd web && npm run tokens         # regenerar tokens.css a partir de design/tokens.json
-cd web && npx shadcn@latest add <componente>
+cd web && npm run dev            # development (component catalogue at /dev/ui)
+cd web && npm run tokens         # regenerate tokens.css from design/tokens.json
+cd web && npx shadcn@latest add <component>
 cd web && npx tsc --noEmit && npm run build
-supabase migration list --linked # comparar migrações locais e remotas
-supabase db push --linked        # aplicar migrações
+supabase migration list --linked # compare local and remote migrations
+supabase db push --linked        # apply migrations
 supabase gen types typescript --linked > web/src/lib/database.types.ts
-supabase db reset                # local (Docker): migrações + seed.sql (demo@vida.pt)
-supabase/tests/run.sh            # precisa de Postgres local (PGHOST/PGPORT/PGUSER)
+supabase db reset                # local (Docker): migrations + seed.sql (demo@vida.pt)
+supabase/tests/run.sh            # needs a local Postgres (PGHOST/PGPORT/PGUSER)
 ```
 
 ## Git
-- Branches e mensagens de commit em **inglês**: `feat/accounts-screen`, `fix/date-validation`, `chore/...`, `docs/...`.
-- Commits pequenos, um tema cada, no formato `tipo(âmbito): descrição` (Conventional Commits), e o projeto compila em cada um.
-- Nunca trabalhar diretamente no `master`: branch → pull request → merge. Títulos e descrições de PR em inglês.
-- A interface da app continua em português de Portugal.
+- Branch names: `feat/...`, `fix/...`, `chore/...`, `docs/...` (e.g. `feat/accounts-screen`).
+- Small commits, one topic each, in Conventional Commits format `type(scope): description`; the project must compile at every commit.
+- Never work directly on `master`: branch → pull request → review → merge.
 
-## Regras que nunca se quebram
-1. Dados pertencem a um agregado (`household_id`); RLS em todas as tabelas, sem exceções.
-2. Esquema só muda com nova migração (nunca editar as aplicadas) e com teste em `rls_test.sql`.
-3. Service role só em rotas de cron; nunca no browser nem com prefixo `NEXT_PUBLIC_`.
-4. `auth.getUser()` no servidor, nunca `getSession()`.
-5. Dinheiro em `numeric(14,2)`, despesas negativas; transferências só via `create_transfer`.
-6. Cofre cifrado no cliente; o servidor nunca vê texto limpo. Dados de saúde nunca em logs.
-7. UI: reutilizar componentes de `src/components`, cores por nome de token (nunca hexadecimais), um botão primário por ecrã.
-8. Antes de concluir: `tsc`, `build`, ecrã verificado a 375px.
+## Rules that are never broken
+1. Data belongs to a household (`household_id`); RLS on every table, no exceptions.
+2. The schema only changes through a new migration (never edit applied ones), with a test in `rls_test.sql`.
+3. Service role only in cron routes; never in the browser or with a `NEXT_PUBLIC_` prefix.
+4. `auth.getUser()` on the server, never `getSession()`.
+5. Money in `numeric(14,2)`, expenses negative; transfers only via `create_transfer`.
+6. Vault encrypted on the client; the server never sees plain text. Health data never in logs.
+7. UI: reuse components from `src/components`, colours by token name (never hex), one primary button per screen.
+8. Before finishing: `tsc`, `build`, screen checked at 375px.
