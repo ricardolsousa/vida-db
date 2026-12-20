@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { parseAmount } from "@/lib/format";
+import { isValidIsoDate, parseAmount } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddState = { error?: string } | null;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function field(fd: FormData, k: string) {
   return String(fd.get(k) ?? "").trim();
@@ -30,7 +29,7 @@ export async function addTransaction(_: AddState, fd: FormData): Promise<AddStat
   if (amount === null) return { error: "Escreve um valor maior que zero." };
 
   const occurredOn = field(fd, "occurred_on");
-  if (!DATE.test(occurredOn) || Number.isNaN(Date.parse(occurredOn))) return { error: "Escolhe uma data válida." };
+  if (!isValidIsoDate(occurredOn)) return { error: "Escolhe uma data válida." };
 
   const accountId = optionalId(fd, "account_id");
   if (!accountId) return { error: "Escolhe uma conta." };
