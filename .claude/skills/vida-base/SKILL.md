@@ -17,7 +17,7 @@ App pessoal mobile-first (finanças, tarefas, notas, casa, carros, animais, saú
 ## Stack e pastas
 - `supabase/migrations/*.sql` (5 ficheiros, fonte da verdade do esquema) e `supabase/tests/` (`run.sh` cria BD limpa e corre 36 verificações RLS).
 - `web/` Next.js App Router, TS, **Tailwind CSS v4 + shadcn/ui** (ver skill `vida-componentes`). `src/lib/supabase/{server,client}.ts`, `src/middleware.ts`, rotas em `src/app/(app)/{financas,tarefas,vida}` e `/login`.
-- Tipos: `supabase gen types typescript --linked > src/lib/database.types.ts`.
+- Tipos: na raiz do repositório, `supabase gen types typescript --linked > web/src/lib/database.types.ts`. Configuração e comandos explicados no `README.md` da raiz.
 
 ## Modelo de dados (resumo)
 - Os dados pertencem a um **agregado** (`households`), não ao utilizador. O registo cria "A minha casa" + categorias (trigger `handle_new_user`). `profiles.default_household_id` é o agregado ativo.
