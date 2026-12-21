@@ -7,7 +7,7 @@ Schema in migrations, tested on Postgres 16 and 17 (45 checks, including RLS iso
 From the repository root (step by step and common problems in the root `README.md`):
 
 ```bash
-supabase link --project-ref wfikpxjwlyccsuddgxev   # once per machine; project in the EU region
+supabase link --project-ref <project-ref>   # once per machine; the id in the dashboard URL
 supabase migration list --linked                   # what is still to apply
 supabase db push --linked                          # applies supabase/migrations/*
 supabase gen types typescript --linked > web/src/lib/database.types.ts

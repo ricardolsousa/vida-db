@@ -11,6 +11,7 @@ and which commands to use day to day, with what each one does.
 | `supabase/migrations/` | Database schema (source of truth). See `supabase/README.md`. |
 | `supabase/seed.sql` | Demo data (user `demo@vida.pt`). Development only. |
 | `supabase/tests/` | Migration and RLS tests. |
+| `.github/workflows/` | CI pipeline (see section 5). |
 | `web/` | Next.js app. See `web/README.md`. UI texts in `web/messages/` (English and pt-PT). |
 | `.claude/skills/` | Rules and conventions per module (used by Claude, useful for people too). |
 | `CLAUDE.md` | Summary of the rules that are never broken. |
@@ -40,7 +41,7 @@ and which commands to use day to day, with what each one does.
 | PostgreSQL 16+ *(optional)* | Running `supabase/tests/run.sh` and `psql` | `brew install postgresql@17` (or `brew install libpq` for the client only) |
 
 Access you need:
-- **Supabase**: membership of the organisation that owns the `life-planner` project (ref `wfikpxjwlyccsuddgxev`, EU region) and the database password (Project Settings → Database; it can be reset there).
+- **Supabase**: membership of the organisation that owns the `life-planner` project (EU region), its **project ref** (the id in the dashboard URL `supabase.com/dashboard/project/<project-ref>`, or Project Settings → General → Project ID) and the database password (Project Settings → Database; it can be reset there).
 - **GitHub**: `ricardolsousa/vida-db`.
 - **Vercel**: access to the project, for deploys and environment variables.
 
@@ -68,7 +69,7 @@ cp web/.env.example web/.env.local
 supabase login
 
 # 5. Link this folder to the remote project (from the root!)
-supabase link --project-ref wfikpxjwlyccsuddgxev
+supabase link --project-ref <project-ref>
 #    Asks for the database password. Creates supabase/.temp/ (ignored by git).
 
 # 6. Check everything is fine
@@ -159,19 +160,70 @@ Sign in with **demo@vida.pt** / **vida-demo-2026**. `supabase stop` to shut it d
 
 ---
 
-## 5. Deploy
+## 5. Continuous integration (GitHub Actions)
+
+Every pull request to `master` and every push to `master` runs the **CI** workflow (`.github/workflows/ci.yml`).
+Its result shows on the pull request as ✓ or ✗. Only merge when it is green.
+
+### When it runs
+
+| Event | Runs? | Why |
+|---|---|---|
+| Pull request to `master` (opened, and every push to its branch) | Yes, all jobs | Checks the change before it is merged. |
+| Push to `master` (e.g. a merge) | Yes, all jobs | Checks the result after merging. |
+| Push to a branch without a pull request | No | Avoids running everything twice; it runs once the PR is opened. |
+| Manual ("Run workflow" in the Actions tab) | Yes, all jobs | To re-run without a new commit. |
+
+All jobs run every time, even for docs-only changes: they are quick and free for public repositories.
+If a new commit is pushed while a run for the same pull request is still going, the old run is cancelled.
+The workflow only has read access to the repository and uses no secrets.
+
+### Jobs and steps
+
+The two jobs run in parallel on `ubuntu-latest`.
+
+**`web` · Web (translations, types, build)**, in `web/`, with Node 22:
+
+| Step | What it does | Fails when |
+|---|---|---|
+| Checkout + set up Node | Gets the code and Node 22, with the npm cache. | — |
+| `npm ci` | Installs exactly what `package-lock.json` says. | `package.json` and `package-lock.json` disagree. |
+| `npm run messages` | Compares `messages/en.json` and `messages/pt-PT.json`. | A key or `{placeholder}` exists in one language and not the other. |
+| `npx tsc --noEmit` | Type-checks the whole app, including translation keys and Supabase types. | Any TypeScript error. |
+| `npm run build` | Regenerates `tokens.css` and runs the production build (with Next.js lint). Uses placeholder Supabase values: the build doesn't connect to the database. | The app doesn't build. |
+
+**`database` · Database (migrations, RLS tests)**, with a throwaway Postgres 17 container (same major version as the remote project):
+
+| Step | What it does | Fails when |
+|---|---|---|
+| Checkout | Gets the code. | — |
+| `supabase/tests/run.sh` | Creates the `vida_test` database, applies the Supabase stub (`00_supabase_stub.sql`), every migration in order, then `rls_test.sql`, and prints `passed` / `failed`. | A migration fails, `rls_test.sql` stops with an error, or any test fails. |
+
+### When it fails
+
+Open the pull request's **Checks** tab (or the Actions tab), then the failing job and step: the log shows the error.
+To reproduce locally, run the same commands: `cd web && npm ci && npm run messages && npx tsc --noEmit && npm run build`,
+or `supabase/tests/run.sh` with a local Postgres (see section 4).
+
+The checks are not required yet: a red ✗ warns but doesn't block the merge. To make them required later:
+GitHub → Settings → Rules → Rulesets → new branch ruleset for `master` → "Require status checks to pass" → add
+`Web (translations, types, build)` and `Database (migrations, RLS tests)`.
+
+---
+
+## 6. Deploy
 
 Vercel, from the `web/` folder (Root Directory = `web`). Same environment variables as `.env.local`.
 In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
 
 ---
 
-## 6. Common problems
+## 7. Common problems
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Target: local stack (127.0.0.1:54322)` … `ECONNREFUSED` | You ran the command outside the root (e.g. in `web/`) or without `--linked`, and the CLI tried the local Supabase in Docker. | `cd` to the root and add `--linked`. |
-| `Cannot find project ref. Have you run supabase link?` | This machine isn't linked to the project yet. | `supabase link --project-ref wfikpxjwlyccsuddgxev` from the root. |
+| `Cannot find project ref. Have you run supabase link?` | This machine isn't linked to the project yet. | `supabase link --project-ref <project-ref>` from the root (see section 1 for where to find it). |
 | Permission error / `Unauthorized` on `--linked` commands | No session, or a session with an account that can't access the organisation. | `supabase login` with the right account. |
 | Asks for the database password | Normal for `link`, `migration list`, `db push` and `psql`. | Project Settings → Database (it can be reset). |
 | `tsc` fails after generating types | The remote doesn't have every migration, or a migration changed columns the code uses. | `supabase migration list --linked`; `db push` if any is missing; fix the code. |
@@ -180,7 +232,7 @@ In Supabase: Authentication → URL Configuration → add `<domain>/auth/callbac
 
 ---
 
-## 7. Secrets
+## 8. Secrets
 
 - `web/.env.local` and `supabase/.temp/` are in `.gitignore`. Don't commit them.
 - `SUPABASE_SERVICE_ROLE_KEY` only in cron routes, never with a `NEXT_PUBLIC_` prefix or in browser code.
@@ -188,7 +240,7 @@ In Supabase: Authentication → URL Configuration → add `<domain>/auth/callbac
 
 ---
 
-## 8. To do
+## 9. To do
 
 Postponed decisions, so they don't get lost. When one is resolved, remove it from here and update the relevant section.
 
