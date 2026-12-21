@@ -4,38 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { isValidIsoDate, parseAmount } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-
-export type AddState = { error?: string } | null;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function field(fd: FormData, k: string) {
-  return String(fd.get(k) ?? "").trim();
-}
-function optionalId(fd: FormData, k: string) {
-  const v = field(fd, k);
-  return UUID.test(v) ? v : null;
-}
+import { expenseIncomeRow, field, optionalId, parseCommonFields, type TransactionFormState } from "./fields";
 
 // New expense, income or transfer. The user always enters a positive amount;
 // the sign is applied here. Transfers only via create_transfer.
-export async function addTransaction(_: AddState, fd: FormData): Promise<AddState> {
+export async function addTransaction(_: TransactionFormState, fd: FormData): Promise<TransactionFormState> {
   const t = await getTranslations("AddTransaction.errors");
 
-  const kind = field(fd, "kind");
-  if (kind !== "expense" && kind !== "income" && kind !== "transfer") return { error: t("invalidKind") };
-
-  const amount = parseAmount(field(fd, "amount"));
-  if (amount === null) return { error: t("amount") };
-
-  const occurredOn = field(fd, "occurred_on");
-  if (!isValidIsoDate(occurredOn)) return { error: t("date") };
-
-  const accountId = optionalId(fd, "account_id");
-  if (!accountId) return { error: t("account") };
+  const parsed = parseCommonFields(fd);
+  if (!parsed.ok) return { error: t(parsed.error) };
+  const { kind, amount, occurredOn, accountId } = parsed;
 
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
@@ -56,13 +36,7 @@ export async function addTransaction(_: AddState, fd: FormData): Promise<AddStat
   } else {
     const { error } = await supabase.from("transactions").insert({
       household_id: householdId,
-      account_id: accountId,
-      kind,
-      amount: kind === "expense" ? -amount : amount,
-      occurred_on: occurredOn,
-      category_id: optionalId(fd, "category_id"),
-      entity_id: optionalId(fd, "entity_id"),
-      merchant: field(fd, "merchant").slice(0, 120) || null,
+      ...expenseIncomeRow(fd, kind, amount, occurredOn, accountId),
     });
     if (error) return { error: t("saveTransaction") };
   }
