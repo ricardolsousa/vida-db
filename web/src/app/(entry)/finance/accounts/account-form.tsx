@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { FieldRow } from "@/components/vida/field-row";
 import { icons } from "@/components/vida/icons";
 import type { Database } from "@/lib/database.types";
+import { formatMoneyInput } from "@/lib/money-input";
 import { createAccount, updateAccount } from "./actions";
 import { ArchiveButton } from "./archive-button";
 
@@ -29,8 +30,10 @@ const TYPES: AccountType[] = ["checking", "savings", "credit_card", "cash", "inv
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
 // Native field aligned right inside a FieldRow (same as the Add transaction screen).
+// Inputs get a fixed width so long labels ("Limite de crédito") stay on one line at 375px.
 const nativeField =
-  "min-h-tap-target w-[12rem] max-w-full truncate rounded-sm bg-transparent text-right outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "min-h-tap-target max-w-[13rem] truncate rounded-sm bg-transparent text-right outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
+const textField = `${nativeField} w-40`;
 
 const empty: AccountFormValues = {
   name: "",
@@ -54,6 +57,7 @@ export function AccountForm({
 }) {
   const t = useTranslations("Accounts");
   const tc = useTranslations("Common");
+  const locale = useLocale();
   const [state, action, pending] = useActionState(id ? updateAccount.bind(null, id) : createAccount, null);
   const [type, setType] = useState<AccountType>(initial.type);
   const [name, setName] = useState(initial.name);
@@ -83,7 +87,7 @@ export function AccountForm({
               required
               maxLength={60}
               autoComplete="off"
-              className={nativeField}
+              className={`${nativeField} w-48`}
             />
           </FieldRow>
           <FieldRow label={t("form.type")}>
@@ -109,7 +113,7 @@ export function AccountForm({
               placeholder={t("form.optional")}
               maxLength={60}
               autoComplete="off"
-              className={nativeField}
+              className={textField}
             />
           </FieldRow>
           <FieldRow label={t("form.openingBalance")}>
@@ -119,10 +123,10 @@ export function AccountForm({
               aria-label={t("form.openingBalance")}
               aria-describedby="opening-balance-hint"
               defaultValue={initial.openingBalance}
-              placeholder={t("form.optional")}
+              placeholder={formatMoneyInput(0, locale)}
               maxLength={20}
               autoComplete="off"
-              className={nativeField}
+              className={textField}
             />
           </FieldRow>
         </Card>
@@ -146,7 +150,7 @@ export function AccountForm({
                   pattern="[0-9]{4}"
                   maxLength={4}
                   autoComplete="off"
-                  className={nativeField}
+                  className={textField}
                 />
               </FieldRow>
               <FieldRow label={t("form.creditLimit")}>
@@ -158,7 +162,7 @@ export function AccountForm({
                   inputMode="decimal"
                   maxLength={20}
                   autoComplete="off"
-                  className={nativeField}
+                  className={textField}
                 />
               </FieldRow>
               <FieldRow label={t("form.statementDay")}>

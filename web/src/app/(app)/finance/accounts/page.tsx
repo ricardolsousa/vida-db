@@ -33,8 +33,9 @@ export default async function Accounts() {
   const archived = rows.filter((a) => a.archived_at);
   const total = active.reduce((s, a) => s + a.balance, 0);
 
+  // "•• 4821 · Credit card · Bank": card digits first, so truncation hides the bank instead.
   const subtitle = (a: (typeof rows)[number]) =>
-    [t(`types.${a.type}`), a.institution, a.last4 && `•• ${a.last4}`].filter(Boolean).join(" · ");
+    [a.last4 && `•• ${a.last4}`, t(`types.${a.type}`), a.institution].filter(Boolean).join(" · ");
 
   return (
     <main className="space-y-4">
@@ -87,7 +88,7 @@ export default async function Accounts() {
               <ListRow
                 key={a.id}
                 title={<span className="text-muted-foreground">{a.name}</span>}
-                subtitle={`${subtitle(a)} · ${money(a.balance, locale)}`}
+                subtitle={`${t(`types.${a.type}`)} · ${money(a.balance, locale)}`}
                 end={<ArchiveButton id={a.id} name={a.name} mode="restore" />}
               />
             ))}
