@@ -11,20 +11,16 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FieldRow } from "@/components/vida/field-row";
 import { icons } from "@/components/vida/icons";
 import { Amount, applyKey, Keypad, type KeypadKey } from "@/components/vida/keypad";
-import type { Database } from "@/lib/database.types";
 import { parseAmount } from "@/lib/format";
-import type { Kind, TransactionFormState } from "./fields";
-type EntityKind = Database["public"]["Enums"]["entity_kind"];
-
-type Account = { id: string; name: string; type: Database["public"]["Enums"]["account_type"]; last4: string | null };
-type Category = { id: string; name: string; kind: Database["public"]["Enums"]["category_kind"]; entity_kind: EntityKind | null };
-type Entity = { id: string; name: string; kind: EntityKind };
+import type { ActionState } from "@/types/actions";
+import type { ExpenseIncomeKind, TxnKind } from "@/types/db";
+import type { AccountOption, CategoryOption, EntityOption } from "@/types/finance";
 
 const TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "titleTransfer" } as const;
 const SUBMIT = { expense: "submitExpense", income: "submitIncome", transfer: "submitTransfer" } as const;
 const EDIT_TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "titleTransfer" } as const;
 
-const accountLabel = (a: Account) => (a.last4 ? `${a.name} •• ${a.last4}` : a.name);
+const accountLabel = (a: AccountOption) => (a.last4 ? `${a.name} •• ${a.last4}` : a.name);
 
 // Native field (select/date) aligned right inside a FieldRow.
 const nativeField =
@@ -33,7 +29,7 @@ const nativeField =
 // Values of the transaction being edited (expense or income only; transfers are read-only).
 export type EditableTransaction = {
   id: string;
-  kind: "expense" | "income";
+  kind: ExpenseIncomeKind;
   amount: string; // positive, keypad format ("12.5")
   accountId: string;
   categoryId: string | null;
@@ -43,16 +39,16 @@ export type EditableTransaction = {
 };
 
 type Props = {
-  accounts: Account[];
-  categories: Category[];
-  entities: Entity[];
-  action: (state: TransactionFormState, fd: FormData) => Promise<TransactionFormState>;
+  accounts: AccountOption[];
+  categories: CategoryOption[];
+  entities: EntityOption[];
+  action: (state: ActionState, fd: FormData) => Promise<ActionState>;
   closeHref?: string;
   // Rendered after the form, inside <main> (e.g. the delete button on the edit screen).
   footer?: ReactNode;
   // Extra hidden fields sent with the form (e.g. the list filters to return to).
   hidden?: Record<string, string>;
-} & ({ mode: "add"; initialKind: Kind; today: string } | { mode: "edit"; transaction: EditableTransaction });
+} & ({ mode: "add"; initialKind: TxnKind; today: string } | { mode: "edit"; transaction: EditableTransaction });
 
 // Add (`mode="add"`) and edit (`mode="edit"`) a transaction. The amount is always positive here;
 // the Server Action applies the sign from the kind.
@@ -63,7 +59,7 @@ export function TransactionForm(props: Props) {
   const te = useTranslations("EditTransaction");
   const ta = useTranslations("Accounts");
   const [state, action, pending] = useActionState(props.action, null);
-  const [kind, setKind] = useState<Kind>(editing ? editing.kind : props.mode === "add" ? props.initialKind : "expense");
+  const [kind, setKind] = useState<TxnKind>(editing ? editing.kind : props.mode === "add" ? props.initialKind : "expense");
   const [amount, setAmount] = useState(editing?.amount ?? "");
   const [categoryId, setCategoryId] = useState(editing?.categoryId ?? "");
   const [entityId, setEntityId] = useState(editing?.entityId ?? "");
@@ -91,7 +87,7 @@ export function TransactionForm(props: Props) {
 
   const shownCategories = categories.filter((c) => c.kind === (kind === "income" ? "income" : "expense"));
 
-  function chooseKind(k: Kind) {
+  function chooseKind(k: TxnKind) {
     setKind(k);
     setCategoryId(""); // expense and income categories are different
   }
@@ -136,7 +132,7 @@ export function TransactionForm(props: Props) {
         <input type="hidden" name="category_id" value={kind === "transfer" ? "" : categoryId} />
         <input type="hidden" name="entity_id" value={kind === "transfer" ? "" : entityId} />
 
-        <Tabs value={kind} onValueChange={(v) => chooseKind(v as Kind)}>
+        <Tabs value={kind} onValueChange={(v) => chooseKind(v as TxnKind)}>
           <TabsList aria-label={t("kind")}>
             <TabsTrigger value="expense">{t("expense")}</TabsTrigger>
             <TabsTrigger value="income">{t("income")}</TabsTrigger>

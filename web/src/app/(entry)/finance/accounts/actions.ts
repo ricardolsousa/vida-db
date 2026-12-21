@@ -4,20 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import type { Database } from "@/lib/database.types";
+import type { TablesInsert } from "@/lib/database.types";
 import { getHouseholdContext } from "@/lib/household";
 import { parseMoneyInput } from "@/lib/money-input";
 import { createClient } from "@/lib/supabase/server";
+import type { ActionState } from "@/types/actions";
+import { isAccountType } from "@/types/db";
 
-export type AccountState = { error?: string } | null;
-
-type AccountType = Database["public"]["Enums"]["account_type"];
 type AccountFields = Pick<
-  Database["public"]["Tables"]["accounts"]["Insert"],
+  TablesInsert<"accounts">,
   "name" | "type" | "institution" | "opening_balance" | "last4" | "credit_limit" | "statement_day"
 >;
 
-const ACCOUNT_TYPES: readonly AccountType[] = ["checking", "savings", "credit_card", "cash", "investment"];
 const NAME_MAX = 60;
 const INSTITUTION_MAX = 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -34,8 +32,8 @@ async function parseAccount(fd: FormData): Promise<{ data: AccountFields } | { e
   if (!name) return { error: t("name") };
   if (name.length > NAME_MAX) return { error: t("nameTooLong", { max: NAME_MAX }) };
 
-  const type = field(fd, "type") as AccountType;
-  if (!ACCOUNT_TYPES.includes(type)) return { error: t("type") };
+  const type = field(fd, "type");
+  if (!isAccountType(type)) return { error: t("type") };
 
   const institution = field(fd, "institution").replace(/\s+/g, " ");
   if (institution.length > INSTITUTION_MAX) return { error: t("institution", { max: INSTITUTION_MAX }) };
@@ -76,7 +74,7 @@ function done(): never {
   redirect("/finance/accounts");
 }
 
-export async function createAccount(_: AccountState, fd: FormData): Promise<AccountState> {
+export async function createAccount(_: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = await parseAccount(fd);
   if ("error" in parsed) return parsed;
 
@@ -103,7 +101,7 @@ export async function createAccount(_: AccountState, fd: FormData): Promise<Acco
   done();
 }
 
-export async function updateAccount(id: string, _: AccountState, fd: FormData): Promise<AccountState> {
+export async function updateAccount(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
   const t = await getTranslations("Accounts.errors");
   if (!UUID.test(id)) return { error: t("notFound") };
 
@@ -121,15 +119,15 @@ export async function updateAccount(id: string, _: AccountState, fd: FormData): 
 }
 
 // Accounts with transactions can't be deleted (on delete restrict): archive instead.
-export async function archiveAccount(id: string, _: AccountState): Promise<AccountState> {
+export async function archiveAccount(id: string, _: ActionState): Promise<ActionState> {
   return setArchived(id, true);
 }
 
-export async function restoreAccount(id: string, _: AccountState): Promise<AccountState> {
+export async function restoreAccount(id: string, _: ActionState): Promise<ActionState> {
   return setArchived(id, false);
 }
 
-async function setArchived(id: string, archived: boolean): Promise<AccountState> {
+async function setArchived(id: string, archived: boolean): Promise<ActionState> {
   const t = await getTranslations("Accounts.errors");
   const failed = archived ? t("archive") : t("restore");
   if (!UUID.test(id)) return { error: t("notFound") };

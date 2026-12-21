@@ -8,12 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldRow } from "@/components/vida/field-row";
 import { icons } from "@/components/vida/icons";
-import type { Database } from "@/lib/database.types";
 import { formatMoneyInput } from "@/lib/money-input";
+import { ACCOUNT_TYPES, type AccountType } from "@/types/db";
 import { createAccount, updateAccount } from "./actions";
 import { ArchiveButton } from "./archive-button";
-
-type AccountType = Database["public"]["Enums"]["account_type"];
 
 // Initial values, already as text in the UI language (money with the locale's decimal separator).
 export type AccountFormValues = {
@@ -26,7 +24,6 @@ export type AccountFormValues = {
   statementDay: string;
 };
 
-const TYPES: AccountType[] = ["checking", "savings", "credit_card", "cash", "investment"];
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
 // Native field aligned right inside a FieldRow (same as the Add transaction screen).
@@ -98,7 +95,7 @@ export function AccountForm({
               onChange={(e) => setType(e.target.value as AccountType)}
               className={nativeField}
             >
-              {TYPES.map((v) => (
+              {ACCOUNT_TYPES.map((v) => (
                 <option key={v} value={v}>
                   {t(`types.${v}`)}
                 </option>

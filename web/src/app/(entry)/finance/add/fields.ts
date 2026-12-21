@@ -1,11 +1,8 @@
 import { isValidIsoDate, parseAmount } from "@/lib/format";
+import { isTxnKind, type ExpenseIncomeKind, type TxnKind } from "@/types/db";
 
 // Validation shared by the add and edit Server Actions. Not a "use server" module:
 // these helpers run inside the actions, never from the browser.
-
-export type TransactionFormState = { error?: string } | null;
-
-export type Kind = "expense" | "income" | "transfer";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,9 +20,9 @@ type ErrorKey = "invalidKind" | "amount" | "date" | "account";
 // Fields common to every kind. The amount is always positive here; callers apply the sign.
 export function parseCommonFields(
   fd: FormData,
-): { ok: true; kind: Kind; amount: number; occurredOn: string; accountId: string } | { ok: false; error: ErrorKey } {
+): { ok: true; kind: TxnKind; amount: number; occurredOn: string; accountId: string } | { ok: false; error: ErrorKey } {
   const kind = field(fd, "kind");
-  if (kind !== "expense" && kind !== "income" && kind !== "transfer") return { ok: false, error: "invalidKind" };
+  if (!isTxnKind(kind)) return { ok: false, error: "invalidKind" };
 
   const amount = parseAmount(field(fd, "amount"));
   if (amount === null) return { ok: false, error: "amount" };
@@ -40,7 +37,7 @@ export function parseCommonFields(
 }
 
 // Expense/income columns written by insert and update (sign applied from the kind).
-export function expenseIncomeRow(fd: FormData, kind: "expense" | "income", amount: number, occurredOn: string, accountId: string) {
+export function expenseIncomeRow(fd: FormData, kind: ExpenseIncomeKind, amount: number, occurredOn: string, accountId: string) {
   return {
     account_id: accountId,
     kind,
