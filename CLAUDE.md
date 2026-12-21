@@ -39,6 +39,7 @@ supabase/tests/run.sh            # needs a local Postgres (PGHOST/PGPORT/PGUSER)
 - Branch names: `feat/...`, `fix/...`, `chore/...`, `docs/...` (e.g. `feat/accounts-screen`).
 - Small commits, one topic each, in Conventional Commits format `type(scope): description`; the project must compile at every commit.
 - Never work directly on `master`: branch → pull request → review → merge.
+- Every pull request runs CI (`.github/workflows/ci.yml`: translations, `tsc`, build, migrations + RLS tests; see README → Continuous integration). Only merge when it is green.
 
 ## Rules that are never broken
 1. Data belongs to a household (`household_id`); RLS on every table, no exceptions.
