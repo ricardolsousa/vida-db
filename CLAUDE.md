@@ -10,6 +10,7 @@ Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, docu
 ## Structure
 - `supabase/migrations/` schema (source of truth) · `supabase/tests/run.sh` tests migrations + RLS
 - `web/` Next.js app · `.claude/skills/` skills per module
+- `web/src/types/` shared types (database names derived from the generated `lib/database.types.ts`, `ActionState`, per-domain shapes); see `vida-base` → Types
 - `README.md` setup guide (new machine, commands and what they do, common problems): keep it up to date when steps or commands change
 
 ## Skills: load the one that matches the task
