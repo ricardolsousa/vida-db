@@ -8,8 +8,7 @@ description: Vida's Finance tab - accounts, transactions, categories, budgets, s
 Read `vida-base` first. Full schema: `references/0002_finance.sql`.
 
 ## Screens (design) → suggested routes
-Finance `/finance` · Transactions `/finance/transactions` · Add `/finance/add` (numeric keypad, FAB) · Budgets `/finance/budgets` · Accounts `/finance/accounts` · Savings `/finance/savings` · Subscriptions `/finance/subscriptions` · Debts `/finance/debts`.
-Until the i18n PR lands, the existing screens still live at `/financas`, `/financas/movimentos` and `/financas/adicionar`.
+Finance `/finance` · Transactions `/finance/transactions` (`?type=expenses|income`, `?month=YYYY-MM`) · Add `/finance/add` (numeric keypad, FAB; `?type=income|transfer`) · Budgets `/finance/budgets` · Accounts `/finance/accounts` · Savings `/finance/savings` · Subscriptions `/finance/subscriptions` · Debts `/finance/debts`.
 
 ## Tables
 `accounts` · `categories` (subcategories via `parent_id`) · `transactions` · `recurring_items` · `budgets` · `savings_goals` + `goal_contributions` · `debts` + `debt_payments`.

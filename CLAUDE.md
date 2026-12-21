@@ -4,7 +4,7 @@ Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, docu
 
 ## Language
 - **English** is the official language: code (names, comments), docs, skills, branches, commits and pull requests.
-- UI: English by default, with a European Portuguese (pt-PT) translation. Every user-facing string needs both. (Being introduced in the i18n PR; until then, existing screens are in pt-PT.)
+- UI: English by default, with a European Portuguese (pt-PT) translation, via next-intl. Every user-facing string lives in `web/messages/en.json` **and** `web/messages/pt-PT.json` (never hard-coded); `npm run messages` checks both have the same keys and runs before `dev` and `build`. See `vida-base` → Translations.
 - Applied migrations keep their original Portuguese comments (rule 2); new migrations are in English.
 
 ## Structure
@@ -25,6 +25,7 @@ Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, docu
 ```bash
 cd web && npm run dev            # development (component catalogue at /dev/ui)
 cd web && npm run tokens         # regenerate tokens.css from design/tokens.json
+cd web && npm run messages       # check en.json and pt-PT.json have the same keys and placeholders
 cd web && npx shadcn@latest add <component>
 cd web && npx tsc --noEmit && npm run build
 supabase migration list --linked # compare local and remote migrations

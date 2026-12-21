@@ -31,6 +31,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | List row | `vida/list-row` (`ListRow`, `Tile`; `icon`, `tone`, `href`) |
 | Summary | `vida/hero-card` |
 | Bottom bar | `vida/tab-bar` (`addHref` shows the central +) |
+| Language | `vida/locale-switcher` (EN/PT) |
 | Habits | `vida/habit-day` |
 | Amount and keypad | `vida/keypad` (`Amount`, `Keypad`, `applyKey`) |
 | Icons | `vida/icons` (design system names → lucide-react) · tones in `vida/tones` |
@@ -39,7 +40,7 @@ Visual catalogue in development: `/dev/ui`. Before creating a new component, che
 
 ## Rules
 1. Reuse before creating. New domain components go in `vida/`; shadcn primitives in `ui/`.
-2. Adding shadcn: `npx shadcn@latest add <name>` and review the generated file: semantic colours only, targets ≥ 44px, no borders/shadows (except fields and +), user-facing text through the app's UI copy, `aria-label` on icon-only buttons. If it carries design weight, document it in the design system.
+2. Adding shadcn: `npx shadcn@latest add <name>` and review the generated file: semantic colours only, targets ≥ 44px, no borders/shadows (except fields and +), user-facing text through `useTranslations`/`getTranslations` with keys in both `messages/*.json`, `aria-label` on icon-only buttons. If it carries design weight, document it in the design system.
 3. Variants with `cva`, classes with `cn()`. One primary button per screen. Don't nest cards.
 4. Server Components by default; `"use client"` only where there is state or events (Tabs, Checkbox, Keypad, TabBar). Don't pass functions from Server to Client Components (use Server Actions or a client wrapper, like `dev/ui/keypad-demo.tsx`).
 5. Entry screens (new expense/task, refuel, vault) open on top and hide the TabBar: keep them outside the `(app)` layout or use a `Drawer`.
@@ -47,4 +48,4 @@ Visual catalogue in development: `/dev/ui`. Before creating a new component, che
 7. Design system changed? Update `design/tokens.json`, run `npm run tokens` and review `/dev/ui`.
 
 ## Checking a screen
-`npm run dev`, open at 375px (Playwright or DevTools), check keyboard focus and contrast; `npx tsc --noEmit && npm run build`.
+`npm run dev`, open at 375px (Playwright or DevTools) **in both languages** (EN/PT switcher), check that longer texts don't break the layout, keyboard focus and contrast; `npx tsc --noEmit && npm run build`.

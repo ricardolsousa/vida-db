@@ -11,7 +11,7 @@ and which commands to use day to day, with what each one does.
 | `supabase/migrations/` | Database schema (source of truth). See `supabase/README.md`. |
 | `supabase/seed.sql` | Demo data (user `demo@vida.pt`). Development only. |
 | `supabase/tests/` | Migration and RLS tests. |
-| `web/` | Next.js app. See `web/README.md`. |
+| `web/` | Next.js app. See `web/README.md`. UI texts in `web/messages/` (English and pt-PT). |
 | `.claude/skills/` | Rules and conventions per module (used by Claude, useful for people too). |
 | `CLAUDE.md` | Summary of the rules that are never broken. |
 
@@ -94,9 +94,10 @@ Inside `web/`:
 | `npx tsc --noEmit` | Type-checks the TypeScript. Must pass before anything is considered done. |
 | `npm run build` | Production build (the same one Vercel runs). Must pass before anything is considered done. |
 | `npm run tokens` | Regenerates `src/app/tokens.css` from `design/tokens.json`. Runs automatically before `dev` and `build`; never edit `tokens.css` by hand. |
+| `npm run messages` | Checks that `messages/en.json` and `messages/pt-PT.json` have the same keys and placeholders. Runs automatically before `dev` and `build`. |
 | `npx shadcn@latest add <component>` | Adds a shadcn/ui component to `src/components/ui`. Review the generated file (see the `vida-components` skill). |
 
-Check screens at 375px wide (DevTools → device mode) before finishing.
+Check screens at 375px wide (DevTools → device mode), in both languages, before finishing. Every user-facing text goes in both `messages/` files.
 
 ---
 
