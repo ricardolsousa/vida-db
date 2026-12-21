@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
-// Cartão de resumo do ecrã: valor grande, barra opcional e duas legendas.
+// Screen summary card: large value, optional bar and two captions.
 export function HeroCard({
   label,
   value,

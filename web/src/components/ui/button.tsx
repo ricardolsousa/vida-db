@@ -9,15 +9,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primário: um por ecrã, no fim do conteúdo
+        // Primary: one per screen, at the end of the content
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        // Secundário: "Nova lista", "Adicionar conta"
+        // Secondary: "New list", "Add account"
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         outline: "border border-input bg-card text-foreground hover:bg-accent",
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-destructive text-white hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
-        // Botão + central da barra inferior (único elemento com sombra)
+        // Central + button of the bottom bar (the only element with a shadow)
         fab: "-mt-[22px] rounded-full bg-coral text-on-coral shadow-fab hover:bg-coral/90",
       },
       size: {

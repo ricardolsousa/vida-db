@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { isValidIsoDate, parseAmount } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
@@ -19,28 +20,30 @@ function optionalId(fd: FormData, k: string) {
   return UUID.test(v) ? v : null;
 }
 
-// Nova despesa, receita ou transferência. O utilizador escreve sempre um valor positivo;
-// o sinal é aplicado aqui. Transferências só via create_transfer.
+// New expense, income or transfer. The user always enters a positive amount;
+// the sign is applied here. Transfers only via create_transfer.
 export async function addTransaction(_: AddState, fd: FormData): Promise<AddState> {
+  const t = await getTranslations("AddTransaction.errors");
+
   const kind = field(fd, "kind");
-  if (kind !== "expense" && kind !== "income" && kind !== "transfer") return { error: "Tipo de movimento inválido." };
+  if (kind !== "expense" && kind !== "income" && kind !== "transfer") return { error: t("invalidKind") };
 
   const amount = parseAmount(field(fd, "amount"));
-  if (amount === null) return { error: "Escreve um valor maior que zero." };
+  if (amount === null) return { error: t("amount") };
 
   const occurredOn = field(fd, "occurred_on");
-  if (!isValidIsoDate(occurredOn)) return { error: "Escolhe uma data válida." };
+  if (!isValidIsoDate(occurredOn)) return { error: t("date") };
 
   const accountId = optionalId(fd, "account_id");
-  if (!accountId) return { error: "Escolhe uma conta." };
+  if (!accountId) return { error: t("account") };
 
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
 
   if (kind === "transfer") {
     const toId = optionalId(fd, "to_account_id");
-    if (!toId) return { error: "Escolhe a conta de destino." };
-    if (toId === accountId) return { error: "As contas de origem e destino têm de ser diferentes." };
+    if (!toId) return { error: t("destination") };
+    if (toId === accountId) return { error: t("sameAccount") };
     const { error } = await supabase.rpc("create_transfer", {
       p_household: householdId,
       p_from: accountId,
@@ -49,7 +52,7 @@ export async function addTransaction(_: AddState, fd: FormData): Promise<AddStat
       p_on: occurredOn,
       p_note: field(fd, "merchant") || undefined,
     });
-    if (error) return { error: "Não foi possível guardar a transferência. Tenta outra vez." };
+    if (error) return { error: t("saveTransfer") };
   } else {
     const { error } = await supabase.from("transactions").insert({
       household_id: householdId,
@@ -61,10 +64,10 @@ export async function addTransaction(_: AddState, fd: FormData): Promise<AddStat
       entity_id: optionalId(fd, "entity_id"),
       merchant: field(fd, "merchant").slice(0, 120) || null,
     });
-    if (error) return { error: "Não foi possível guardar o movimento. Tenta outra vez." };
+    if (error) return { error: t("saveTransaction") };
   }
 
-  revalidatePath("/financas", "layout");
+  revalidatePath("/finance", "layout");
   revalidatePath("/");
-  redirect("/financas/movimentos");
+  redirect("/finance/transactions");
 }

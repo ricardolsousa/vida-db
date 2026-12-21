@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Amount, applyKey, Keypad } from "@/components/vida/keypad";
 
 export function KeypadDemo() {
-  const [v, setV] = useState("12,5");
+  const [v, setV] = useState("12.5");
   return (
     <div className="space-y-3">
       <Amount value={v} />

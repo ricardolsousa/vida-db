@@ -4,8 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-// "Chip" no design system. O tom segue o módulo ou o estado:
-// ok = Finanças/pago · warn = vence em breve/dívida · info = Animais/informação · amber = Carro/hoje · blue = Casa/documentos
+// "Chip" in the design system. The tone follows the module or the state:
+// ok = Finance/paid · warn = due soon/debt · info = Pets/information · amber = Car/today · blue = Home/documents
 const badgeVariants = cva(
   "type-label inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-1 [&>svg]:size-3 [&>svg]:pointer-events-none",
   {

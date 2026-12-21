@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// Linha de formulário: rótulo à esquerda, valor à direita. Agrupe 3 a 5 num Card.
+// Form row: label on the left, value on the right. Group 3 to 5 in a Card.
 export function FieldRow({
   label,
   children,

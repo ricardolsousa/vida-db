@@ -12,7 +12,7 @@ export async function createClient() {
         try {
           list.forEach(({ name, value, options }) => store.set(name, value, options));
         } catch {
-          // chamado a partir de um Server Component: o middleware renova a sessão
+          // called from a Server Component: the middleware refreshes the session
         }
       },
     },

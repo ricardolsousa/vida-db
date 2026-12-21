@@ -3,8 +3,8 @@ import {
   Lock, PawPrint, Plane, Plus, SquareCheckBig, X, Zap, type LucideIcon,
 } from "lucide-react";
 
-// Nomes do design system -> lucide-react (2px de traço, pontas redondas, 24x24).
-// Cada módulo usa sempre o mesmo ícone.
+// Design system names -> lucide-react (2px stroke, round caps, 24x24).
+// Each module always uses the same icon.
 export const icons = {
   home: House,
   coin: CircleEuro,

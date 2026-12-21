@@ -1,16 +1,19 @@
+import { getLocale, getTranslations } from "next-intl/server";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
-import { daysLabel, money } from "@/lib/format";
+import { LocaleSwitcher } from "@/components/vida/locale-switcher";
+import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Hoje() {
-  const supabase = await createClient();
+export default async function Today() {
+  const [t, locale, supabase] = await Promise.all([getTranslations("Today"), getLocale(), createClient()]);
   const { data: { user } } = await supabase.auth.getUser();
 
   const [profile, balances, budgets, alerts, tasks] = await Promise.all([
@@ -29,54 +32,62 @@ export default async function Hoje() {
 
   return (
     <main className="space-y-4">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="type-caption text-muted-foreground">Olá{name ? `, ${name}` : ""}</p>
-          <h1 className="type-title">Hoje</h1>
+      <header className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="type-caption truncate text-muted-foreground">{name ? t("greetingNamed", { name }) : t("greeting")}</p>
+          <h1 className="type-title">{t("title")}</h1>
         </div>
-        <form action={signOut}>
-          <Button variant="ghost" size="sm">Sair</Button>
-        </form>
+        <div className="flex items-center gap-1">
+          <LocaleSwitcher />
+          <form action={signOut}>
+            <Button variant="ghost" size="sm">{t("signOut")}</Button>
+          </form>
+        </div>
       </header>
 
       <HeroCard
-        label="Saldo total"
-        value={money(total)}
+        label={t("totalBalance")}
+        value={money(total, locale)}
         progress={pct}
-        progressLabel="Orçamento do mês gasto"
-        start={pct !== undefined ? `Gasto ${money(spent)}` : undefined}
-        end={pct !== undefined ? `Orçamento ${money(budget)}` : undefined}
+        progressLabel={t("budgetSpent")}
+        start={pct !== undefined ? t("spent", { amount: money(spent, locale) }) : undefined}
+        end={pct !== undefined ? t("budget", { amount: money(budget, locale) }) : undefined}
       />
 
       <section className="space-y-2">
-        <h2 className="type-headline">Precisa de atenção</h2>
+        <h2 className="type-headline">{t("needsAttention")}</h2>
         {alerts.data?.length ? (
           <Card>
-            {alerts.data.map((a) => (
-              <ListRow
-                key={`${a.source}-${a.source_id}`}
-                title={a.title}
-                end={
-                  <Badge variant={(a.days_left ?? 0) < 0 ? "warn" : "amber"}>{daysLabel(a.days_left ?? 0)}</Badge>
-                }
-              />
-            ))}
+            {alerts.data.map((a) => {
+              const days = a.days_left ?? 0;
+              return (
+                <ListRow
+                  key={`${a.source}-${a.source_id}`}
+                  title={a.title}
+                  end={
+                    <Badge variant={days < 0 ? "warn" : "amber"}>
+                      {days < 0 ? t("overdue", { days: -days }) : t("dueIn", { days })}
+                    </Badge>
+                  }
+                />
+              );
+            })}
           </Card>
         ) : (
-          <Card><p className="type-body text-muted-foreground">Tudo em dia.</p></Card>
+          <Card><p className="type-body text-muted-foreground">{t("allCaughtUp")}</p></Card>
         )}
       </section>
 
       <section className="space-y-2">
-        <h2 className="type-headline">Tarefas de hoje</h2>
+        <h2 className="type-headline">{t("todaysTasks")}</h2>
         {tasks.data?.length ? (
           <Card>
-            {tasks.data.map((t) => (
-              <ListRow key={t.id} title={t.title} />
+            {tasks.data.map((task) => (
+              <ListRow key={task.id} title={task.title} />
             ))}
           </Card>
         ) : (
-          <Card><p className="type-body text-muted-foreground">Sem tarefas para hoje.</p></Card>
+          <Card><p className="type-body text-muted-foreground">{t("noTasks")}</p></Card>
         )}
       </section>
     </main>

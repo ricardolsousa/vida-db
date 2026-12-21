@@ -5,7 +5,7 @@ import { AddTransactionForm } from "./form";
 
 export const dynamic = "force-dynamic";
 
-export default async function Adicionar({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+export default async function Add({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const sp = await searchParams;
   const supabase = await createClient();
   const { timezone } = await getHouseholdContext(supabase);
@@ -31,7 +31,7 @@ export default async function Adicionar({ searchParams }: { searchParams: Promis
       .order("name"),
   ]);
 
-  const initialKind = sp.tipo === "receita" ? "income" : sp.tipo === "transferir" ? "transfer" : "expense";
+  const initialKind = sp.type === "income" ? "income" : sp.type === "transfer" ? "transfer" : "expense";
 
   return (
     <AddTransactionForm

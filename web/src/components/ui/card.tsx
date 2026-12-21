@@ -7,9 +7,9 @@ const cardVariants = cva("flex flex-col text-card-foreground", {
   variants: {
     variant: {
       default: "gap-3.5 rounded-2xl bg-card p-4",
-      // Cartão de resumo (saldo, disponível este mês)
+      // Summary card (balance, available this month)
       hero: "rounded-2xl bg-primary p-5 text-primary-foreground",
-      // Conta ou cartão bancário em destaque
+      // Featured account or bank card
       feature: "gap-3.5 rounded-3xl bg-card p-4",
     },
   },

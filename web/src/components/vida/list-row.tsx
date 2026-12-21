@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { icons, type IconName } from "./icons";
 import { toneClass, type Tone } from "./tones";
 
-// Quadrado de ícone de 40px com o tom do módulo.
+// 40px icon square in the module's tone.
 export function Tile({ icon, tone = "ok", className }: { icon: IconName; tone?: Tone; className?: string }) {
   const Icon = icons[icon];
   return (

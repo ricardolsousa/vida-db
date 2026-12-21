@@ -1,5 +1,5 @@
-// Tom de cada módulo/estado: fundo -tint com texto -ink do mesmo tom.
-// ok Finanças · warn aviso/dívida · info Animais · amber Carro · blue Casa e Documentos
+// Tone of each module/state: -tint background with -ink text of the same tone.
+// ok Finance · warn warning/debt · info Pets · amber Car · blue Home and Documents
 export type Tone = "ok" | "warn" | "info" | "amber" | "blue";
 
 export const toneClass: Record<Tone, string> = {

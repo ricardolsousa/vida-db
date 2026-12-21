@@ -2,31 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { icons, type IconName } from "./icons";
 
-const tabs: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Hoje", icon: "home" },
-  { href: "/financas", label: "Finanças", icon: "coin" },
-  { href: "/tarefas", label: "Tarefas", icon: "check" },
-  { href: "/vida", label: "Vida", icon: "grid" },
+const tabs: { href: string; label: "today" | "finance" | "tasks" | "life"; icon: IconName }[] = [
+  { href: "/", label: "today", icon: "home" },
+  { href: "/finance", label: "finance", icon: "coin" },
+  { href: "/tasks", label: "tasks", icon: "check" },
+  { href: "/life", label: "life", icon: "grid" },
 ];
 
-// Quatro separadores fixos. Com `addHref` aparece o botão + coral ao centro (entrada rápida).
-// Sem `addHref`, cada aba usa a sua entrada rápida (por agora só Finanças).
-const quickAdd: Record<string, string> = { "/financas": "/financas/adicionar" };
+// Four fixed tabs. With `addHref` the coral + button appears in the middle (quick entry).
+// Without `addHref`, each tab uses its own quick entry (for now only Finance has one).
+const quickAdd: Record<string, string> = { "/finance": "/finance/add" };
 export function TabBar({ addHref }: { addHref?: string }) {
+  const t = useTranslations("Nav");
   const path = usePathname();
   addHref ??= Object.entries(quickAdd).find(([tab]) => path.startsWith(tab))?.[1];
-  const items = tabs.map((t) => {
-    const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
-    const Icon = icons[t.icon];
+  const items = tabs.map((tab) => {
+    const active = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
+    const Icon = icons[tab.icon];
     return (
-      <li key={t.href} className="flex justify-center">
+      <li key={tab.href} className="flex justify-center">
         <Link
-          href={t.href}
+          href={tab.href}
           aria-current={active ? "page" : undefined}
           className={cn(
             "type-tab flex min-h-tap-target w-16 flex-col items-center gap-1 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -34,7 +36,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
           )}
         >
           <Icon className="size-5" aria-hidden />
-          {t.label}
+          {t(tab.label)}
         </Link>
       </li>
     );
@@ -46,7 +48,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
       2,
       0,
       <li key="add" className="flex justify-center">
-        <Button asChild variant="fab" aria-label="Adicionar">
+        <Button asChild variant="fab" aria-label={t("add")}>
           <Link href={addHref}>
             <Plus className="size-[26px]" aria-hidden />
           </Link>
@@ -57,7 +59,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
 
   return (
     <nav
-      aria-label="Principal"
+      aria-label={t("main")}
       className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
     >
       <ul className={cn("mx-auto grid max-w-md items-start px-2", addHref ? "grid-cols-5" : "grid-cols-4")}>{items}</ul>
