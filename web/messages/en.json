@@ -47,10 +47,17 @@
   "Finance": {
     "title": "Finance",
     "transactions": "Transactions",
-    "transactionsHint": "Expenses, income and transfers",
     "accounts": "Accounts",
-    "accountsHint": "Balances of your accounts and cards",
-    "comingSoon": "The summary and budgets are still being built."
+    "shortcuts": "Finance shortcuts",
+    "totalBalance": "Total balance {amount}",
+    "spending": "Spending",
+    "spentThisMonth": "Spent this month",
+    "noSpending": "No spending yet this month.",
+    "other": "Other categories",
+    "budgets": "Budgets",
+    "budgetOf": "{spent} of {budget}",
+    "latest": "Latest transactions",
+    "noTransactions": "No transactions yet."
   },
   "Accounts": {
     "title": "Accounts",

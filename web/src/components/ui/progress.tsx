@@ -4,13 +4,7 @@ import * as React from "react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-
-type Tone = "default" | "warn" | "danger";
-
-// Fill follows the risk: brand < 70%, amber 70–85%, coral above.
-export function progressTone(pct: number): Tone {
-  return pct > 85 ? "danger" : pct >= 70 ? "warn" : "default";
-}
+import type { ProgressTone as Tone } from "./progress-tone";
 
 const indicator: Record<Tone, string> = {
   default: "bg-primary",

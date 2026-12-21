@@ -47,10 +47,17 @@
   "Finance": {
     "title": "Finanças",
     "transactions": "Movimentos",
-    "transactionsHint": "Despesas, receitas e transferências",
     "accounts": "Contas",
-    "accountsHint": "Saldos das tuas contas e cartões",
-    "comingSoon": "O resumo e os orçamentos ainda estão em construção."
+    "shortcuts": "Atalhos de finanças",
+    "totalBalance": "Saldo total {amount}",
+    "spending": "Gastos",
+    "spentThisMonth": "Gasto este mês",
+    "noSpending": "Ainda sem gastos este mês.",
+    "other": "Outras categorias",
+    "budgets": "Orçamentos",
+    "budgetOf": "{spent} de {budget}",
+    "latest": "Últimos movimentos",
+    "noTransactions": "Ainda sem movimentos."
   },
   "Accounts": {
     "title": "Contas",
