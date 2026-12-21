@@ -1,0 +1,113 @@
+{
+  "Metadata": {
+    "description": "Your life in one place"
+  },
+  "Nav": {
+    "main": "Main",
+    "today": "Today",
+    "finance": "Finance",
+    "tasks": "Tasks",
+    "life": "Life",
+    "add": "Add"
+  },
+  "Common": {
+    "comingSoon": "Coming soon.",
+    "close": "Close",
+    "language": "Language"
+  },
+  "Login": {
+    "tagline": "Your life in one place.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "processing": "Processing…",
+    "invalidCredentials": "Incorrect email or password.",
+    "passwordTooShort": "The password needs at least 8 characters.",
+    "signUpFailed": "We couldn't create the account. Is there already one with this email?",
+    "checkEmail": "We've sent you an email to confirm your account."
+  },
+  "Today": {
+    "title": "Today",
+    "greeting": "Hello",
+    "greetingNamed": "Hello, {name}",
+    "signOut": "Sign out",
+    "totalBalance": "Total balance",
+    "budgetSpent": "Monthly budget spent",
+    "spent": "Spent {amount}",
+    "budget": "Budget {amount}",
+    "needsAttention": "Needs attention",
+    "allCaughtUp": "All caught up.",
+    "todaysTasks": "Today's tasks",
+    "noTasks": "No tasks for today.",
+    "dueIn": "{days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+    "overdue": "{days, plural, =1 {# day ago} other {# days ago}}"
+  },
+  "Finance": {
+    "title": "Finance",
+    "transactions": "Transactions",
+    "transactionsHint": "Expenses, income and transfers",
+    "comingSoon": "The summary, budgets and accounts are still being built."
+  },
+  "Transactions": {
+    "title": "Transactions",
+    "count": "{count, plural, =1 {# entry} other {# entries}}",
+    "filterLabel": "Filter transactions",
+    "all": "All",
+    "expenses": "Expenses",
+    "income": "Income",
+    "empty": "No transactions this month.",
+    "emptyExpenses": "No expenses this month.",
+    "emptyIncome": "No income this month.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "transfer": "Transfer",
+    "noCategory": "No category",
+    "noDescription": "No description",
+    "showingLatest": "Showing the latest {shown} of {total}.",
+    "otherMonths": "Other months"
+  },
+  "AddTransaction": {
+    "titleExpense": "New expense",
+    "titleIncome": "New income",
+    "titleTransfer": "New transfer",
+    "submitExpense": "Save expense",
+    "submitIncome": "Save income",
+    "submitTransfer": "Transfer",
+    "saving": "Saving…",
+    "kind": "Transaction type",
+    "expense": "Expense",
+    "income": "Income",
+    "transfer": "Transfer",
+    "category": "Category",
+    "account": "Account",
+    "from": "From",
+    "to": "To",
+    "fromAccount": "Source account",
+    "toAccount": "Destination account",
+    "date": "Date",
+    "linkTo": "Link to",
+    "nothing": "Nothing",
+    "description": "Description",
+    "note": "Note",
+    "optional": "Optional",
+    "placeholderExpense": "E.g. Supermarket",
+    "placeholderIncome": "E.g. Salary",
+    "noAccounts": "You don't have any accounts yet. Create one before adding transactions.",
+    "errors": {
+      "invalidKind": "Invalid transaction type.",
+      "amount": "Enter an amount greater than zero.",
+      "date": "Choose a valid date.",
+      "account": "Choose an account.",
+      "destination": "Choose the destination account.",
+      "sameAccount": "The source and destination accounts must be different.",
+      "saveTransfer": "We couldn't save the transfer. Please try again.",
+      "saveTransaction": "We couldn't save the transaction. Please try again."
+    }
+  },
+  "Keypad": {
+    "delete": "Delete",
+    "decimal": "Decimal point"
+  }
+}
