@@ -84,10 +84,11 @@ export async function createAccount(_: AccountState, fd: FormData): Promise<Acco
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
 
-  // New accounts go to the end of the list.
+  // New accounts go to the end of this household's list (someone can belong to several households).
   const { data: last } = await supabase
     .from("accounts")
     .select("sort_order")
+    .eq("household_id", householdId)
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();

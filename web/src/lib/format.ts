@@ -33,15 +33,16 @@ export function addDays(isoDate: string, n: number) {
 }
 
 // "Fri, 18 Dec" / "Sex, 18 dez"
+// Each part is formatted on its own: combined patterns differ between ICU versions
+// (ICU 78 gives "quinta, 26/11" for pt-PT weekday + day + short month).
 export function shortDate(isoDate: string, locale: Locale) {
-  const parts = new Intl.DateTimeFormat(intlLocale[locale], {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).formatToParts(utc(isoDate));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value.replace(/\.$/, "") ?? "";
-  return `${capitalise(part("weekday"))}, ${part("day")} ${part("month")}`;
+  const d = utc(isoDate);
+  const fmt = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale[locale], { ...options, timeZone: "UTC" }).format(d).replace(/\.$/, "");
+  let weekday = fmt({ weekday: "short" });
+  // pt-PT "short" weekdays are full words in recent ICU ("quinta"); the UI uses three letters ("qui").
+  if (locale === "pt-PT") weekday = weekday.slice(0, 3);
+  return `${capitalise(weekday)}, ${d.getUTCDate()} ${fmt({ month: "short" })}`;
 }
 
 // "December" / "Dezembro", optionally with the year.

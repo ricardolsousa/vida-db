@@ -16,15 +16,18 @@ export default async function Today() {
   const [t, locale, supabase] = await Promise.all([getTranslations("Today"), getLocale(), createClient()]);
   const { data: { user } } = await supabase.auth.getUser();
 
-  const [profile, balances, budgets, alerts, tasks] = await Promise.all([
+  const [profile, activeAccounts, balances, budgets, alerts, tasks] = await Promise.all([
     supabase.from("profiles").select("display_name").eq("id", user!.id).single(),
-    supabase.from("v_account_balances").select("balance"),
+    supabase.from("accounts").select("id").is("archived_at", null),
+    supabase.from("v_account_balances").select("account_id, balance"),
     supabase.from("v_budget_progress").select("budget, spent"),
     supabase.from("v_today_alerts").select("source, source_id, title, days_left").order("days_left").limit(5),
     supabase.from("tasks").select("id, title").is("completed_at", null).lte("due_on", new Date().toISOString().slice(0, 10)).limit(5),
   ]);
 
-  const total = (balances.data ?? []).reduce((s, r) => s + Number(r.balance), 0);
+  // Total of active accounts only, as on the Accounts screen (archived ones keep their history).
+  const active = new Set((activeAccounts.data ?? []).map((a) => a.id));
+  const total = (balances.data ?? []).filter((r) => r.account_id && active.has(r.account_id)).reduce((s, r) => s + Number(r.balance), 0);
   const budget = (budgets.data ?? []).reduce((s, r) => s + Number(r.budget), 0);
   const spent = (budgets.data ?? []).reduce((s, r) => s + Number(r.spent), 0);
   const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : undefined;
