@@ -1,4 +1,4 @@
--- Simula o mínimo do Supabase para testar localmente (NÃO usar em produção).
+-- Minimal Supabase stand-in for local testing (do NOT use in production).
 do $$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;

@@ -1,6 +1,6 @@
 # Vida · Database (Supabase / Postgres 15+)
 
-Schema in migrations, tested on Postgres 16 and 17 (36 checks, including RLS isolation between users).
+Schema in migrations, tested on Postgres 16 and 17 (45 checks, including RLS isolation between users and the sign-up language).
 
 ## Applying
 
@@ -23,6 +23,7 @@ Local (Docker): `supabase start && supabase db reset` (applies migrations and `s
 | 0003_tasks_notes | lists, tasks (repeating, shopping), habits, notes, vault |
 | 0004_life | reminders, refuels, measurements, medication, health, documents, Storage |
 | 0005_views_rls | notifications, views, search, sign-up, invites, RLS, privileges |
+| 20261221000001_locale_aware_signup | `profiles.locale` defaults to `en` (only `en`/`pt-PT`); sign-up creates the household name and default categories in the sign-up language; English error messages in `create_transfer` and `accept_invite` |
 
 The applied migrations above keep their original Portuguese comments: applied migrations are never edited. New migrations are written in English.
 
@@ -58,7 +59,7 @@ erDiagram
 
 ## Decisions
 
-- **Household instead of user.** Each person gets a household on sign-up (trigger on `auth.users`, with default categories). Others are invited by email (`household_invites` + `accept_invite(token)`). Roles: `owner > admin > member > viewer`.
+- **Household instead of user.** Each person gets a household on sign-up (trigger on `auth.users`, with default categories in the language they signed up in: `raw_user_meta_data.locale`). Others are invited by email (`household_invites` + `accept_invite(token)`). Roles: `owner > admin > member > viewer`.
 - **Strong isolation.** Every FK between shared tables is composite `(column, household_id)`, so it is impossible to point at another household's data, even with the right UUID. RLS on every table; `anon` has no access.
 - **Money**: `numeric(14,2)`; `transactions.amount` is signed (expense < 0, income > 0), enforced by a `check`. Transfers = two legs with the same `transfer_id` (`create_transfer`). Balances are never stored; they come from `v_account_balances`.
 - **Generic entities** (home, car, pet, person, appliance, trip) with `attributes jsonb`. Reminders, documents, expenses, tasks and notes link to an entity, which gives each thing its own page.

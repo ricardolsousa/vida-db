@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uso: PGHOST=... PGPORT=... ./run.sh   (cria uma BD limpa, aplica migrações e testes)
+# Usage: PGHOST=... PGPORT=... ./run.sh   (creates a clean DB, applies the migrations and the tests)
 set -e
 cd "$(dirname "$0")"
 DB=vida_test

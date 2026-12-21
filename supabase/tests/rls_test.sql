@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- helper: executa como utilizador autenticado
+-- helper: run as an authenticated user
 create function pg_temp.as_user(u uuid, mail text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', u::text, false);
@@ -8,72 +8,72 @@ end $$;
 create table public._t (name text, ok boolean);
 grant all on public._t to authenticated;
 create function public._assert(n text, c boolean) returns void language plpgsql as $$
-begin insert into public._t values (n, coalesce(c,false)); if not coalesce(c,false) then raise warning 'FALHOU: %', n; end if; end $$;
+begin insert into public._t values (n, coalesce(c,false)); if not coalesce(c,false) then raise warning 'FAILED: %', n; end if; end $$;
 grant execute on function public._assert(text, boolean) to authenticated;
 
 insert into auth.users (id, email, raw_user_meta_data) values
  ('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt','{"name":"Ana"}'),
  ('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt','{}');
 
--- 1. registo cria perfil, agregado, pertença e categorias
-select public._assert('perfil criado', (select count(*) from profiles) = 2);
-select public._assert('nome vem do metadata', (select display_name from profiles where id='aaaaaaaa-0000-0000-0000-000000000001') = 'Ana');
-select public._assert('owner criado', (select count(*) from household_members where role='owner') = 2);
-select public._assert('categorias semeadas', (select count(*) from categories) = 22);
+-- 1. sign-up creates profile, household, membership and categories
+select public._assert('profile created', (select count(*) from profiles) = 2);
+select public._assert('name comes from metadata', (select display_name from profiles where id='aaaaaaaa-0000-0000-0000-000000000001') = 'Ana');
+select public._assert('owner created', (select count(*) from household_members where role='owner') = 2);
+select public._assert('categories seeded', (select count(*) from categories) = 22);
 
 set role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt');
 
--- 2. a Ana só vê o seu agregado
-select public._assert('ana vê 1 agregado', (select count(*) from households) = 1);
-select public._assert('ana vê 11 categorias', (select count(*) from categories) = 11);
-select public._assert('ana não vê perfil do rui', (select count(*) from profiles) = 1);
+-- 2. Ana only sees her own household
+select public._assert('ana sees 1 household', (select count(*) from households) = 1);
+select public._assert('ana sees 11 categories', (select count(*) from categories) = 11);
+select public._assert('ana does not see rui''s profile', (select count(*) from profiles) = 1);
 
--- dados da Ana
+-- Ana's data
 do $$
 declare h uuid; a1 uuid; a2 uuid; c uuid; e uuid; t uuid; tid uuid; g uuid;
 begin
   select default_household_id into h from profiles where id = auth.uid();
-  insert into accounts (household_id,name,type,opening_balance) values (h,'Conta','checking',1000) returning id into a1;
-  insert into accounts (household_id,name,type) values (h,'Poupança','savings') returning id into a2;
-  select id into c from categories where name='Alimentação';
+  insert into accounts (household_id,name,type,opening_balance) values (h,'Current','checking',1000) returning id into a1;
+  insert into accounts (household_id,name,type) values (h,'Savings','savings') returning id into a2;
+  select id into c from categories where name='Food';
   insert into transactions (household_id,account_id,kind,amount,category_id,merchant) values (h,a1,'expense',-50,c,'Pingo Doce');
-  insert into transactions (household_id,account_id,kind,amount,category_id) values (h,a1,'income',200,(select id from categories where name='Salário'));
+  insert into transactions (household_id,account_id,kind,amount,category_id) values (h,a1,'income',200,(select id from categories where name='Salary'));
   perform create_transfer(h,a1,a2,100);
-  perform _assert('saldo conta = 1000-50+200-100', (select balance from v_account_balances where account_id=a1) = 1050);
-  perform _assert('saldo poupança = 100', (select balance from v_account_balances where account_id=a2) = 100);
-  -- sinal inválido
-  begin insert into transactions (household_id,account_id,kind,amount) values (h,a1,'expense',10); perform _assert('despesa positiva rejeitada', false);
-  exception when check_violation then perform _assert('despesa positiva rejeitada', true); end;
-  -- orçamento
+  perform _assert('account balance = 1000-50+200-100', (select balance from v_account_balances where account_id=a1) = 1050);
+  perform _assert('savings balance = 100', (select balance from v_account_balances where account_id=a2) = 100);
+  -- invalid sign
+  begin insert into transactions (household_id,account_id,kind,amount) values (h,a1,'expense',10); perform _assert('positive expense rejected', false);
+  exception when check_violation then perform _assert('positive expense rejected', true); end;
+  -- budget
   insert into budgets (household_id,category_id,amount) values (h,c,200);
-  perform _assert('orçamento 25%', (select pct from v_budget_progress where category_id=c) = 25.0);
-  -- entidade + abastecimentos
+  perform _assert('budget 25%', (select pct from v_budget_progress where category_id=c) = 25.0);
+  -- entity + refuels
   insert into entities (household_id,kind,name) values (h,'vehicle','Polo') returning id into e;
   insert into vehicle_fuel_logs (household_id,entity_id,odometer_km,liters,total_cost) values (h,e,1000,40,60);
   insert into vehicle_fuel_logs (household_id,entity_id,odometer_km,liters,total_cost,full_tank) values (h,e,1200,20,30,false);
   insert into vehicle_fuel_logs (household_id,entity_id,odometer_km,liters,total_cost) values (h,e,1500,30,45);
-  perform _assert('consumo 10 L/100km', (select l_per_100km from v_vehicle_fuel_stats where odometer_km=1500) = 10.00);
-  -- vacina cria lembrete
-  insert into health_events (household_id,entity_id,kind,name,next_due_on) values (h,e,'vaccine','Teste',current_date+5);
-  perform _assert('lembrete criado', (select count(*) from reminders where title='Teste') = 1);
-  perform _assert('alerta hoje', (select count(*) from v_today_alerts where title='Teste') = 1);
-  -- tarefa repetida
-  insert into tasks (household_id,title,due_on,repeat_frequency) values (h,'Lixo','2026-01-31','monthly') returning id into t;
+  perform _assert('consumption 10 L/100km', (select l_per_100km from v_vehicle_fuel_stats where odometer_km=1500) = 10.00);
+  -- vaccine creates a reminder
+  insert into health_events (household_id,entity_id,kind,name,next_due_on) values (h,e,'vaccine','Test',current_date+5);
+  perform _assert('reminder created', (select count(*) from reminders where title='Test') = 1);
+  perform _assert('alert today', (select count(*) from v_today_alerts where title='Test') = 1);
+  -- repeating task
+  insert into tasks (household_id,title,due_on,repeat_frequency) values (h,'Bins','2026-01-31','monthly') returning id into t;
   update tasks set completed_at = now() where id = t;
-  perform _assert('próxima tarefa a 28 fev', exists (select 1 from tasks where title='Lixo' and due_on='2026-02-28' and completed_at is null));
-  -- notas
-  insert into notes (household_id,title,body) values (h,'Segredo','abc');
-  insert into notes (household_id,title,body,visibility) values (h,'Partilhada','abc','household');
-  -- hábito
-  insert into habits (name, starts_on) values ('Água', current_date - 10) returning id into g;
+  perform _assert('next task on 28 Feb', exists (select 1 from tasks where title='Bins' and due_on='2026-02-28' and completed_at is null));
+  -- notes
+  insert into notes (household_id,title,body) values (h,'Secret','abc');
+  insert into notes (household_id,title,body,visibility) values (h,'Shared','abc','household');
+  -- habit
+  insert into habits (name, starts_on) values ('Water', current_date - 10) returning id into g;
   insert into habit_logs (habit_id,log_date) values (g,current_date),(g,current_date-1),(g,current_date-2);
   perform _assert('streak 3', habit_streak(g) = 3);
-  -- pesquisa
-  perform _assert('pesquisa encontra', (select count(*) from search_all('pingo')) = 1);
+  -- search
+  perform _assert('search finds it', (select count(*) from search_all('pingo')) = 1);
 end $$;
 
--- 3. FK composta: referenciar conta de outro agregado falha
+-- 3. composite FK: referencing another household's account fails
 reset role;
 select set_config('request.jwt.claim.sub','',false);
 create temp table ids as select
@@ -83,29 +83,29 @@ grant select on ids to authenticated;
 set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 
-select public._assert('rui não vê contas da ana', (select count(*) from accounts) = 0);
-select public._assert('rui não vê transações', (select count(*) from transactions) = 0);
-select public._assert('rui não vê entidades', (select count(*) from entities) = 0);
-select public._assert('rui não vê notas da ana', (select count(*) from notes) = 0);
-select public._assert('rui não vê hábitos', (select count(*) from habits) = 0);
-select public._assert('rui não vê agregado da ana', (select count(*) from households) = 1);
-select public._assert('rui não pesquisa dados da ana', (select count(*) from search_all('pingo')) = 0);
+select public._assert('rui does not see ana''s accounts', (select count(*) from accounts) = 0);
+select public._assert('rui does not see transactions', (select count(*) from transactions) = 0);
+select public._assert('rui does not see entities', (select count(*) from entities) = 0);
+select public._assert('rui does not see ana''s notes', (select count(*) from notes) = 0);
+select public._assert('rui does not see habits', (select count(*) from habits) = 0);
+select public._assert('rui does not see ana''s household', (select count(*) from households) = 1);
+select public._assert('rui cannot search ana''s data', (select count(*) from search_all('pingo')) = 0);
 
 do $$
 declare h uuid; a uuid;
 begin
   select hb, acc_a into h, a from ids;
   begin insert into transactions (household_id,account_id,kind,amount) values (h,a,'income',5);
-        perform _assert('FK composta bloqueia conta alheia', false);
-  exception when foreign_key_violation then perform _assert('FK composta bloqueia conta alheia', true); end;
-  -- inserir no agregado da Ana (via UUID conhecido)
+        perform _assert('composite FK blocks another household''s account', false);
+  exception when foreign_key_violation then perform _assert('composite FK blocks another household''s account', true); end;
+  -- insert into Ana's household (via a known UUID)
   begin insert into accounts (household_id,name,type) values ((select household_id from accounts limit 1),'x','cash'); exception when others then null; end;
   begin
     insert into accounts (household_id,name,type) select household_id,'hack','cash' from (select 'aaaaaaaa-0000-0000-0000-000000000001'::uuid) s, lateral (select default_household_id as household_id from (select null::uuid as default_household_id) z) q where false;
   exception when others then null; end;
 end $$;
 
--- 4. rui tenta escrever no agregado da ana → RLS
+-- 4. rui tries to write to ana's household → RLS
 reset role;
 create temp table ha as select default_household_id as h from profiles where id='aaaaaaaa-0000-0000-0000-000000000001';
 grant select on ha to authenticated;
@@ -113,17 +113,17 @@ set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 do $$
 begin
-  begin insert into accounts (household_id,name,type) select h,'hack','cash' from ha; perform _assert('RLS bloqueia insert alheio', false);
-  exception when insufficient_privilege then perform _assert('RLS bloqueia insert alheio', true); end;
-  begin insert into households (name, created_by) values ('x','aaaaaaaa-0000-0000-0000-000000000001'); perform _assert('não cria agregado em nome de outro', false);
-  exception when insufficient_privilege then perform _assert('não cria agregado em nome de outro', true); end;
-  begin perform accept_invite(gen_random_uuid()); perform _assert('convite inválido', false);
-  exception when others then perform _assert('convite inválido', sqlerrm like 'Convite%'); end;
-  begin insert into notification_log (user_id, kind) values (auth.uid(),'x'); perform _assert('notification_log só service role', false);
-  exception when insufficient_privilege then perform _assert('notification_log só service role', true); end;
+  begin insert into accounts (household_id,name,type) select h,'hack','cash' from ha; perform _assert('RLS blocks inserting into another household', false);
+  exception when insufficient_privilege then perform _assert('RLS blocks inserting into another household', true); end;
+  begin insert into households (name, created_by) values ('x','aaaaaaaa-0000-0000-0000-000000000001'); perform _assert('cannot create a household on behalf of someone else', false);
+  exception when insufficient_privilege then perform _assert('cannot create a household on behalf of someone else', true); end;
+  begin perform accept_invite(gen_random_uuid()); perform _assert('invalid invite', false);
+  exception when others then perform _assert('invalid invite', sqlerrm like 'Invalid or expired invite%'); end;
+  begin insert into notification_log (user_id, kind) values (auth.uid(),'x'); perform _assert('notification_log is service role only', false);
+  exception when insufficient_privilege then perform _assert('notification_log is service role only', true); end;
 end $$;
 
--- 5. convites: Ana convida o Rui, ele aceita
+-- 5. invites: Ana invites Rui, he accepts
 reset role;
 create temp table inv as select gen_random_uuid() as tok;
 insert into household_invites (household_id, email, role, token, invited_by)
@@ -132,21 +132,21 @@ grant select on inv to authenticated;
 set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 select accept_invite(tok) from inv;
-select public._assert('rui agora vê contas da ana', (select count(*) from accounts) = 2);
-select public._assert('rui vê nota partilhada mas não a privada', (select count(*) from notes) = 1);
-select public._assert('rui vê perfil da ana', (select count(*) from profiles) = 2);
+select public._assert('rui now sees ana''s accounts', (select count(*) from accounts) = 2);
+select public._assert('rui sees the shared note but not the private one', (select count(*) from notes) = 1);
+select public._assert('rui sees ana''s profile', (select count(*) from profiles) = 2);
 do $$ begin
-  begin update household_members set role='owner' where user_id = auth.uid(); perform _assert('rui não se promove', (select role from household_members where user_id=auth.uid() and household_id=(select h from ha)) = 'member');
-  exception when others then perform _assert('rui não se promove', true); end;
+  begin update household_members set role='owner' where user_id = auth.uid(); perform _assert('rui cannot promote himself', (select role from household_members where user_id=auth.uid() and household_id=(select h from ha)) = 'member');
+  exception when others then perform _assert('rui cannot promote himself', true); end;
 end $$;
--- viewer não escreve
+-- a viewer cannot write
 reset role;
 update household_members set role='viewer' where user_id='bbbbbbbb-0000-0000-0000-000000000002' and household_id=(select h from ha);
 set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 do $$ begin
-  begin insert into accounts (household_id,name,type) select h,'v','cash' from ha; perform _assert('viewer não escreve', false);
-  exception when insufficient_privilege then perform _assert('viewer não escreve', true); end;
+  begin insert into accounts (household_id,name,type) select h,'v','cash' from ha; perform _assert('viewer cannot write', false);
+  exception when insufficient_privilege then perform _assert('viewer cannot write', true); end;
 end $$;
 
 -- 6. storage
@@ -154,10 +154,31 @@ reset role;
 set role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt');
 insert into storage.objects (bucket_id,name) select 'documents', h::text||'/a.pdf' from ha;
-select public._assert('ana carrega ficheiro no seu agregado', (select count(*) from storage.objects) = 1);
+select public._assert('ana uploads a file to her household', (select count(*) from storage.objects) = 1);
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
-select public._assert('rui (viewer) vê ficheiro', (select count(*) from storage.objects) = 1);
+select public._assert('rui (viewer) sees the file', (select count(*) from storage.objects) = 1);
+
+-- 7. sign-up language (migration 20261221000001)
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('cccccccc-0000-0000-0000-000000000003','pedro@x.pt','{"name":"Pedro","locale":"pt-PT"}'),
+ ('dddddddd-0000-0000-0000-000000000004','eva@x.pt','{"name":"Eva","locale":"pt"}');
+select public._assert('default locale is en', (select locale from profiles where id='aaaaaaaa-0000-0000-0000-000000000001') = 'en');
+select public._assert('english household name', (select h.name from households h join profiles p on p.default_household_id = h.id where p.id='aaaaaaaa-0000-0000-0000-000000000001') = 'My home');
+select public._assert('pt-PT sign-up stores pt-PT', (select locale from profiles where id='cccccccc-0000-0000-0000-000000000003') = 'pt-PT');
+select public._assert('"pt" is normalised to pt-PT', (select locale from profiles where id='dddddddd-0000-0000-0000-000000000004') = 'pt-PT');
+select public._assert('portuguese household name', (select h.name from households h join profiles p on p.default_household_id = h.id where p.id='cccccccc-0000-0000-0000-000000000003') = 'A minha casa');
+select public._assert('portuguese default categories', (select count(*) from categories c join profiles p on p.default_household_id = c.household_id where p.id='cccccccc-0000-0000-0000-000000000003' and c.name in ('Alimentação','Salário')) = 2);
+select public._assert('11 categories for a pt-PT sign-up', (select count(*) from categories c join profiles p on p.default_household_id = c.household_id where p.id='cccccccc-0000-0000-0000-000000000003') = 11);
+do $$ begin
+  begin update profiles set locale = 'fr' where id = 'aaaaaaaa-0000-0000-0000-000000000001'; perform _assert('unsupported locale rejected', false);
+  exception when check_violation then perform _assert('unsupported locale rejected', true); end;
+end $$;
+do $$ begin
+  begin perform create_transfer((select default_household_id from profiles limit 1), gen_random_uuid(), gen_random_uuid(), 0); perform _assert('transfer error in english', false);
+  exception when others then perform _assert('transfer error in english', sqlerrm = 'The transfer amount must be positive'); end;
+end $$;
 
 reset role;
 select name, ok from public._t where not ok;
-select count(*) filter (where ok) as passou, count(*) filter (where not ok) as falhou from public._t;
+select count(*) filter (where ok) as passed, count(*) filter (where not ok) as failed from public._t;

@@ -16,12 +16,12 @@ Code, comments, docs and Git are in **English**. The UI is in English by default
 - Today screen, "Needs attention", search, push, cron → `vida-today-alerts`
 
 ## Stack and folders
-- `supabase/migrations/*.sql` (source of truth for the schema) and `supabase/tests/` (`run.sh` creates a clean DB and runs 36 RLS checks).
+- `supabase/migrations/*.sql` (source of truth for the schema) and `supabase/tests/` (`run.sh` creates a clean DB and runs 45 RLS checks).
 - `web/` Next.js App Router, TS, **Tailwind CSS v4 + shadcn/ui** (see `vida-components`). `src/lib/supabase/{server,client}.ts`, `src/middleware.ts`, routes under `src/app/(app)/...` and `/login`.
 - Types: from the repository root, `supabase gen types typescript --linked > web/src/lib/database.types.ts`. Setup and commands are explained in the root `README.md`.
 
 ## Data model (summary)
-- Data belongs to a **household** (`households`), not to the user. Sign-up creates a household plus default categories (trigger `handle_new_user`). `profiles.default_household_id` is the active household.
+- Data belongs to a **household** (`households`), not to the user. Sign-up creates a household plus default categories in the sign-up language (trigger `handle_new_user`, reading `raw_user_meta_data.locale`; `profiles.locale` is `en` or `pt-PT`). `profiles.default_household_id` is the active household.
 - Roles `owner > admin > member > viewer`; read = member, write = `member` or above. `is_member(hid, min_role)`.
 - Personal tables (by `user_id`): `habits`, `habit_logs`, `vault_*`, `push_subscriptions`, `notification_settings`.
 - References between shared tables are **composite** FKs `(x_id, household_id)`: when inserting, `household_id` must match the referenced row.

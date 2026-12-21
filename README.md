@@ -126,7 +126,7 @@ cd web && npx tsc --noEmit                 # did the new types break anything?
 | `supabase migration list --linked` | Compares local migrations with the ones applied on the remote. Use before `db push` and `gen types`. |
 | `supabase db push --linked` | Applies the migrations the remote doesn't have yet. **Affects real data.** |
 | `supabase gen types typescript --linked > web/src/lib/database.types.ts` | Generates TypeScript types from the remote schema. Run after every `db push`. Optional: `npx oxfmt web/src/lib/database.types.ts` to format it. |
-| `supabase/tests/run.sh` | Creates the `vida_test` DB on a local Postgres, applies a Supabase stub, the migrations and the 36 RLS tests. Needs `psql` and `PGHOST`/`PGPORT`/`PGUSER` (e.g. `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
+| `supabase/tests/run.sh` | Creates the `vida_test` DB on a local Postgres, applies a Supabase stub, the migrations and the 45 RLS tests. Needs `psql` and `PGHOST`/`PGPORT`/`PGUSER` (e.g. `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
 
 ### Demo data on the remote project
 
@@ -138,6 +138,7 @@ psql "$(cat supabase/.temp/pooler-url)" -v ON_ERROR_STOP=1 -f supabase/seed.sql
 
 It asks for the database password. The seed is idempotent (running it twice does nothing the second time).
 To remove it: Supabase → Authentication → Users → delete `demo@vida.pt` (its household and data go with it).
+To refresh it (e.g. after the seed changes), delete the user as above and run the command again.
 
 ### Local Supabase with demo data (optional, needs Docker)
 
