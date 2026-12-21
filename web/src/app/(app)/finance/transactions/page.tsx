@@ -4,21 +4,15 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { icons, type IconName } from "@/components/vida/icons";
-import { ListRow } from "@/components/vida/list-row";
-import type { Tone } from "@/components/vida/tones";
-import { addDays, monthName, monthRange, shortDate, signedMoney, todayIn } from "@/lib/format";
+import { addDays, monthName, monthRange, shortDate, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
+import { TRANSACTION_ROW_SELECT, TransactionRow } from "../transaction-row";
 import { TypeFilterChips, type TypeFilter } from "./filter";
 
 export const dynamic = "force-dynamic";
 
 const MAX_ROWS = 500; // per month; plenty for personal use
-
-const isIcon = (s: string | null | undefined): s is IconName => !!s && s in icons;
-const isTone = (s: string | null | undefined): s is Tone => !!s && ["ok", "warn", "info", "amber", "blue"].includes(s);
 
 export default async function Transactions({
   searchParams,
@@ -37,10 +31,7 @@ export default async function Transactions({
 
   let query = supabase
     .from("transactions")
-    .select(
-      "id, kind, amount, occurred_on, merchant, description, categories(name, icon, tone), accounts(name), entities(name)",
-      { count: "exact" },
-    )
+    .select(TRANSACTION_ROW_SELECT, { count: "exact" })
     .gte("occurred_on", range.start)
     .lt("occurred_on", range.end)
     .order("occurred_on", { ascending: false })
@@ -97,34 +88,9 @@ export default async function Transactions({
             <h2 id={`d-${day.date}`} className="type-caption text-muted-foreground">
               {dayLabel(day.date)}
             </h2>
-            {day.rows.map((row) => {
-              const amount = Number(row.amount);
-              const isTransfer = row.kind === "transfer";
-              const cat = row.categories;
-              const title = isTransfer
-                ? (row.description ?? t("transfer"))
-                : (row.merchant ?? row.description ?? cat?.name ?? t("noDescription"));
-              const subtitle = isTransfer
-                ? `${t("transfer")} · ${row.accounts?.name ?? ""}`
-                : row.kind === "income"
-                  ? (cat?.name ?? row.accounts?.name)
-                  : [cat?.name ?? t("noCategory"), row.entities?.name].filter(Boolean).join(" · ");
-              return (
-                <ListRow
-                  key={row.id}
-                  href={`/finance/transactions/${row.id}${qs(month)}`}
-                  icon={isIcon(cat?.icon) ? cat.icon : "coin"}
-                  tone={isTransfer ? "blue" : isTone(cat?.tone) ? cat.tone : "ok"}
-                  title={title}
-                  subtitle={subtitle}
-                  end={
-                    <span className={cn(row.kind === "income" && "text-brand", isTransfer && "text-muted-foreground")}>
-                      {signedMoney(amount, locale)}
-                    </span>
-                  }
-                />
-              );
-            })}
+            {day.rows.map((row) => (
+              <TransactionRow key={row.id} row={row} href={`/finance/transactions/${row.id}${qs(month)}`} />
+            ))}
           </Card>
         ))
       )}

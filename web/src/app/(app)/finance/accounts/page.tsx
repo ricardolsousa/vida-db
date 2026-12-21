@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
 import { money } from "@/lib/format";
+import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,22 +17,10 @@ export default async function Accounts() {
   const [t, locale, supabase] = await Promise.all([getTranslations("Accounts"), getLocale(), createClient()]);
   await getHouseholdContext(supabase); // signed in (getUser); RLS limits rows to the household
 
-  const [accounts, balances] = await Promise.all([
-    supabase
-      .from("accounts")
-      .select("id, name, type, institution, last4, archived_at")
-      .order("sort_order")
-      .order("name"),
-    supabase.from("v_account_balances").select("account_id, balance"),
-  ]);
-  if (accounts.error || balances.error) throw new Error("Could not load accounts.");
-
-  // Balances are never stored: opening_balance + transactions, from the view.
-  const balanceOf = new Map(balances.data.map((b) => [b.account_id, Number(b.balance ?? 0)]));
-  const rows = accounts.data.map((a) => ({ ...a, balance: balanceOf.get(a.id) ?? 0 }));
+  const rows = await loadAccountsWithBalances(supabase);
   const active = rows.filter((a) => !a.archived_at);
   const archived = rows.filter((a) => a.archived_at);
-  const total = active.reduce((s, a) => s + a.balance, 0);
+  const total = activeTotal(rows);
 
   // "•• 4821 · Credit card · Bank": card digits first, so truncation hides the bank instead.
   const subtitle = (a: (typeof rows)[number]) =>
