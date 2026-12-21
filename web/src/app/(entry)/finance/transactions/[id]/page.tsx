@@ -18,6 +18,12 @@ export const dynamic = "force-dynamic";
 const accountLabel = (a: { name: string; last4: string | null } | null) =>
   a ? (a.last4 ? `${a.name} •• ${a.last4}` : a.name) : "—";
 
+// Positive amount in the keypad's format: "850", "34.90".
+function keypadAmount(n: number) {
+  const abs = Math.abs(n);
+  return Number.isInteger(abs) ? String(abs) : abs.toFixed(2);
+}
+
 export default async function EditTransactionPage({
   params,
   searchParams,
@@ -64,7 +70,7 @@ export default async function EditTransactionPage({
       transaction={{
         id: txn.id,
         kind: txn.kind === "income" ? "income" : "expense",
-        amount: String(Math.abs(Number(txn.amount))),
+        amount: keypadAmount(Number(txn.amount)),
         accountId: txn.account_id,
         categoryId: txn.category_id,
         entityId: txn.entity_id,
