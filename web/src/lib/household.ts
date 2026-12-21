@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
 
-import type { createClient } from "@/lib/supabase/server";
-
-type Client = Awaited<ReturnType<typeof createClient>>;
+import type { SupabaseServerClient } from "@/types/supabase";
 
 // Signed-in user (validated with getUser), active household and the profile's time zone.
-export async function getHouseholdContext(supabase: Client) {
+export async function getHouseholdContext(supabase: SupabaseServerClient) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 

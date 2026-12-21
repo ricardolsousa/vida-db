@@ -1,13 +1,11 @@
-import type { createClient } from "@/lib/supabase/server";
+import type { SupabaseServerClient } from "@/types/supabase";
 import { UUID } from "./fields";
-
-type Client = Awaited<ReturnType<typeof createClient>>;
 
 // Accounts, top-level categories and entities offered by the transaction form.
 // `keep` adds rows the transaction being edited already uses, even if they were archived since
 // (or are a subcategory), so editing never silently changes them.
 export async function loadFormOptions(
-  supabase: Client,
+  supabase: SupabaseServerClient,
   keep: { accountId?: string | null; categoryId?: string | null; entityId?: string | null } = {},
 ) {
   const extra = (id: string | null | undefined, active: string) =>

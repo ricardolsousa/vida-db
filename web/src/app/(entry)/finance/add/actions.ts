@@ -6,11 +6,12 @@ import { getTranslations } from "next-intl/server";
 
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { expenseIncomeRow, field, optionalId, parseCommonFields, type TransactionFormState } from "./fields";
+import type { ActionState } from "@/types/actions";
+import { expenseIncomeRow, field, optionalId, parseCommonFields } from "./fields";
 
 // New expense, income or transfer. The user always enters a positive amount;
 // the sign is applied here. Transfers only via create_transfer.
-export async function addTransaction(_: TransactionFormState, fd: FormData): Promise<TransactionFormState> {
+export async function addTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
   const t = await getTranslations("AddTransaction.errors");
 
   const parsed = parseCommonFields(fd);

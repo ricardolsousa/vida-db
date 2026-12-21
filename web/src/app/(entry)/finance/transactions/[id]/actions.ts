@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { expenseIncomeRow, field, optionalId, parseCommonFields, type TransactionFormState } from "@/app/(entry)/finance/add/fields";
+import { expenseIncomeRow, field, optionalId, parseCommonFields } from "@/app/(entry)/finance/add/fields";
+import type { ActionState } from "@/types/actions";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import { transactionListHref } from "@/lib/transaction-list";
@@ -20,7 +21,7 @@ function revalidateFinance() {
 // Edit an expense or income. The user enters a positive amount; the sign comes from the kind.
 // Transfers are refused (two legs; changing them safely would need an RPC). RLS decides ownership:
 // a row from another household is simply not found.
-export async function updateTransaction(_: TransactionFormState, fd: FormData): Promise<TransactionFormState> {
+export async function updateTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
   const [t, te] = await Promise.all([getTranslations("AddTransaction.errors"), getTranslations("EditTransaction.errors")]);
 
   const id = optionalId(fd, "id");
@@ -57,7 +58,7 @@ export async function updateTransaction(_: TransactionFormState, fd: FormData): 
 }
 
 // Delete a transaction. A transfer is deleted whole: both legs, by transfer_id.
-export async function deleteTransaction(_: TransactionFormState, fd: FormData): Promise<TransactionFormState> {
+export async function deleteTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
   const te = await getTranslations("EditTransaction.errors");
 
   const id = optionalId(fd, "id");
