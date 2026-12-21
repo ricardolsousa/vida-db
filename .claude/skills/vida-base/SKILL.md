@@ -6,7 +6,7 @@ description: Architecture, conventions and cross-cutting rules of the Vida app (
 # Vida · base
 
 Personal mobile-first app (finance, tasks, notes, home, cars, pets, health, documents, trips). Online only for now.
-Code, comments, docs and Git are in **English**. The UI is being moved to English by default with a European Portuguese (pt-PT) translation; until that lands, existing screens are in pt-PT.
+Code, comments, docs and Git are in **English**. The UI is in English by default with a European Portuguese (pt-PT) translation (see Translations below).
 
 ## Which skill to use
 - Components, styles, tokens and shadcn/ui → `vida-components`
@@ -33,8 +33,17 @@ Code, comments, docs and Git are in **English**. The UI is being moved to Englis
 3. Writes: Server Actions (`"use server"`) that validate input, call Supabase and `revalidatePath`. Reads: Server Components, `Promise.all` for independent queries. Optimistic UI with `useOptimistic` for frequent actions (ticking a task or habit).
 4. Always include `household_id` in inserts (from `profiles.default_household_id`). Never trust a client-supplied `household_id` without RLS validating it (RLS does).
 5. Changing the schema = a new migration `supabase/migrations/<timestamp>_<name>.sql`; never edit applied ones. Run `supabase/tests/run.sh` and add cases to `rls_test.sql` for new tables (every new table needs RLS + policies + an index on `household_id`).
-6. Money: `numeric(14,2)`; in JS use `Number` only for display, sum in the DB. Format with `money()` from `src/lib/format.ts` (EUR). Dates `YYYY-MM-DD`; "today" in the profile's time zone (`profiles.timezone`), not UTC.
-7. UI copy: direct tone ("All caught up."). Errors without jargon.
+6. Money: `numeric(14,2)`; in JS use `Number` only for display, sum in the DB. Format with `money(n, locale)` / `signedMoney(n, locale)` from `src/lib/format.ts` (always EUR; separators follow the UI language). Dates `YYYY-MM-DD`; "today" in the profile's time zone (`profiles.timezone`), not UTC; display with `shortDate`/`monthName` (locale-aware).
+7. UI copy: direct tone ("All caught up."). Errors without jargon. Never hard-code user-facing text: see Translations.
+
+## Translations (next-intl)
+- Languages: `en` (default) and `pt-PT`, defined in `src/i18n/locales.ts`. No locale in the URL.
+- How the language is chosen (`src/i18n/request.ts`): the `NEXT_LOCALE` cookie (set at sign-in from `profiles.locale` and by the EN/PT switcher), then the browser's `Accept-Language`, then English. The switcher (`vida/locale-switcher`) calls `setLocale`, which updates the cookie and `profiles.locale`.
+- Texts live in `web/messages/en.json` and `web/messages/pt-PT.json`, grouped by screen (`Today`, `Transactions`, `AddTransaction`...). Adding a string = add the key to **both** files. `npm run messages` fails the build if keys or `{placeholders}` differ; keys are typed (`src/global.d.ts`), so a missing key fails `tsc`.
+- Server Components and Server Actions: `getTranslations("Namespace")`, `getLocale()`. Client Components: `useTranslations`, `useLocale`. Plurals and variables with ICU: `"{count, plural, =1 {# entry} other {# entries}}"`.
+- Server Action errors are returned already translated (`getTranslations` in the action).
+- User data (category names, merchants, notes) is not translated: it stays as the user typed it. Default categories are created in the language the person signed up in.
+- Numbers typed on the keypad are stored with `.` internally; `Amount`/`Keypad` show the locale's decimal separator and currency position.
 
 ## Design system
 Token source: `web/design/tokens.json` (copy of the Vida design system). `npm run tokens` generates `src/app/tokens.css` (runs automatically before `dev` and `build`); never edit `tokens.css`. Details and components: `vida-components`.

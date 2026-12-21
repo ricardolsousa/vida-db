@@ -1,0 +1,113 @@
+{
+  "Metadata": {
+    "description": "A tua vida num só sítio"
+  },
+  "Nav": {
+    "main": "Principal",
+    "today": "Hoje",
+    "finance": "Finanças",
+    "tasks": "Tarefas",
+    "life": "Vida",
+    "add": "Adicionar"
+  },
+  "Common": {
+    "comingSoon": "Em construção.",
+    "close": "Fechar",
+    "language": "Idioma"
+  },
+  "Login": {
+    "tagline": "A tua vida num só sítio.",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "name": "Nome",
+    "email": "Email",
+    "password": "Palavra-passe",
+    "processing": "A processar…",
+    "invalidCredentials": "Email ou palavra-passe incorretos.",
+    "passwordTooShort": "A palavra-passe precisa de pelo menos 8 caracteres.",
+    "signUpFailed": "Não foi possível criar a conta. Já existe uma com este email?",
+    "checkEmail": "Enviámos-te um email para confirmares a conta."
+  },
+  "Today": {
+    "title": "Hoje",
+    "greeting": "Olá",
+    "greetingNamed": "Olá, {name}",
+    "signOut": "Sair",
+    "totalBalance": "Saldo total",
+    "budgetSpent": "Orçamento do mês gasto",
+    "spent": "Gasto {amount}",
+    "budget": "Orçamento {amount}",
+    "needsAttention": "Precisa de atenção",
+    "allCaughtUp": "Tudo em dia.",
+    "todaysTasks": "Tarefas de hoje",
+    "noTasks": "Sem tarefas para hoje.",
+    "dueIn": "{days, plural, =0 {hoje} =1 {amanhã} other {em # dias}}",
+    "overdue": "{days, plural, =1 {há # dia} other {há # dias}}"
+  },
+  "Finance": {
+    "title": "Finanças",
+    "transactions": "Movimentos",
+    "transactionsHint": "Despesas, receitas e transferências",
+    "comingSoon": "O resumo, orçamentos e contas ainda estão em construção."
+  },
+  "Transactions": {
+    "title": "Movimentos",
+    "count": "{count, plural, =1 {# registo} other {# registos}}",
+    "filterLabel": "Filtrar movimentos",
+    "all": "Todos",
+    "expenses": "Despesas",
+    "income": "Receitas",
+    "empty": "Sem movimentos neste mês.",
+    "emptyExpenses": "Sem despesas neste mês.",
+    "emptyIncome": "Sem receitas neste mês.",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "transfer": "Transferência",
+    "noCategory": "Sem categoria",
+    "noDescription": "Sem descrição",
+    "showingLatest": "A mostrar os {shown} mais recentes de {total}.",
+    "otherMonths": "Outros meses"
+  },
+  "AddTransaction": {
+    "titleExpense": "Nova despesa",
+    "titleIncome": "Nova receita",
+    "titleTransfer": "Nova transferência",
+    "submitExpense": "Guardar despesa",
+    "submitIncome": "Guardar receita",
+    "submitTransfer": "Transferir",
+    "saving": "A guardar…",
+    "kind": "Tipo de movimento",
+    "expense": "Despesa",
+    "income": "Receita",
+    "transfer": "Transferir",
+    "category": "Categoria",
+    "account": "Conta",
+    "from": "De",
+    "to": "Para",
+    "fromAccount": "Conta de origem",
+    "toAccount": "Conta de destino",
+    "date": "Data",
+    "linkTo": "Ligar a",
+    "nothing": "Nada",
+    "description": "Descrição",
+    "note": "Nota",
+    "optional": "Opcional",
+    "placeholderExpense": "Ex.: Continente",
+    "placeholderIncome": "Ex.: Salário",
+    "noAccounts": "Ainda não tens contas. Cria uma conta antes de registar movimentos.",
+    "errors": {
+      "invalidKind": "Tipo de movimento inválido.",
+      "amount": "Escreve um valor maior que zero.",
+      "date": "Escolhe uma data válida.",
+      "account": "Escolhe uma conta.",
+      "destination": "Escolhe a conta de destino.",
+      "sameAccount": "As contas de origem e destino têm de ser diferentes.",
+      "saveTransfer": "Não foi possível guardar a transferência. Tenta outra vez.",
+      "saveTransaction": "Não foi possível guardar o movimento. Tenta outra vez."
+    }
+  },
+  "Keypad": {
+    "delete": "Apagar",
+    "decimal": "Vírgula"
+  }
+}

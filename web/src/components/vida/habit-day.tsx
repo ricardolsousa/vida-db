@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// Dia do calendário de hábitos: inicial do dia (S T Q Q S S D).
+// Habit calendar day: initial of the weekday (M T W T F S S).
 export function HabitDay({ label, done }: { label: string; done?: boolean }) {
   return (
     <div

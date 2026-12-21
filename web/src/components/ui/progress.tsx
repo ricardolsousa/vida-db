@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 type Tone = "default" | "warn" | "danger";
 
-// Preenchimento segue o risco: brand < 70%, amber 70–85%, coral acima.
+// Fill follows the risk: brand < 70%, amber 70–85%, coral above.
 export function progressTone(pct: number): Tone {
   return pct > 85 ? "danger" : pct >= 70 ? "warn" : "default";
 }

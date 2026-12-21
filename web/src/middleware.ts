@@ -16,7 +16,7 @@ export async function middleware(req: NextRequest) {
     },
   });
 
-  // getUser() valida o token no servidor Auth (getSession() não)
+  // getUser() validates the token with the Auth server (getSession() does not)
   const { data: { user } } = await supabase.auth.getUser();
   const path = req.nextUrl.pathname;
   const isPublic = PUBLIC.some((p) => path.startsWith(p));

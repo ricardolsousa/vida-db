@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,12 +22,12 @@ type Account = { id: string; name: string; type: Database["public"]["Enums"]["ac
 type Category = { id: string; name: string; kind: Database["public"]["Enums"]["category_kind"]; entity_kind: EntityKind | null };
 type Entity = { id: string; name: string; kind: EntityKind };
 
-const TITLES: Record<Kind, string> = { expense: "Nova despesa", income: "Nova receita", transfer: "Nova transferência" };
-const SUBMIT: Record<Kind, string> = { expense: "Guardar despesa", income: "Guardar receita", transfer: "Transferir" };
+const TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "titleTransfer" } as const;
+const SUBMIT = { expense: "submitExpense", income: "submitIncome", transfer: "submitTransfer" } as const;
 
 const accountLabel = (a: Account) => (a.last4 ? `${a.name} •• ${a.last4}` : a.name);
 
-// Campo nativo (select/date) alinhado à direita dentro de uma FieldRow.
+// Native field (select/date) aligned right inside a FieldRow.
 const nativeField =
   "min-h-tap-target max-w-[13rem] truncate rounded-sm bg-transparent text-right outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -43,6 +44,7 @@ export function AddTransactionForm({
   categories: Category[];
   entities: Entity[];
 }) {
+  const t = useTranslations("AddTransaction");
   const [state, action, pending] = useActionState(addTransaction, null);
   const [kind, setKind] = useState<Kind>(initialKind);
   const [amount, setAmount] = useState("");
@@ -54,13 +56,13 @@ export function AddTransactionForm({
 
   const press = (k: KeypadKey) => setAmount((v) => applyKey(v, k));
 
-  // Teclado físico (computador): dígitos, vírgula/ponto e apagar.
+  // Physical keyboard (desktop): digits, comma/dot and backspace.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (e.metaKey || e.ctrlKey || e.altKey || t?.closest("input, select, textarea")) return;
+      const target = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || target?.closest("input, select, textarea")) return;
       if (/^\d$/.test(e.key)) press(e.key as KeypadKey);
-      else if (e.key === "," || e.key === ".") press(",");
+      else if (e.key === "," || e.key === ".") press("decimal");
       else if (e.key === "Backspace") press("back");
       else return;
       e.preventDefault();
@@ -73,10 +75,10 @@ export function AddTransactionForm({
 
   function chooseKind(k: Kind) {
     setKind(k);
-    setCategoryId(""); // as categorias de despesa e receita são diferentes
+    setCategoryId(""); // expense and income categories are different
   }
 
-  // A categoria sugere a entidade (Carro → o único veículo), se o utilizador ainda não escolheu.
+  // The category suggests the entity (Car → the only vehicle), unless the user already chose one.
   function chooseCategory(id: string) {
     setCategoryId(id);
     if (entityTouched) return;
@@ -91,9 +93,9 @@ export function AddTransactionForm({
   if (accounts.length === 0) {
     return (
       <main className="space-y-4">
-        <Header title={TITLES[kind]} Close={Close} />
+        <Header title={t(TITLE[kind])} Close={Close} />
         <Card>
-          <p className="type-body text-muted-foreground">Ainda não tens contas. Cria uma conta antes de registar movimentos.</p>
+          <p className="type-body text-muted-foreground">{t("noAccounts")}</p>
         </Card>
       </main>
     );
@@ -102,7 +104,7 @@ export function AddTransactionForm({
   return (
     <main>
       <form action={action} className="flex flex-col gap-3.5">
-        <Header title={TITLES[kind]} Close={Close} />
+        <Header title={t(TITLE[kind])} Close={Close} />
 
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="amount" value={amount} />
@@ -110,22 +112,22 @@ export function AddTransactionForm({
         <input type="hidden" name="entity_id" value={kind === "transfer" ? "" : entityId} />
 
         <Tabs value={kind} onValueChange={(v) => chooseKind(v as Kind)}>
-          <TabsList aria-label="Tipo de movimento">
-            <TabsTrigger value="expense">Despesa</TabsTrigger>
-            <TabsTrigger value="income">Receita</TabsTrigger>
-            <TabsTrigger value="transfer" disabled={accounts.length < 2}>Transferir</TabsTrigger>
+          <TabsList aria-label={t("kind")}>
+            <TabsTrigger value="expense">{t("expense")}</TabsTrigger>
+            <TabsTrigger value="income">{t("income")}</TabsTrigger>
+            <TabsTrigger value="transfer" disabled={accounts.length < 2}>{t("transfer")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
         <Amount value={amount} className="py-1.5" />
 
         {kind !== "transfer" && shownCategories.length > 0 && (
-          // Uma só linha com deslocamento horizontal, para o botão Guardar caber no ecrã (375×812).
+          // A single scrolling row, so the Save button fits on screen (375×812).
           <ToggleGroup
             type="single"
             value={categoryId}
             onValueChange={chooseCategory}
-            aria-label="Categoria"
+            aria-label={t("category")}
             className="-mx-5 flex-nowrap overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {shownCategories.map((c) => (
@@ -137,10 +139,10 @@ export function AddTransactionForm({
         )}
 
         <Card className="gap-0 py-1">
-          <FieldRow label={kind === "transfer" ? "De" : "Conta"}>
+          <FieldRow label={kind === "transfer" ? t("from") : t("account")}>
             <select
               name="account_id"
-              aria-label={kind === "transfer" ? "Conta de origem" : "Conta"}
+              aria-label={kind === "transfer" ? t("fromAccount") : t("account")}
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
               className={nativeField}
@@ -152,10 +154,10 @@ export function AddTransactionForm({
           </FieldRow>
 
           {kind === "transfer" && (
-            <FieldRow label="Para">
+            <FieldRow label={t("to")}>
               <select
                 name="to_account_id"
-                aria-label="Conta de destino"
+                aria-label={t("toAccount")}
                 value={toAccountId}
                 onChange={(e) => setToAccountId(e.target.value)}
                 className={nativeField}
@@ -167,21 +169,14 @@ export function AddTransactionForm({
             </FieldRow>
           )}
 
-          <FieldRow label="Data">
-            <input
-              type="date"
-              name="occurred_on"
-              aria-label="Data"
-              defaultValue={today}
-              required
-              className={nativeField}
-            />
+          <FieldRow label={t("date")}>
+            <input type="date" name="occurred_on" aria-label={t("date")} defaultValue={today} required className={nativeField} />
           </FieldRow>
 
           {kind !== "transfer" && entities.length > 0 && (
-            <FieldRow label="Ligar a">
+            <FieldRow label={t("linkTo")}>
               <select
-                aria-label="Ligar a"
+                aria-label={t("linkTo")}
                 value={entityId}
                 onChange={(e) => {
                   setEntityId(e.target.value);
@@ -189,7 +184,7 @@ export function AddTransactionForm({
                 }}
                 className={nativeField}
               >
-                <option value="">Nada</option>
+                <option value="">{t("nothing")}</option>
                 {entities.map((e) => (
                   <option key={e.id} value={e.id}>{e.name}</option>
                 ))}
@@ -197,11 +192,11 @@ export function AddTransactionForm({
             </FieldRow>
           )}
 
-          <FieldRow label={kind === "transfer" ? "Nota" : "Descrição"}>
+          <FieldRow label={kind === "transfer" ? t("note") : t("description")}>
             <input
               name="merchant"
-              aria-label={kind === "transfer" ? "Nota" : "Descrição"}
-              placeholder={kind === "transfer" ? "Opcional" : kind === "income" ? "Ex.: Salário" : "Ex.: Continente"}
+              aria-label={kind === "transfer" ? t("note") : t("description")}
+              placeholder={kind === "transfer" ? t("optional") : kind === "income" ? t("placeholderIncome") : t("placeholderExpense")}
               maxLength={120}
               autoComplete="off"
               className={`${nativeField} placeholder:font-medium placeholder:text-muted-foreground`}
@@ -218,7 +213,7 @@ export function AddTransactionForm({
         )}
 
         <Button type="submit" disabled={!valid || pending} className="w-full">
-          {pending ? "A guardar…" : SUBMIT[kind]}
+          {pending ? t("saving") : t(SUBMIT[kind])}
         </Button>
       </form>
     </main>
@@ -226,11 +221,12 @@ export function AddTransactionForm({
 }
 
 function Header({ title, Close }: { title: string; Close: (typeof icons)["close"] }) {
+  const t = useTranslations("Common");
   return (
     <header className="flex items-center justify-between">
       <h1 className="type-title-sm">{title}</h1>
-      <Button asChild variant="ghost" size="icon" className="bg-card" aria-label="Fechar">
-        <Link href="/financas/movimentos">
+      <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("close")}>
+        <Link href="/finance/transactions">
           <Close aria-hidden />
         </Link>
       </Button>

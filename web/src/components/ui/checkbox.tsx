@@ -6,8 +6,8 @@ import { CheckIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-// "TaskCheck": círculo de 28px; preenche com a cor da marca ao concluir.
-// A área tocável tem 44px (::after).
+// "TaskCheck": 28px circle; fills with the brand colour when completed.
+// The touch area is 44px (::after).
 function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root

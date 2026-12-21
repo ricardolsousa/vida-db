@@ -4,7 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-// Utilizador autenticado (validado com getUser), agregado ativo e fuso do perfil.
+// Signed-in user (validated with getUser), active household and the profile's time zone.
 export async function getHouseholdContext(supabase: Client) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -14,7 +14,7 @@ export async function getHouseholdContext(supabase: Client) {
     .select("default_household_id, timezone")
     .eq("id", user.id)
     .single();
-  if (!profile?.default_household_id) throw new Error("Perfil sem agregado ativo.");
+  if (!profile?.default_household_id) throw new Error("Profile has no active household.");
 
   return { user, householdId: profile.default_household_id, timezone: profile.timezone };
 }

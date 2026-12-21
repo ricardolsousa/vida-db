@@ -1,33 +1,30 @@
-const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
-export const money = (n: number) => eur.format(n);
+import { intlLocale, type Locale } from "@/i18n/locales";
 
-// Valor de um movimento: "−42,80 €" / "+1 450,00 €" (sinal tipográfico, nunca só cor).
-export function signedMoney(n: number) {
-  return `${n < 0 ? "−" : "+"}${eur.format(Math.abs(n))}`;
+// ---------- money (always EUR; separators follow the UI language) ----------
+const moneyFormats = new Map<Locale, Intl.NumberFormat>();
+function moneyFormat(locale: Locale) {
+  let f = moneyFormats.get(locale);
+  if (!f) moneyFormats.set(locale, (f = new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR" })));
+  return f;
 }
 
-export function daysLabel(n: number) {
-  if (n < 0) return `há ${-n} ${n === -1 ? "dia" : "dias"}`;
-  if (n === 0) return "hoje";
-  if (n === 1) return "amanhã";
-  return `em ${n} dias`;
+export const money = (n: number, locale: Locale) => moneyFormat(locale).format(n);
+
+// Transaction amount: "−42,80 €" / "+€1,450.00" (typographic minus; colour is never the only signal).
+export function signedMoney(n: number, locale: Locale) {
+  return `${n < 0 ? "−" : "+"}${moneyFormat(locale).format(Math.abs(n))}`;
 }
 
-// ---------- datas (sempre "YYYY-MM-DD", calculadas no fuso do perfil) ----------
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const MONTHS_LONG = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
-];
+// ---------- dates (always "YYYY-MM-DD", computed in the profile's time zone) ----------
 
-// "Hoje" no fuso do perfil (a BD está em UTC).
+// "Today" in the profile's time zone (the DB runs in UTC).
 export function todayIn(timeZone = "Europe/Lisbon") {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
-const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const utc = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const capitalise = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
 export function addDays(isoDate: string, n: number) {
   const d = utc(isoDate);
@@ -35,45 +32,45 @@ export function addDays(isoDate: string, n: number) {
   return iso(d);
 }
 
-// "Sex, 18 dez"
-export function shortDate(isoDate: string) {
-  const d = utc(isoDate);
-  return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+// "Fri, 18 Dec" / "Sex, 18 dez"
+export function shortDate(isoDate: string, locale: Locale) {
+  const parts = new Intl.DateTimeFormat(intlLocale[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).formatToParts(utc(isoDate));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value.replace(/\.$/, "") ?? "";
+  return `${capitalise(part("weekday"))}, ${part("day")} ${part("month")}`;
 }
 
-// "Hoje" · "Ontem" · "Sex, 18 dez"
-export function dayLabel(isoDate: string, today: string) {
-  if (isoDate === today) return "Hoje";
-  if (isoDate === addDays(today, -1)) return "Ontem";
-  return shortDate(isoDate);
+// "December" / "Dezembro", optionally with the year.
+export function monthName(ym: string, locale: Locale, withYear = false) {
+  const name = new Intl.DateTimeFormat(intlLocale[locale], { month: "long", timeZone: "UTC" }).format(utc(`${ym}-01`));
+  return capitalise(name) + (withYear ? ` ${ym.slice(0, 4)}` : "");
 }
 
-// Mês "YYYY-MM": nome, intervalo [início, fim[ e meses vizinhos.
-export function monthInfo(ym: string) {
+// Month "YYYY-MM": range [start, end) and neighbouring months.
+export function monthRange(ym: string) {
   const [y, m] = ym.split("-").map(Number);
-  const start = new Date(Date.UTC(y, m - 1, 1));
-  const next = new Date(Date.UTC(y, m, 1));
-  const prev = new Date(Date.UTC(y, m - 2, 1));
   return {
-    name: MONTHS_LONG[m - 1],
-    nameWithYear: `${MONTHS_LONG[m - 1]} ${y}`,
-    start: iso(start),
-    end: iso(next),
-    prev: iso(prev).slice(0, 7),
-    next: iso(next).slice(0, 7),
+    start: iso(new Date(Date.UTC(y, m - 1, 1))),
+    end: iso(new Date(Date.UTC(y, m, 1))),
+    prev: iso(new Date(Date.UTC(y, m - 2, 1))).slice(0, 7),
+    next: iso(new Date(Date.UTC(y, m, 1))).slice(0, 7),
   };
 }
 
-// "YYYY-MM-DD" que existe no calendário (rejeita 2026-02-31, que o Date.parse aceita).
+// "YYYY-MM-DD" that exists in the calendar (rejects 2026-02-31, which Date.parse accepts).
 export function isValidIsoDate(s: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && iso(d) === s;
 }
 
-// Texto do teclado ("12,5") -> número com 2 casas, ou null se inválido/zero.
+// Keypad text ("12.5", always with a dot) -> number with 2 decimals, or null if invalid/zero.
 export function parseAmount(text: string): number | null {
-  if (!/^\d{1,12}(,\d{1,2})?$/.test(text)) return null;
-  const n = Number(text.replace(",", "."));
+  if (!/^\d{1,12}(\.\d{1,2})?$/.test(text)) return null;
+  const n = Number(text);
   return n > 0 ? Math.round(n * 100) / 100 : null;
 }
