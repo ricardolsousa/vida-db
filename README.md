@@ -41,7 +41,7 @@ and which commands to use day to day, with what each one does.
 | PostgreSQL 16+ *(optional)* | Running `supabase/tests/run.sh` and `psql` | `brew install postgresql@17` (or `brew install libpq` for the client only) |
 
 Access you need:
-- **Supabase**: membership of the organisation that owns the `life-planner` project (ref `wfikpxjwlyccsuddgxev`, EU region) and the database password (Project Settings → Database; it can be reset there).
+- **Supabase**: membership of the organisation that owns the `life-planner` project (EU region), its **project ref** (the id in the dashboard URL `supabase.com/dashboard/project/<project-ref>`, or Project Settings → General → Project ID) and the database password (Project Settings → Database; it can be reset there).
 - **GitHub**: `ricardolsousa/vida-db`.
 - **Vercel**: access to the project, for deploys and environment variables.
 
@@ -69,7 +69,7 @@ cp web/.env.example web/.env.local
 supabase login
 
 # 5. Link this folder to the remote project (from the root!)
-supabase link --project-ref wfikpxjwlyccsuddgxev
+supabase link --project-ref <project-ref>
 #    Asks for the database password. Creates supabase/.temp/ (ignored by git).
 
 # 6. Check everything is fine
@@ -223,7 +223,7 @@ In Supabase: Authentication → URL Configuration → add `<domain>/auth/callbac
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Target: local stack (127.0.0.1:54322)` … `ECONNREFUSED` | You ran the command outside the root (e.g. in `web/`) or without `--linked`, and the CLI tried the local Supabase in Docker. | `cd` to the root and add `--linked`. |
-| `Cannot find project ref. Have you run supabase link?` | This machine isn't linked to the project yet. | `supabase link --project-ref wfikpxjwlyccsuddgxev` from the root. |
+| `Cannot find project ref. Have you run supabase link?` | This machine isn't linked to the project yet. | `supabase link --project-ref <project-ref>` from the root (see section 1 for where to find it). |
 | Permission error / `Unauthorized` on `--linked` commands | No session, or a session with an account that can't access the organisation. | `supabase login` with the right account. |
 | Asks for the database password | Normal for `link`, `migration list`, `db push` and `psql`. | Project Settings → Database (it can be reset). |
 | `tsc` fails after generating types | The remote doesn't have every migration, or a migration changed columns the code uses. | `supabase migration list --linked`; `db push` if any is missing; fix the code. |
