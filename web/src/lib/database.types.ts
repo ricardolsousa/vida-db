@@ -1950,6 +1950,14 @@ export type Database = {
         Returns: undefined
       }
       shares_household_with: { Args: { other: string }; Returns: boolean }
+      spending_by_category: {
+        Args: { p_from: string; p_household: string; p_to: string }
+        Returns: {
+          category_id: string | null
+          name: string | null
+          total: number
+        }[]
+      }
       storage_household: { Args: { object_name: string }; Returns: string }
     }
     Enums: {

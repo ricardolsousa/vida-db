@@ -48,6 +48,14 @@ begin
   -- budget
   insert into budgets (household_id,category_id,amount) values (h,c,200);
   perform _assert('budget 25%', (select pct from v_budget_progress where category_id=c) = 25.0);
+  -- spending by category (migration 20261222000001): subcategories roll up, income and transfers left out
+  insert into categories (household_id,parent_id,name) values (h,c,'Restaurants') returning id into g;
+  insert into transactions (household_id,account_id,kind,amount,category_id) values (h,a1,'expense',-20,g);
+  insert into transactions (household_id,account_id,kind,amount) values (h,a1,'expense',-5);
+  perform _assert('spending: subcategory rolls up into Food', (select total from spending_by_category(h, current_date, current_date + 1) where name='Food') = 70);
+  perform _assert('spending: uncategorised expenses in one row', (select total from spending_by_category(h, current_date, current_date + 1) where category_id is null) = 5);
+  perform _assert('spending: only expenses (no income, no transfers)', (select count(*) from spending_by_category(h, current_date, current_date + 1)) = 2);
+  perform _assert('spending: end date is exclusive', (select count(*) from spending_by_category(h, current_date - 1, current_date)) = 0);
   -- entity + refuels
   insert into entities (household_id,kind,name) values (h,'vehicle','Polo') returning id into e;
   insert into vehicle_fuel_logs (household_id,entity_id,odometer_km,liters,total_cost) values (h,e,1000,40,60);
@@ -78,7 +86,8 @@ reset role;
 select set_config('request.jwt.claim.sub','',false);
 create temp table ids as select
   (select default_household_id from profiles where id='bbbbbbbb-0000-0000-0000-000000000002') as hb,
-  (select id from accounts limit 1) as acc_a;
+  (select id from accounts limit 1) as acc_a,
+  (select default_household_id from profiles where id='aaaaaaaa-0000-0000-0000-000000000001') as ha_id;
 grant select on ids to authenticated;
 set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
@@ -90,6 +99,7 @@ select public._assert('rui does not see ana''s notes', (select count(*) from not
 select public._assert('rui does not see habits', (select count(*) from habits) = 0);
 select public._assert('rui does not see ana''s household', (select count(*) from households) = 1);
 select public._assert('rui cannot search ana''s data', (select count(*) from search_all('pingo')) = 0);
+select public._assert('rui cannot read ana''s spending', (select count(*) from spending_by_category((select ha_id from ids), date '2000-01-01', date '2100-01-01')) = 0);
 
 do $$
 declare h uuid; a uuid;
