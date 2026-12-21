@@ -1934,6 +1934,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      normalize_locale: { Args: { tag: string }; Returns: string }
       search_all: {
         Args: { lim?: number; q: string }
         Returns: {
@@ -1944,7 +1945,10 @@ export type Database = {
           title: string
         }[]
       }
-      seed_default_categories: { Args: { hid: string }; Returns: undefined }
+      seed_default_categories: {
+        Args: { hid: string; p_locale?: string }
+        Returns: undefined
+      }
       shares_household_with: { Args: { other: string }; Returns: boolean }
       storage_household: { Args: { object_name: string }; Returns: string }
     }
