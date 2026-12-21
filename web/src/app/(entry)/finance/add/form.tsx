@@ -50,12 +50,14 @@ type Props = {
   closeHref?: string;
   // Rendered after the form, inside <main> (e.g. the delete button on the edit screen).
   footer?: ReactNode;
+  // Extra hidden fields sent with the form (e.g. the list filters to return to).
+  hidden?: Record<string, string>;
 } & ({ mode: "add"; initialKind: Kind; today: string } | { mode: "edit"; transaction: EditableTransaction });
 
 // Add (`mode="add"`) and edit (`mode="edit"`) a transaction. The amount is always positive here;
 // the Server Action applies the sign from the kind.
 export function TransactionForm(props: Props) {
-  const { accounts, categories, entities, closeHref = "/finance/transactions", footer } = props;
+  const { accounts, categories, entities, closeHref = "/finance/transactions", footer, hidden } = props;
   const editing = props.mode === "edit" ? props.transaction : null;
   const t = useTranslations("AddTransaction");
   const te = useTranslations("EditTransaction");
@@ -103,13 +105,12 @@ export function TransactionForm(props: Props) {
   }
 
   const valid = parseAmount(amount) !== null && !!accountId && (kind !== "transfer" || (!!toAccountId && toAccountId !== accountId));
-  const Close = icons.close;
   const title = editing ? te(EDIT_TITLE[kind]) : t(TITLE[kind]);
 
   if (accounts.length === 0) {
     return (
       <main className="space-y-4">
-        <Header title={title} href={closeHref} Close={Close} />
+        <EntryHeader title={title} href={closeHref} />
         <Card>
           <p className="type-body text-muted-foreground">{t("noAccounts")}</p>
         </Card>
@@ -120,9 +121,12 @@ export function TransactionForm(props: Props) {
   return (
     <main>
       <form action={action} className="flex flex-col gap-3.5">
-        <Header title={title} href={closeHref} Close={Close} />
+        <EntryHeader title={title} href={closeHref} />
 
         {editing && <input type="hidden" name="id" value={editing.id} />}
+        {Object.entries(hidden ?? {}).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="amount" value={amount} />
         <input type="hidden" name="category_id" value={kind === "transfer" ? "" : categoryId} />
@@ -241,8 +245,10 @@ export function TransactionForm(props: Props) {
   );
 }
 
-function Header({ title, href, Close }: { title: string; href: string; Close: (typeof icons)["close"] }) {
+// Screen title with the close button (back to `href`).
+export function EntryHeader({ title, href }: { title: string; href: string }) {
   const t = useTranslations("Common");
+  const Close = icons.close;
   return (
     <header className="flex items-center justify-between">
       <h1 className="type-title-sm">{title}</h1>
