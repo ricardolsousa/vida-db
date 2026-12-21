@@ -112,6 +112,7 @@ export default async function Transactions({
               return (
                 <ListRow
                   key={row.id}
+                  href={`/finance/transactions/${row.id}${qs(month)}`}
                   icon={isIcon(cat?.icon) ? cat.icon : "coin"}
                   tone={isTransfer ? "blue" : isTone(cat?.tone) ? cat.tone : "ok"}
                   title={title}
