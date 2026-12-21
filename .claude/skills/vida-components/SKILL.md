@@ -24,7 +24,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Card | `ui/card`: `Card` (variant `default`, `hero`, `feature`) + `CardHeader/Title/Description/Content/Footer` |
 | Status chip | `ui/badge`: variant `ok`, `warn`, `info`, `amber`, `blue` |
 | Filters | `ui/toggle-group` (`type="single"`) |
-| Progress bar | `ui/progress` (`tone`, `onHero`, `progressTone(pct)`) |
+| Progress bar | `ui/progress` (`tone`, `onHero`); `progressTone(pct)` from `ui/progress-tone` (usable in server components) |
 | Completed task | `ui/checkbox` |
 | Segmented control | `ui/tabs` |
 | Fields | `ui/input`, `ui/textarea`, `ui/label`, `ui/switch`, `vida/field-row` |
