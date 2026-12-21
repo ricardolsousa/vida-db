@@ -1,7 +1,8 @@
 import { todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { AddTransactionForm } from "./form";
+import { addTransaction } from "./actions";
+import { TransactionForm } from "./form";
 import { loadFormOptions } from "./options";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,9 @@ export default async function Add({ searchParams }: { searchParams: Promise<{ ty
   const initialKind = sp.type === "income" ? "income" : sp.type === "transfer" ? "transfer" : "expense";
 
   return (
-    <AddTransactionForm
+    <TransactionForm
+      mode="add"
+      action={addTransaction}
       initialKind={initialKind}
       today={todayIn(timezone)}
       accounts={accounts}

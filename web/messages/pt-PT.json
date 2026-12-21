@@ -106,6 +106,23 @@
       "saveTransaction": "Não foi possível guardar o movimento. Tenta outra vez."
     }
   },
+  "EditTransaction": {
+    "titleExpense": "Editar despesa",
+    "titleIncome": "Editar receita",
+    "titleTransfer": "Transferência",
+    "submit": "Guardar alterações",
+    "amount": "Valor",
+    "transferReadOnly": "As transferências não podem ser editadas. Para alterar uma, apaga-a e cria-a de novo. Apagar remove os dois lados da transferência.",
+    "delete": "Apagar movimento",
+    "deleteTransfer": "Apagar transferência",
+    "confirmDelete": "Toca outra vez para apagar",
+    "deleting": "A apagar…",
+    "errors": {
+      "notFound": "Este movimento já não existe.",
+      "transfer": "As transferências não podem ser editadas.",
+      "delete": "Não foi possível apagar o movimento. Tenta outra vez."
+    }
+  },
   "Keypad": {
     "delete": "Apagar",
     "decimal": "Vírgula"

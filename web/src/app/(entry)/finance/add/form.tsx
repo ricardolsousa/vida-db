@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,9 +13,7 @@ import { icons } from "@/components/vida/icons";
 import { Amount, applyKey, Keypad, type KeypadKey } from "@/components/vida/keypad";
 import type { Database } from "@/lib/database.types";
 import { parseAmount } from "@/lib/format";
-import { addTransaction } from "./actions";
-
-type Kind = "expense" | "income" | "transfer";
+import type { Kind, TransactionFormState } from "./fields";
 type EntityKind = Database["public"]["Enums"]["entity_kind"];
 
 type Account = { id: string; name: string; type: Database["public"]["Enums"]["account_type"]; last4: string | null };
@@ -24,6 +22,7 @@ type Entity = { id: string; name: string; kind: EntityKind };
 
 const TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "titleTransfer" } as const;
 const SUBMIT = { expense: "submitExpense", income: "submitIncome", transfer: "submitTransfer" } as const;
+const EDIT_TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "titleTransfer" } as const;
 
 const accountLabel = (a: Account) => (a.last4 ? `${a.name} •• ${a.last4}` : a.name);
 
@@ -31,27 +30,43 @@ const accountLabel = (a: Account) => (a.last4 ? `${a.name} •• ${a.last4}` : 
 const nativeField =
   "min-h-tap-target max-w-[13rem] truncate rounded-sm bg-transparent text-right outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-export function AddTransactionForm({
-  initialKind,
-  today,
-  accounts,
-  categories,
-  entities,
-}: {
-  initialKind: Kind;
-  today: string;
+// Values of the transaction being edited (expense or income only; transfers are read-only).
+export type EditableTransaction = {
+  id: string;
+  kind: "expense" | "income";
+  amount: string; // positive, keypad format ("12.5")
+  accountId: string;
+  categoryId: string | null;
+  entityId: string | null;
+  occurredOn: string;
+  merchant: string | null;
+};
+
+type Props = {
   accounts: Account[];
   categories: Category[];
   entities: Entity[];
-}) {
+  action: (state: TransactionFormState, fd: FormData) => Promise<TransactionFormState>;
+  closeHref?: string;
+  // Rendered after the form, inside <main> (e.g. the delete button on the edit screen).
+  footer?: ReactNode;
+} & ({ mode: "add"; initialKind: Kind; today: string } | { mode: "edit"; transaction: EditableTransaction });
+
+// Add (`mode="add"`) and edit (`mode="edit"`) a transaction. The amount is always positive here;
+// the Server Action applies the sign from the kind.
+export function TransactionForm(props: Props) {
+  const { accounts, categories, entities, closeHref = "/finance/transactions", footer } = props;
+  const editing = props.mode === "edit" ? props.transaction : null;
   const t = useTranslations("AddTransaction");
-  const [state, action, pending] = useActionState(addTransaction, null);
-  const [kind, setKind] = useState<Kind>(initialKind);
-  const [amount, setAmount] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [entityId, setEntityId] = useState("");
-  const [entityTouched, setEntityTouched] = useState(false);
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
+  const te = useTranslations("EditTransaction");
+  const [state, action, pending] = useActionState(props.action, null);
+  const [kind, setKind] = useState<Kind>(editing ? editing.kind : props.mode === "add" ? props.initialKind : "expense");
+  const [amount, setAmount] = useState(editing?.amount ?? "");
+  const [categoryId, setCategoryId] = useState(editing?.categoryId ?? "");
+  const [entityId, setEntityId] = useState(editing?.entityId ?? "");
+  // An existing link counts as the user's choice: changing the category doesn't replace it.
+  const [entityTouched, setEntityTouched] = useState(!!editing?.entityId);
+  const [accountId, setAccountId] = useState(editing?.accountId ?? accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
 
   const press = (k: KeypadKey) => setAmount((v) => applyKey(v, k));
@@ -89,11 +104,12 @@ export function AddTransactionForm({
 
   const valid = parseAmount(amount) !== null && !!accountId && (kind !== "transfer" || (!!toAccountId && toAccountId !== accountId));
   const Close = icons.close;
+  const title = editing ? te(EDIT_TITLE[kind]) : t(TITLE[kind]);
 
   if (accounts.length === 0) {
     return (
       <main className="space-y-4">
-        <Header title={t(TITLE[kind])} Close={Close} />
+        <Header title={title} href={closeHref} Close={Close} />
         <Card>
           <p className="type-body text-muted-foreground">{t("noAccounts")}</p>
         </Card>
@@ -104,8 +120,9 @@ export function AddTransactionForm({
   return (
     <main>
       <form action={action} className="flex flex-col gap-3.5">
-        <Header title={t(TITLE[kind])} Close={Close} />
+        <Header title={title} href={closeHref} Close={Close} />
 
+        {editing && <input type="hidden" name="id" value={editing.id} />}
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="amount" value={amount} />
         <input type="hidden" name="category_id" value={kind === "transfer" ? "" : categoryId} />
@@ -115,7 +132,9 @@ export function AddTransactionForm({
           <TabsList aria-label={t("kind")}>
             <TabsTrigger value="expense">{t("expense")}</TabsTrigger>
             <TabsTrigger value="income">{t("income")}</TabsTrigger>
-            <TabsTrigger value="transfer" disabled={accounts.length < 2}>{t("transfer")}</TabsTrigger>
+            {!editing && (
+              <TabsTrigger value="transfer" disabled={accounts.length < 2}>{t("transfer")}</TabsTrigger>
+            )}
           </TabsList>
         </Tabs>
 
@@ -170,7 +189,7 @@ export function AddTransactionForm({
           )}
 
           <FieldRow label={t("date")}>
-            <input type="date" name="occurred_on" aria-label={t("date")} defaultValue={today} required className={nativeField} />
+            <input type="date" name="occurred_on" aria-label={t("date")} defaultValue={editing ? editing.occurredOn : props.mode === "add" ? props.today : undefined} required className={nativeField} />
           </FieldRow>
 
           {kind !== "transfer" && entities.length > 0 && (
@@ -199,6 +218,7 @@ export function AddTransactionForm({
               placeholder={kind === "transfer" ? t("optional") : kind === "income" ? t("placeholderIncome") : t("placeholderExpense")}
               maxLength={120}
               autoComplete="off"
+              defaultValue={editing?.merchant ?? undefined}
               className={`${nativeField} placeholder:font-medium placeholder:text-muted-foreground`}
             />
           </FieldRow>
@@ -213,20 +233,21 @@ export function AddTransactionForm({
         )}
 
         <Button type="submit" disabled={!valid || pending} className="w-full">
-          {pending ? t("saving") : t(SUBMIT[kind])}
+          {pending ? t("saving") : editing ? te("submit") : t(SUBMIT[kind])}
         </Button>
       </form>
+      {footer}
     </main>
   );
 }
 
-function Header({ title, Close }: { title: string; Close: (typeof icons)["close"] }) {
+function Header({ title, href, Close }: { title: string; href: string; Close: (typeof icons)["close"] }) {
   const t = useTranslations("Common");
   return (
     <header className="flex items-center justify-between">
       <h1 className="type-title-sm">{title}</h1>
       <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("close")}>
-        <Link href="/finance/transactions">
+        <Link href={href}>
           <Close aria-hidden />
         </Link>
       </Button>
