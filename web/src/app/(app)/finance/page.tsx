@@ -10,6 +10,7 @@ export default async function Finance() {
       <h1 className="type-title">{t("title")}</h1>
       <Card>
         <ListRow icon="coin" tone="ok" title={t("transactions")} subtitle={t("transactionsHint")} href="/finance/transactions" />
+        <ListRow icon="coin" tone="ok" title={t("accounts")} subtitle={t("accountsHint")} href="/finance/accounts" />
       </Card>
       <p className="type-body text-muted-foreground">{t("comingSoon")}</p>
     </main>
