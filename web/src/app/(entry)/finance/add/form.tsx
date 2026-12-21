@@ -61,6 +61,7 @@ export function TransactionForm(props: Props) {
   const editing = props.mode === "edit" ? props.transaction : null;
   const t = useTranslations("AddTransaction");
   const te = useTranslations("EditTransaction");
+  const ta = useTranslations("Accounts");
   const [state, action, pending] = useActionState(props.action, null);
   const [kind, setKind] = useState<Kind>(editing ? editing.kind : props.mode === "add" ? props.initialKind : "expense");
   const [amount, setAmount] = useState(editing?.amount ?? "");
@@ -114,6 +115,9 @@ export function TransactionForm(props: Props) {
         <Card>
           <p className="type-body text-muted-foreground">{t("noAccounts")}</p>
         </Card>
+        <Button asChild className="w-full">
+          <Link href="/finance/accounts/new">{ta("add")}</Link>
+        </Button>
       </main>
     );
   }
