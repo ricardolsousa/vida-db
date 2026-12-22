@@ -71,30 +71,32 @@ export default async function Transactions({
 
   return (
     <main className="space-y-4">
+      {/* Month arrows in the header, so other months are one tap away however long the list is. */}
       <PageHeader
         backHref="/finance"
-        caption={t("count", { count: total })}
+        caption={`${monthName(month, locale, !sameYear)} · ${t("count", { count: total })}`}
         title={t("title")}
+        end={
+          <nav aria-label={t("otherMonths")} className="flex items-center">
+            <Button asChild variant="ghost" size="icon" aria-label={t("previousMonth", { month: monthName(range.prev, locale, true) })}>
+              <Link href={`/finance/transactions${qs(range.prev)}`}>
+                <Back aria-hidden />
+              </Link>
+            </Button>
+            {month < currentMonth ? (
+              <Button asChild variant="ghost" size="icon" aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
+                <Link href={`/finance/transactions${qs(range.next)}`}>
+                  <Forward aria-hidden />
+                </Link>
+              </Button>
+            ) : (
+              <Button variant="ghost" size="icon" disabled aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
+                <Forward aria-hidden />
+              </Button>
+            )}
+          </nav>
+        }
       />
-
-      {/* Month switcher at the top, so other months are one tap away however long the list is. */}
-      <nav aria-label={t("otherMonths")} className="flex items-center justify-between gap-2 rounded-lg bg-card p-1">
-        <Button asChild variant="ghost" size="icon" aria-label={t("previousMonth", { month: monthName(range.prev, locale, true) })}>
-          <Link href={`/finance/transactions${qs(range.prev)}`}>
-            <Back aria-hidden />
-          </Link>
-        </Button>
-        <p className="type-headline" aria-current="date">{monthName(month, locale, !sameYear)}</p>
-        {month < currentMonth ? (
-          <Button asChild variant="ghost" size="icon" aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
-            <Link href={`/finance/transactions${qs(range.next)}`}>
-              <Forward aria-hidden />
-            </Link>
-          </Button>
-        ) : (
-          <span className="size-tap-target" aria-hidden />
-        )}
-      </nav>
 
       <Suspense>
         <TypeFilterChips value={type} />
