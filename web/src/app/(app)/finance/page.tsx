@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { progressTone } from "@/components/ui/progress-tone";
+import { HeroCard } from "@/components/vida/hero-card";
+import { icons } from "@/components/vida/icons";
+import { ListRow } from "@/components/vida/list-row";
+import { PageHeader } from "@/components/vida/page-header";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { money, monthName, monthRange, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
@@ -14,7 +17,8 @@ import { TRANSACTION_ROW_SELECT, TransactionRow } from "./transaction-row";
 
 export const dynamic = "force-dynamic";
 
-// Finance summary: balance, this month's spending by category, budgets and the latest transactions.
+// Finance summary, top to bottom: how much there is (balance), where to go (accounts,
+// transactions), where the money went this month (spending, budgets) and what happened last.
 export default async function Finance() {
   const [t, locale, supabase] = await Promise.all([getTranslations("Finance"), getLocale(), createClient()]);
   const { householdId, timezone } = await getHouseholdContext(supabase);
@@ -35,21 +39,34 @@ export default async function Finance() {
   ]);
   if (spending.error || budgets.error || latest.error) throw new Error("Could not load the finance summary.");
 
+  const activeCount = accounts.filter((a) => !a.archived_at).length;
+  const Forward = icons.forward;
+  const chevron = <Forward className="size-5 text-muted-foreground" aria-hidden />;
+
   return (
     <main className="space-y-4">
-      <header>
-        <p className="type-caption text-muted-foreground">{t("totalBalance", { amount: money(activeTotal(accounts), locale) })}</p>
-        <h1 className="type-title">{monthName(month, locale)}</h1>
-      </header>
+      <PageHeader caption={monthName(month, locale)} title={t("title")} />
 
-      <nav aria-label={t("shortcuts")} className="flex gap-2">
-        <Button asChild variant="secondary" size="sm" className="rounded-pill">
-          <Link href="/finance/accounts">{t("accounts")}</Link>
-        </Button>
-        <Button asChild variant="secondary" size="sm" className="rounded-pill">
-          <Link href="/finance/transactions">{t("transactions")}</Link>
-        </Button>
-      </nav>
+      <HeroCard label={t("totalBalance")} value={money(activeTotal(accounts), locale)} />
+
+      <Card className="gap-1">
+        <ListRow
+          icon="coin"
+          tone="ok"
+          title={t("accounts")}
+          subtitle={t("accountsCount", { count: activeCount })}
+          end={chevron}
+          href="/finance/accounts"
+        />
+        <ListRow
+          icon="doc"
+          tone="blue"
+          title={t("transactions")}
+          subtitle={t("transactionsHint")}
+          end={chevron}
+          href="/finance/transactions"
+        />
+      </Card>
 
       <Card aria-labelledby="spending-title" role="group">
         <h2 id="spending-title" className="type-headline">{t("spending")}</h2>
@@ -77,11 +94,15 @@ export default async function Finance() {
       )}
 
       <section aria-labelledby="latest-title" className="space-y-2">
-        <h2 id="latest-title" className="type-headline">
-          <Link href="/finance/transactions" className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {t("latest")} ›
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="latest-title" className="type-headline">{t("latest")}</h2>
+          <Link
+            href="/finance/transactions"
+            className="type-caption flex min-h-tap-target items-center font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("seeAll")}
           </Link>
-        </h2>
+        </div>
         <Card>
           {latest.data.length > 0 ? (
             latest.data.map((row) => <TransactionRow key={row.id} row={row} href={`/finance/transactions/${row.id}`} />)
