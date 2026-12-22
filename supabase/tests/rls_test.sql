@@ -6,10 +6,10 @@ begin
   perform set_config('request.jwt.claim.email', mail, false);
 end $$;
 create table public._t (name text, ok boolean);
-grant all on public._t to authenticated;
+grant all on public._t to authenticated, anon;
 create function public._assert(n text, c boolean) returns void language plpgsql as $$
 begin insert into public._t values (n, coalesce(c,false)); if not coalesce(c,false) then raise warning 'FAILED: %', n; end if; end $$;
-grant execute on function public._assert(text, boolean) to authenticated;
+grant execute on function public._assert(text, boolean) to authenticated, anon;
 
 insert into auth.users (id, email, raw_user_meta_data) values
  ('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt','{"name":"Ana"}'),
@@ -187,6 +187,52 @@ end $$;
 do $$ begin
   begin perform create_transfer((select default_household_id from profiles limit 1), gen_random_uuid(), gen_random_uuid(), 0); perform _assert('transfer error in english', false);
   exception when others then perform _assert('transfer error in english', sqlerrm = 'The transfer amount must be positive'); end;
+end $$;
+
+-- 8. security hardening (migration 20261222000002)
+reset role;
+update household_members set role='member' where user_id='bbbbbbbb-0000-0000-0000-000000000002' and household_id=(select h from ha);
+set role authenticated;
+-- Rui (member) cannot take over Ana's shared note, but can still edit it
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
+do $$ begin
+  begin update notes set author_id = auth.uid() where visibility = 'household'; perform _assert('member cannot change a note''s author', false);
+  exception when others then perform _assert('member cannot change a note''s author', sqlerrm = 'The author of a note cannot be changed'); end;
+  begin update notes set visibility = 'private' where visibility = 'household'; perform _assert('only the author changes who sees a note', false);
+  exception when others then perform _assert('only the author changes who sees a note', sqlerrm = 'Only the author can change who sees a note'); end;
+  update notes set body = 'edited by rui' where visibility = 'household';
+  perform _assert('member can still edit a shared note', (select count(*) from notes where body = 'edited by rui') = 1);
+end $$;
+-- Ana (owner) cannot add or swap members by hand: only invites add people
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt');
+do $$ begin
+  begin insert into household_members (household_id, user_id, role) select h, 'cccccccc-0000-0000-0000-000000000003', 'viewer' from ha;
+        perform _assert('owner cannot add a member without an invite', false);
+  exception when insufficient_privilege then perform _assert('owner cannot add a member without an invite', true); end;
+  begin update household_members set user_id = 'cccccccc-0000-0000-0000-000000000003' where user_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+        perform _assert('a membership cannot be pointed at another user', false);
+  exception when insufficient_privilege then perform _assert('a membership cannot be pointed at another user', true); end;
+  perform _assert('ana cannot read pedro''s profile', (select count(*) from profiles where id = 'cccccccc-0000-0000-0000-000000000003') = 0);
+  update household_members set role = 'viewer' where user_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+  perform _assert('owner can still change a member''s role', (select role from household_members where user_id = 'bbbbbbbb-0000-0000-0000-000000000002') = 'viewer');
+  begin update households set created_by = 'bbbbbbbb-0000-0000-0000-000000000002'; perform _assert('households.created_by is read-only', false);
+  exception when insufficient_privilege then perform _assert('households.created_by is read-only', true); end;
+  update households set name = 'Casa da Ana' where id = (select h from ha);
+  perform _assert('admin can rename the household', (select name from households where id = (select h from ha)) = 'Casa da Ana');
+  begin update profiles set id = gen_random_uuid() where id = auth.uid(); perform _assert('profiles.id is read-only', false);
+  exception when insufficient_privilege then perform _assert('profiles.id is read-only', true); end;
+end $$;
+-- signed-out requests (anon) get nothing
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+set role anon;
+do $$ begin
+  begin perform count(*) from public.accounts; perform _assert('anon cannot read tables', false);
+  exception when insufficient_privilege then perform _assert('anon cannot read tables', true); end;
+  begin perform count(*) from public.v_account_balances; perform _assert('anon cannot read views', false);
+  exception when insufficient_privilege then perform _assert('anon cannot read views', true); end;
+  begin perform public.search_all('x', 5); perform _assert('anon cannot call functions', false);
+  exception when insufficient_privilege then perform _assert('anon cannot call functions', true); end;
 end $$;
 
 reset role;
