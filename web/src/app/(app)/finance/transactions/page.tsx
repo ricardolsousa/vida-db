@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/vida/page-header";
 import { addDays, monthName, monthRange, shortDate, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
@@ -67,12 +68,11 @@ export default async function Transactions({
 
   return (
     <main className="space-y-4">
-      <header>
-        <p className="type-caption text-muted-foreground">
-          {monthName(month, locale, !sameYear)} · {t("count", { count: total })}
-        </p>
-        <h1 className="type-title">{t("title")}</h1>
-      </header>
+      <PageHeader
+        backHref="/finance"
+        caption={`${monthName(month, locale, !sameYear)} · ${t("count", { count: total })}`}
+        title={t("title")}
+      />
 
       <Suspense>
         <TypeFilterChips value={type} />
