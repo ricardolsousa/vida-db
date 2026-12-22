@@ -34,6 +34,7 @@ union all
 select 'anon can call function', p.proname
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
+  and p.prorettype <> 'event_trigger'::regtype      -- cannot be called directly (see 6)
 
 union all
 -- 5. security definer functions without a fixed search_path
@@ -48,7 +49,10 @@ select 'unexpected security definer callable by users', p.proname
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
   and p.proname not in ('is_member', 'shares_household_with', 'accept_invite')
-  and p.prorettype <> 'trigger'::regtype
+  -- Trigger and event trigger functions cannot be called directly. Supabase creates
+  -- public.rls_auto_enable() (an event trigger that turns RLS on for new tables)
+  -- when "automatic RLS" is chosen for the project.
+  and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)
 
 union all
 -- 7. Public storage buckets (files must only be reachable through RLS)
