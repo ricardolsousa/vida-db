@@ -13,6 +13,7 @@
   "Common": {
     "comingSoon": "Em construção.",
     "close": "Fechar",
+    "back": "Voltar",
     "language": "Idioma"
   },
   "Login": {
@@ -46,17 +47,18 @@
   },
   "Finance": {
     "title": "Finanças",
-    "transactions": "Movimentos",
+    "totalBalance": "Saldo total",
     "accounts": "Contas",
-    "shortcuts": "Atalhos de finanças",
-    "totalBalance": "Saldo total {amount}",
-    "spending": "Gastos",
-    "spentThisMonth": "Gasto este mês",
+    "accountsCount": "{count, plural, =0 {Nenhuma conta ativa} =1 {# conta ativa} other {# contas ativas}}",
+    "transactions": "Movimentos",
+    "transactionsHint": "Entradas e saídas",
+    "spending": "Gastos deste mês",
     "noSpending": "Ainda sem gastos este mês.",
     "other": "Outras categorias",
-    "budgets": "Orçamentos",
+    "budgets": "Orçamentos deste mês",
     "budgetOf": "{spent} de {budget}",
     "latest": "Últimos movimentos",
+    "seeAll": "Ver todos",
     "noTransactions": "Ainda sem movimentos."
   },
   "Accounts": {
@@ -131,7 +133,9 @@
     "noCategory": "Sem categoria",
     "noDescription": "Sem descrição",
     "showingLatest": "A mostrar os {shown} mais recentes de {total}.",
-    "otherMonths": "Outros meses"
+    "otherMonths": "Outros meses",
+    "previousMonth": "Mês anterior: {month}",
+    "nextMonth": "Mês seguinte: {month}"
   },
   "AddTransaction": {
     "titleExpense": "Nova despesa",

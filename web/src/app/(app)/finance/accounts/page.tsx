@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
+import { PageHeader } from "@/components/vida/page-header";
 import { money } from "@/lib/format";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { getHouseholdContext } from "@/lib/household";
@@ -28,10 +29,7 @@ export default async function Accounts() {
 
   return (
     <main className="space-y-4">
-      <header>
-        <p className="type-caption text-muted-foreground">{t("activeCount", { count: active.length })}</p>
-        <h1 className="type-title">{t("title")}</h1>
-      </header>
+      <PageHeader backHref="/finance" caption={t("activeCount", { count: active.length })} title={t("title")} />
 
       {active.length === 0 ? (
         <Card>

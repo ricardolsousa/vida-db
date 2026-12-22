@@ -13,6 +13,7 @@
   "Common": {
     "comingSoon": "Coming soon.",
     "close": "Close",
+    "back": "Back",
     "language": "Language"
   },
   "Login": {
@@ -46,17 +47,18 @@
   },
   "Finance": {
     "title": "Finance",
-    "transactions": "Transactions",
+    "totalBalance": "Total balance",
     "accounts": "Accounts",
-    "shortcuts": "Finance shortcuts",
-    "totalBalance": "Total balance {amount}",
-    "spending": "Spending",
-    "spentThisMonth": "Spent this month",
+    "accountsCount": "{count, plural, =0 {No active accounts} =1 {# active account} other {# active accounts}}",
+    "transactions": "Transactions",
+    "transactionsHint": "Money in and out",
+    "spending": "This month's spending",
     "noSpending": "No spending yet this month.",
     "other": "Other categories",
-    "budgets": "Budgets",
+    "budgets": "This month's budgets",
     "budgetOf": "{spent} of {budget}",
     "latest": "Latest transactions",
+    "seeAll": "See all",
     "noTransactions": "No transactions yet."
   },
   "Accounts": {
@@ -131,7 +133,9 @@
     "noCategory": "No category",
     "noDescription": "No description",
     "showingLatest": "Showing the latest {shown} of {total}.",
-    "otherMonths": "Other months"
+    "otherMonths": "Other months",
+    "previousMonth": "Previous month: {month}",
+    "nextMonth": "Next month: {month}"
   },
   "AddTransaction": {
     "titleExpense": "New expense",

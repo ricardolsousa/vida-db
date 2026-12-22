@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { icons } from "@/components/vida/icons";
+import { PageHeader } from "@/components/vida/page-header";
 import { addDays, monthName, monthRange, shortDate, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
@@ -63,16 +65,38 @@ export default async function Transactions({
     return s ? `?${s}` : "";
   };
   const sameYear = month.slice(0, 4) === currentMonth.slice(0, 4);
+  const Back = icons.back;
+  const Forward = icons.forward;
   const empty = type === "expenses" ? t("emptyExpenses") : type === "income" ? t("emptyIncome") : t("empty");
 
   return (
     <main className="space-y-4">
-      <header>
-        <p className="type-caption text-muted-foreground">
-          {monthName(month, locale, !sameYear)} · {t("count", { count: total })}
-        </p>
-        <h1 className="type-title">{t("title")}</h1>
-      </header>
+      {/* Month arrows in the header, so other months are one tap away however long the list is. */}
+      <PageHeader
+        backHref="/finance"
+        caption={`${monthName(month, locale, !sameYear)} · ${t("count", { count: total })}`}
+        title={t("title")}
+        end={
+          <nav aria-label={t("otherMonths")} className="flex items-center">
+            <Button asChild variant="ghost" size="icon" aria-label={t("previousMonth", { month: monthName(range.prev, locale, true) })}>
+              <Link href={`/finance/transactions${qs(range.prev)}`}>
+                <Back aria-hidden />
+              </Link>
+            </Button>
+            {month < currentMonth ? (
+              <Button asChild variant="ghost" size="icon" aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
+                <Link href={`/finance/transactions${qs(range.next)}`}>
+                  <Forward aria-hidden />
+                </Link>
+              </Button>
+            ) : (
+              <Button variant="ghost" size="icon" disabled aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
+                <Forward aria-hidden />
+              </Button>
+            )}
+          </nav>
+        }
+      />
 
       <Suspense>
         <TypeFilterChips value={type} />
@@ -100,17 +124,6 @@ export default async function Transactions({
           {t("showingLatest", { shown: data.length, total })}
         </p>
       )}
-
-      <nav aria-label={t("otherMonths")} className="flex gap-2">
-        <Button asChild variant="secondary" size="sm" className="flex-1">
-          <Link href={`/finance/transactions${qs(range.prev)}`}>‹ {monthName(range.prev, locale)}</Link>
-        </Button>
-        {month < currentMonth && (
-          <Button asChild variant="secondary" size="sm" className="flex-1">
-            <Link href={`/finance/transactions${qs(range.next)}`}>{monthName(range.next, locale)} ›</Link>
-          </Button>
-        )}
-      </nav>
     </main>
   );
 }

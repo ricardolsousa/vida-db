@@ -33,10 +33,7 @@ export async function SpendingBreakdown({ rows }: { rows: Row[] }) {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div>
-        <p className="type-caption text-muted-foreground">{t("spentThisMonth")}</p>
-        <p className="type-number">{money(spent, locale)}</p>
-      </div>
+      <p className="type-number">{money(spent, locale)}</p>
 
       {/* 2px surface gaps between segments; rounded only at the two ends. */}
       <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-xs" aria-hidden>
