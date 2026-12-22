@@ -127,7 +127,7 @@ cd web && npx tsc --noEmit                 # did the new types break anything?
 | `supabase migration list --linked` | Compares local migrations with the ones applied on the remote. Use before `db push` and `gen types`. |
 | `supabase db push --linked` | Applies the migrations the remote doesn't have yet. **Affects real data.** |
 | `supabase gen types typescript --linked > web/src/lib/database.types.ts` | Generates TypeScript types from the remote schema. Run after every `db push`. Optional: `npx oxfmt web/src/lib/database.types.ts` to format it. |
-| `supabase/tests/run.sh` | Creates the `vida_test` DB on a local Postgres, applies a Supabase stub, the migrations and the 45 RLS tests. Needs `psql` and `PGHOST`/`PGPORT`/`PGUSER` (e.g. `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
+| `supabase/tests/run.sh` | Creates the `vida_test` DB on a local Postgres, applies a Supabase stub, the migrations and the RLS tests. Needs `psql` and `PGHOST`/`PGPORT`/`PGUSER` (e.g. `PGHOST=localhost PGUSER=$USER supabase/tests/run.sh`). |
 
 ### Demo data on the remote project
 
@@ -213,8 +213,10 @@ GitHub → Settings → Rules → Rulesets → new branch ruleset for `master` �
 
 ## 6. Deploy
 
-Vercel, from the `web/` folder (Root Directory = `web`). Same environment variables as `.env.local`.
+Vercel, from the `web/` folder (Root Directory = `web`). Environment variables: only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
+
+**Before the first deploy**, go through the checklist in [docs/security.md](docs/security.md) (delete the demo user, sign-ups, email confirmation, preview protection…). After every `supabase db push --linked`, run `supabase/security_check.sql` in the Supabase SQL editor: it must return no rows.
 
 ---
 
@@ -237,6 +239,7 @@ In Supabase: Authentication → URL Configuration → add `<domain>/auth/callbac
 - `web/.env.local` and `supabase/.temp/` are in `.gitignore`. Don't commit them.
 - `SUPABASE_SERVICE_ROLE_KEY` only in cron routes, never with a `NEXT_PUBLIC_` prefix or in browser code.
 - On a new machine, keys come from the Supabase dashboard (Project Settings → API), not from copied files.
+- Security model, audit results and pre-deploy settings: [docs/security.md](docs/security.md).
 
 ---
 

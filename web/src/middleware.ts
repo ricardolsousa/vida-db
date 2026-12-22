@@ -19,7 +19,8 @@ export async function middleware(req: NextRequest) {
   // getUser() validates the token with the Auth server (getSession() does not)
   const { data: { user } } = await supabase.auth.getUser();
   const path = req.nextUrl.pathname;
-  const isPublic = PUBLIC.some((p) => path.startsWith(p));
+  // Whole path segments only: "/dev" must not open "/devices" to signed-out visitors.
+  const isPublic = PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
 
   if (!user && !isPublic) {
     const url = req.nextUrl.clone();
