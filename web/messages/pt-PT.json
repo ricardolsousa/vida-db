@@ -133,7 +133,9 @@
     "noCategory": "Sem categoria",
     "noDescription": "Sem descrição",
     "showingLatest": "A mostrar os {shown} mais recentes de {total}.",
-    "otherMonths": "Outros meses"
+    "otherMonths": "Outros meses",
+    "previousMonth": "Mês anterior: {month}",
+    "nextMonth": "Mês seguinte: {month}"
   },
   "AddTransaction": {
     "titleExpense": "Nova despesa",
