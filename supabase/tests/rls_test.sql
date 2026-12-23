@@ -222,6 +222,13 @@ do $$ begin
   begin update profiles set id = gen_random_uuid() where id = auth.uid(); perform _assert('profiles.id is read-only', false);
   exception when insufficient_privilege then perform _assert('profiles.id is read-only', true); end;
 end $$;
+-- current_context: one row, the caller's own
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt');
+do $$ begin
+  perform _assert('current_context returns only the caller', (select count(*) from current_context()) = 1
+    and (select user_id from current_context()) = auth.uid()
+    and (select household_id from current_context()) = (select h from ha));
+end $$;
 -- signed-out requests (anon) get nothing
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
@@ -231,6 +238,8 @@ do $$ begin
   exception when insufficient_privilege then perform _assert('anon cannot read tables', true); end;
   begin perform count(*) from public.v_account_balances; perform _assert('anon cannot read views', false);
   exception when insufficient_privilege then perform _assert('anon cannot read views', true); end;
+  begin perform public.current_context(); perform _assert('anon cannot read the context', false);
+  exception when insufficient_privilege then perform _assert('anon cannot read the context', true); end;
   begin perform public.search_all('x', 5); perform _assert('anon cannot call functions', false);
   exception when insufficient_privilege then perform _assert('anon cannot call functions', true); end;
 end $$;

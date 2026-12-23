@@ -1912,6 +1912,15 @@ export type Database = {
         }
         Returns: string
       }
+      current_context: {
+        Args: never
+        Returns: {
+          display_name: string | null
+          household_id: string | null
+          timezone: string | null
+          user_id: string | null
+        }[]
+      }
       create_transfer: {
         Args: {
           p_amount: number
