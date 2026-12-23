@@ -15,14 +15,16 @@ export default async function EditAccount({ params }: { params: Promise<{ id: st
   if (!UUID.test(id)) notFound();
 
   const [locale, supabase] = await Promise.all([getLocale(), createClient()]);
-  await getHouseholdContext(supabase);
-
+  // In parallel: the context check (redirects if signed out) and the row.
   // RLS: an account from another household simply isn't returned.
-  const { data: a, error } = await supabase
-    .from("accounts")
-    .select("id, name, type, institution, opening_balance, last4, credit_limit, statement_day, archived_at")
-    .eq("id", id)
-    .maybeSingle();
+  const [, { data: a, error }] = await Promise.all([
+    getHouseholdContext(supabase),
+    supabase
+      .from("accounts")
+      .select("id, name, type, institution, opening_balance, last4, credit_limit, statement_day, archived_at")
+      .eq("id", id)
+      .maybeSingle(),
+  ]);
   if (error) throw new Error("Could not load the account.");
   if (!a) notFound();
 

@@ -16,9 +16,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Accounts() {
   const [t, locale, supabase] = await Promise.all([getTranslations("Accounts"), getLocale(), createClient()]);
-  await getHouseholdContext(supabase); // signed in (getUser); RLS limits rows to the household
-
-  const rows = await loadAccountsWithBalances(supabase);
+  // In parallel: the context check (redirects if signed out) and the data (RLS limits it to the household).
+  const [, rows] = await Promise.all([getHouseholdContext(supabase), loadAccountsWithBalances(supabase)]);
   const active = rows.filter((a) => !a.archived_at);
   const archived = rows.filter((a) => a.archived_at);
   const total = activeTotal(rows);

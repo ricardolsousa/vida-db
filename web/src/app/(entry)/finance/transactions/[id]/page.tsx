@@ -35,14 +35,16 @@ export default async function EditTransactionPage({
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
-  await getHouseholdContext(supabase); // signed in (getUser), or redirects to /login
-
+  // In parallel: the context check (redirects if signed out) and the row.
   // RLS: a row from another household reads as "not found".
-  const { data: txn, error } = await supabase
-    .from("transactions")
-    .select("id, kind, amount, occurred_on, account_id, category_id, entity_id, transfer_id, merchant")
-    .eq("id", id)
-    .maybeSingle();
+  const [, { data: txn, error }] = await Promise.all([
+    getHouseholdContext(supabase),
+    supabase
+      .from("transactions")
+      .select("id, kind, amount, occurred_on, account_id, category_id, entity_id, transfer_id, merchant")
+      .eq("id", id)
+      .maybeSingle(),
+  ]);
   if (error) throw new Error("Could not load the transaction.");
   if (!txn) notFound();
 
