@@ -30,7 +30,7 @@ How Vida keeps each person's data private, what the pre-deploy audit (December 2
 | `anon` could execute some helper and trigger functions | 🔧 fixed (harmless, but now nothing) |
 | Login required on every page except `/login` and `/auth/*` | 🔧 tightened (whole path segments only) |
 | Security headers (clickjacking, sniffing, referrer, HSTS) | 🔧 added in `next.config.ts` |
-| `getUser()` on the server, never `getSession()` | ✅ |
+| `getUser()` on the server, never `getSession()` | ✅ (the middleware validates the session with `getUser()`; pages read the household with `current_context()`, whose token PostgREST validates on the same request) |
 | No service role key in the app, no secret with `NEXT_PUBLIC_` | ✅ |
 | Secrets in git history | ✅ none (only `.env.example` with placeholders) |
 | Dependencies (`npm audit`) | ✅ 0 vulnerabilities; Next.js 15.5.31 includes the December 2026 security release |
