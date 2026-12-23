@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { icons } from "@/components/vida/icons";
 import { PageHeader } from "@/components/vida/page-header";
+import { LinkIcon } from "@/components/vida/pending";
 import { addDays, monthName, monthRange, shortDate, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
@@ -65,7 +66,6 @@ export default async function Transactions({
     return s ? `?${s}` : "";
   };
   const sameYear = month.slice(0, 4) === currentMonth.slice(0, 4);
-  const Back = icons.back;
   const Forward = icons.forward;
   const empty = type === "expenses" ? t("emptyExpenses") : type === "income" ? t("emptyIncome") : t("empty");
 
@@ -80,13 +80,13 @@ export default async function Transactions({
           <nav aria-label={t("otherMonths")} className="flex items-center">
             <Button asChild variant="ghost" size="icon" aria-label={t("previousMonth", { month: monthName(range.prev, locale, true) })}>
               <Link href={`/finance/transactions${qs(range.prev)}`}>
-                <Back aria-hidden />
+                <LinkIcon icon="back" />
               </Link>
             </Button>
             {month < currentMonth ? (
               <Button asChild variant="ghost" size="icon" aria-label={t("nextMonth", { month: monthName(range.next, locale, true) })}>
                 <Link href={`/finance/transactions${qs(range.next)}`}>
-                  <Forward aria-hidden />
+                  <LinkIcon icon="forward" />
                 </Link>
               </Button>
             ) : (

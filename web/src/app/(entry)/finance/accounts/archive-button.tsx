@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/vida/pending";
 import { cn } from "@/lib/utils";
 import { archiveAccount, restoreAccount } from "./actions";
 
@@ -36,6 +37,7 @@ export function ArchiveButton({
         aria-label={restore ? t("restoreLabel", { name }) : undefined}
         className={cn(!restore && "w-full")}
       >
+        {pending && <Spinner />}
         {restore ? (pending ? t("restoring") : t("restore")) : pending ? t("form.archiving") : t("form.archive")}
       </Button>
       {state?.error && (

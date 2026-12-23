@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/vida/pending";
 import { cn } from "@/lib/utils";
 import { deleteTransaction } from "./actions";
 
@@ -58,6 +59,7 @@ export function DeleteTransactionButton({
         className={cn("w-full", !armed && "text-destructive")}
       >
         <span aria-live="polite">
+          {pending && <Spinner />}
           {pending ? t("deleting") : armed ? t("confirmDelete") : transfer ? t("deleteTransfer") : t("delete")}
         </span>
       </Button>

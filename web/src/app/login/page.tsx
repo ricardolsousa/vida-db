@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocaleSwitcher } from "@/components/vida/locale-switcher";
+import { Spinner } from "@/components/vida/pending";
 import { signIn, signUp } from "./actions";
 
 export default function LoginPage() {
@@ -67,6 +68,7 @@ export default function LoginPage() {
           </p>
         )}
         <Button disabled={pending} className="mt-2 w-full">
+          {pending && <Spinner />}
           {pending ? t("processing") : mode === "in" ? t("signIn") : t("signUp")}
         </Button>
       </form>
