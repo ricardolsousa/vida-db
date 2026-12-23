@@ -8,6 +8,7 @@ import { ListRow } from "@/components/vida/list-row";
 import { LocaleSwitcher } from "@/components/vida/locale-switcher";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { money } from "@/lib/format";
+import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
@@ -15,10 +16,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Today() {
   const [t, locale, supabase] = await Promise.all([getTranslations("Today"), getLocale(), createClient()]);
-  const { data: { user } } = await supabase.auth.getUser();
-
-  const [profile, accounts, budgets, alerts, tasks] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", user!.id).single(),
+  const [context, accounts, budgets, alerts, tasks] = await Promise.all([
+    getHouseholdContext(supabase),
     loadAccountsWithBalances(supabase),
     supabase.from("v_budget_progress").select("budget, spent"),
     supabase.from("v_today_alerts").select("source, source_id, title, days_left").order("days_left").limit(5),
@@ -29,7 +28,7 @@ export default async function Today() {
   const budget = (budgets.data ?? []).reduce((s, r) => s + Number(r.budget), 0);
   const spent = (budgets.data ?? []).reduce((s, r) => s + Number(r.spent), 0);
   const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : undefined;
-  const name = profile.data?.display_name?.split(" ")[0] || "";
+  const name = context.displayName?.split(" ")[0] || "";
 
   return (
     <main className="space-y-4">

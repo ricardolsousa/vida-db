@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
+import { LinkPendingEnd } from "./pending";
 import { icons, type IconName } from "./icons";
 import { toneClass, type Tone } from "./tones";
 
@@ -38,15 +39,23 @@ export function ListRow({
         <div className="type-headline truncate">{title}</div>
         {subtitle && <div className="type-caption truncate text-muted-foreground">{subtitle}</div>}
       </div>
-      {end && <div className="shrink-0 text-[15px] font-bold">{end}</div>}
     </>
   );
+  const endBox = end && <div className="shrink-0 text-[15px] font-bold">{end}</div>;
   const cls = cn("flex min-h-tap-target items-center gap-3", className);
   return href ? (
-    <Link href={href} className={cn(cls, "outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+    <Link
+      href={href}
+      // Pressed state: the row highlights under the finger (iOS shows nothing by default here).
+      className={cn(cls, "-mx-2 rounded-md px-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted")}
+    >
       {body}
+      <LinkPendingEnd>{end}</LinkPendingEnd>
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className={cls}>
+      {body}
+      {endBox}
+    </div>
   );
 }

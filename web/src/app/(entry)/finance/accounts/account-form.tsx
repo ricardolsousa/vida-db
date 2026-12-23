@@ -7,7 +7,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldRow } from "@/components/vida/field-row";
-import { icons } from "@/components/vida/icons";
+import { LinkIcon, Spinner } from "@/components/vida/pending";
 import { formatMoneyInput } from "@/lib/money-input";
 import { ACCOUNT_TYPES, type AccountType } from "@/types/db";
 import { createAccount, updateAccount } from "./actions";
@@ -59,7 +59,6 @@ export function AccountForm({
   const [type, setType] = useState<AccountType>(initial.type);
   const [name, setName] = useState(initial.name);
   const isCard = type === "credit_card";
-  const Close = icons.close;
 
   return (
     <main className="flex flex-col gap-3.5">
@@ -67,7 +66,7 @@ export function AccountForm({
         <h1 className="type-title-sm">{id ? t("form.titleEdit") : t("form.titleNew")}</h1>
         <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={tc("close")}>
           <Link href="/finance/accounts">
-            <Close aria-hidden />
+            <LinkIcon icon="close" />
           </Link>
         </Button>
       </header>
@@ -188,6 +187,7 @@ export function AccountForm({
         )}
 
         <Button type="submit" disabled={!name.trim() || pending} className="w-full">
+          {pending && <Spinner />}
           {pending ? t("form.saving") : id ? t("form.save") : t("form.create")}
         </Button>
       </form>

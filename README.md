@@ -214,6 +214,8 @@ GitHub → Settings → Rules → Rulesets → new branch ruleset for `master` �
 ## 6. Deploy
 
 Vercel, from the `web/` folder (Root Directory = `web`). Environment variables: only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+**Region**: `web/vercel.json` runs the server functions in `dub1` (Dublin), next to the Supabase project (`eu-west-1`, see the host in `supabase/.temp/pooler-url`). Every page makes a few requests to the database one after another, so the two must stay in the same region; if the Supabase project ever moves, change `regions` to the nearest [Vercel region](https://vercel.com/docs/edge-network/regions).
 In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
 
 **Before the first deploy**, go through the checklist in [docs/security.md](docs/security.md) (delete the demo user, sign-ups, email confirmation, preview protection…). After every `supabase db push --linked`, run `supabase/security_check.sql` in the Supabase SQL editor: it must return no rows.

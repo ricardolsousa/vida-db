@@ -10,9 +10,10 @@ export const dynamic = "force-dynamic";
 export default async function Add({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const { timezone } = await getHouseholdContext(supabase);
-
-  const { accounts, categories, entities } = await loadFormOptions(supabase);
+  const [{ timezone }, { accounts, categories, entities }] = await Promise.all([
+    getHouseholdContext(supabase),
+    loadFormOptions(supabase),
+  ]);
 
   const initialKind = sp.type === "income" ? "income" : sp.type === "transfer" ? "transfer" : "expense";
 

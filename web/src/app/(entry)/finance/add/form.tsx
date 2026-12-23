@@ -9,8 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FieldRow } from "@/components/vida/field-row";
-import { icons } from "@/components/vida/icons";
 import { Amount, applyKey, Keypad, type KeypadKey } from "@/components/vida/keypad";
+import { LinkIcon, Spinner } from "@/components/vida/pending";
 import { parseAmount } from "@/lib/format";
 import type { ActionState } from "@/types/actions";
 import type { ExpenseIncomeKind, TxnKind } from "@/types/db";
@@ -237,6 +237,7 @@ export function TransactionForm(props: Props) {
         )}
 
         <Button type="submit" disabled={!valid || pending} className="w-full">
+          {pending && <Spinner />}
           {pending ? t("saving") : editing ? te("submit") : t(SUBMIT[kind])}
         </Button>
       </form>
@@ -248,13 +249,12 @@ export function TransactionForm(props: Props) {
 // Screen title with the close button (back to `href`).
 export function EntryHeader({ title, href }: { title: string; href: string }) {
   const t = useTranslations("Common");
-  const Close = icons.close;
   return (
     <header className="flex items-center justify-between">
       <h1 className="type-title-sm">{title}</h1>
       <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("close")}>
         <Link href={href}>
-          <Close aria-hidden />
+          <LinkIcon icon="close" />
         </Link>
       </Button>
     </header>

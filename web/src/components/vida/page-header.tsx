@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
-import { icons } from "./icons";
+import { LinkIcon } from "./pending";
 
 // Screen title with an optional caption above it and, on screens one level down,
 // a back button (to `backHref`) on the left. `end` holds actions on the right.
@@ -18,13 +18,12 @@ export async function PageHeader({
   end?: React.ReactNode;
 }) {
   const t = await getTranslations("Common");
-  const Back = icons.back;
   return (
     <header className="flex items-center gap-3">
       {backHref && (
         <Button asChild variant="ghost" size="icon" className="shrink-0 bg-card" aria-label={t("back")}>
           <Link href={backHref}>
-            <Back aria-hidden />
+            <LinkIcon icon="back" />
           </Link>
         </Button>
       )}
