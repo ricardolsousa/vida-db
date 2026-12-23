@@ -18,6 +18,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Keep visited pages in the phone's memory for 30 s, so going back is instant.
+    // Every Server Action calls revalidatePath, which clears this after a change.
+    staleTimes: { dynamic: 30 },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
