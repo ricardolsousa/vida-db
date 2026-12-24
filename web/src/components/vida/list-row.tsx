@@ -42,18 +42,24 @@ export function ListRow({
     </>
   );
   const endBox = end && <div className="shrink-0 text-[15px] font-bold">{end}</div>;
-  const cls = cn("flex min-h-tap-target items-center gap-3", className);
+  const cls = "flex items-center gap-3";
   return href ? (
     <Link
       href={href}
       // Pressed state: the row highlights under the finger (iOS shows nothing by default here).
-      className={cn(cls, "-mx-2 rounded-md px-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted")}
+      // The highlight reaches 8px beyond the content sideways and 6px above and below (negative
+      // margins, min-h-14 = 44px + 12px), so it does not hug the icon and the list keeps its spacing.
+      className={cn(
+        cls,
+        "-mx-2 -my-1.5 min-h-14 rounded-lg px-2 py-1.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted",
+        className,
+      )}
     >
       {body}
       <LinkPendingEnd>{end}</LinkPendingEnd>
     </Link>
   ) : (
-    <div className={cls}>
+    <div className={cn(cls, "min-h-tap-target", className)}>
       {body}
       {endBox}
     </div>
