@@ -9,7 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Vida", description: t("description") };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#F5F2EC" };
+// viewportFit "cover": without it iOS reports every env(safe-area-inset-*) as 0, so the tab bar
+// sat under the home indicator. The layouts and the tab bar pad themselves with those insets.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F5F2EC" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();

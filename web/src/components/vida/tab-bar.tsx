@@ -59,7 +59,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <ul className={cn("mx-auto grid max-w-md items-start px-2", addHref ? "grid-cols-5" : "grid-cols-4")}>{items}</ul>
     </nav>
