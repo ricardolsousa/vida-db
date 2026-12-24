@@ -21,7 +21,7 @@ export default function LoginPage() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
-      <LocaleSwitcher className="absolute right-6 top-[max(1.5rem,env(safe-area-inset-top))]" />
+      <LocaleSwitcher className="absolute right-6 top-safe" />
       <div className="mb-10">
         <div className="type-title mb-4 grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground">V</div>
         <h1 className="type-title">Vida</h1>

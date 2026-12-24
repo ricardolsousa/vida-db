@@ -9,7 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Vida", description: t("description") };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#F5F2EC" };
+// viewportFit "cover": without it iOS reports the notch and home-indicator areas as 0, so the
+// tab bar sat under the home indicator. The pt-safe / pb-safe… classes (globals.css) use them.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F5F2EC" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
