@@ -19,3 +19,22 @@
     outline-offset: 2px;
   }
 }
+
+/* Safe areas (iPhone notch and home indicator). The only place that reads the device's insets:
+   components use these classes and never the raw values. Each keeps a minimum for screens
+   without insets (desktop, older phones). Needs viewportFit "cover" (app/layout.tsx).        */
+@utility pt-safe {
+  padding-top: max(1.75rem, env(safe-area-inset-top)); /* screen content below the notch */
+}
+@utility top-safe {
+  top: max(1.5rem, env(safe-area-inset-top)); /* elements pinned to the top (login language switcher) */
+}
+@utility pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); /* screens without the tab bar */
+}
+@utility pb-safe-tab-bar {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); /* inside the tab bar */
+}
+@utility pb-above-tab-bar {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom)); /* screen content, clear of the tab bar */
+}
