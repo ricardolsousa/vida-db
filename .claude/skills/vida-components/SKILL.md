@@ -22,7 +22,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Use | Component |
 |---|---|
 | Button | `ui/button`: variant `default` (primary, 1 per screen), `secondary`, `outline`, `ghost`, `destructive`, `link`, `fab`; size `default`, `sm`, `icon`. `asChild` with `Link`. |
-| Card | `ui/card`: `Card` (variant `default`, `hero`, `feature`) + `CardHeader/Title/Description/Content/Footer` |
+| Card | `ui/card`: `Card` (variant `default`, `hero`, `feature`, `list`) + `CardHeader/Title/Description/Content/Footer`. Use `list` for cards of tappable rows (`ListRow` with `href`): 8px gap, and other text inside uses `px-2` to line up. No negative margins |
 | Status chip | `ui/badge`: variant `ok`, `warn`, `info`, `amber`, `blue` |
 | Filters | `ui/toggle-group` (`type="single"`) |
 | Progress bar | `ui/progress` (`tone`, `onHero`); `progressTone(pct)` from `ui/progress-tone` (usable in server components) |
