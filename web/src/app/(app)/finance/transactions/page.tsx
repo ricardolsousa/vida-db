@@ -108,8 +108,8 @@ export default async function Transactions({
         </Card>
       ) : (
         days.map((day) => (
-          <Card key={day.date} aria-labelledby={`d-${day.date}`} role="group">
-            <h2 id={`d-${day.date}`} className="type-caption text-muted-foreground">
+          <Card key={day.date} variant="list" aria-labelledby={`d-${day.date}`} role="group">
+            <h2 id={`d-${day.date}`} className="type-caption px-2 pt-1.5 text-muted-foreground">
               {dayLabel(day.date)}
             </h2>
             {day.rows.map((row) => (

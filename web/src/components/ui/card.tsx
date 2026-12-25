@@ -11,6 +11,10 @@ const cardVariants = cva("flex flex-col text-card-foreground", {
       hero: "rounded-2xl bg-primary p-5 text-primary-foreground",
       // Featured account or bank card
       feature: "gap-3.5 rounded-3xl bg-card p-4",
+      // Card of tappable rows (ListRow with href). The rows bring their own padding (8px sideways,
+      // 6px above and below) for the pressed highlight, so content still sits 16px from the edge.
+      // Other text inside (a date, an empty message) uses px-2 to line up with the rows.
+      list: "gap-2 rounded-2xl bg-card px-2 py-2.5",
     },
   },
   defaultVariants: { variant: "default" },

@@ -41,7 +41,7 @@ export default async function Accounts() {
         <>
           <HeroCard label={t("total")} value={money(total, locale)} />
 
-          <Card aria-labelledby="accounts-active" role="group">
+          <Card variant="list" aria-labelledby="accounts-active" role="group">
             <h2 id="accounts-active" className="sr-only">
               {t("active")}
             </h2>

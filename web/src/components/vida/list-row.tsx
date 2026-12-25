@@ -47,11 +47,11 @@ export function ListRow({
     <Link
       href={href}
       // Pressed state: the row highlights under the finger (iOS shows nothing by default here).
-      // Padding gives the highlight room around the content (6px above and below, which also
-      // spaces the rows a little more); -mx-2 keeps the icon aligned with the card's other content.
+      // Padding gives the highlight room around the content; put these rows in <Card variant="list">,
+      // whose smaller padding keeps the icon 16px from the card's edge.
       className={cn(
         cls,
-        "-mx-2 min-h-tap-target rounded-lg px-2 py-1.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted",
+        "min-h-tap-target rounded-lg px-2 py-1.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted",
         className,
       )}
     >

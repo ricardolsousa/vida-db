@@ -49,7 +49,7 @@ export default async function Finance() {
 
       <HeroCard label={t("totalBalance")} value={money(activeTotal(accounts), locale)} />
 
-      <Card className="gap-1">
+      <Card variant="list">
         <ListRow
           icon="coin"
           tone="ok"
@@ -103,11 +103,11 @@ export default async function Finance() {
             {t("seeAll")}
           </Link>
         </div>
-        <Card>
+        <Card variant="list">
           {latest.data.length > 0 ? (
             latest.data.map((row) => <TransactionRow key={row.id} row={row} href={`/finance/transactions/${row.id}`} />)
           ) : (
-            <p className="type-body text-muted-foreground">{t("noTransactions")}</p>
+            <p className="type-body px-2 py-1.5 text-muted-foreground">{t("noTransactions")}</p>
           )}
         </Card>
       </section>
