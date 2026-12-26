@@ -1,14 +1,11 @@
+import { field, UUID } from "@/lib/form";
 import { isValidIsoDate, parseAmount } from "@/lib/format";
 import { isTxnKind, type ExpenseIncomeKind, type TxnKind } from "@/types/db";
 
 // Validation shared by the add and edit Server Actions. Not a "use server" module:
 // these helpers run inside the actions, never from the browser.
 
-export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function field(fd: FormData, k: string) {
-  return String(fd.get(k) ?? "").trim();
-}
+export { field, UUID };
 
 export function optionalId(fd: FormData, k: string) {
   const v = field(fd, k);
