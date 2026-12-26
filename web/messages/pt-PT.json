@@ -241,7 +241,9 @@
       "saving": "A guardar…",
       "delete": "Apagar tarefa",
       "confirmDelete": "Toca outra vez para apagar",
-      "deleting": "A apagar…"
+      "deleting": "A apagar…",
+      "list": "Lista",
+      "repeat": "Repetir"
     },
     "errors": {
       "title": "Escreve um título.",
@@ -250,7 +252,11 @@
       "priority": "Escolhe uma prioridade.",
       "save": "Não foi possível guardar a tarefa. Tenta outra vez.",
       "delete": "Não foi possível apagar a tarefa. Tenta outra vez.",
-      "notFound": "Esta tarefa já não existe."
+      "notFound": "Esta tarefa já não existe.",
+      "list": "Escolhe uma lista válida.",
+      "repeat": "Escolhe como se repete.",
+      "repeatNeedsDate": "Para repetir uma tarefa, escolhe uma data.",
+      "listName": "Escreve um nome para a lista."
     },
     "count": "{count, plural, =0 {Nenhuma tarefa} =1 {# tarefa} other {# tarefas}}",
     "filters": {
@@ -266,7 +272,41 @@
       "date": "Dia",
       "sortByPriority": "Ordenar por prioridade",
       "apply": "Aplicar",
-      "clear": "Limpar"
+      "clear": "Limpar",
+      "list": "Lista",
+      "anyList": "Todas"
+    },
+    "inbox": "Caixa de entrada",
+    "repeat": {
+      "never": "Não repete",
+      "daily": "Todos os dias",
+      "weekly": "Todas as semanas",
+      "monthly": "Todos os meses",
+      "quarterly": "De 3 em 3 meses",
+      "yearly": "Todos os anos"
+    },
+    "repeatShort": {
+      "daily": "Diária",
+      "weekly": "Semanal",
+      "monthly": "Mensal",
+      "quarterly": "Trimestral",
+      "yearly": "Anual"
+    },
+    "subtasks": {
+      "title": "Subtarefas",
+      "progress": "{done}/{total}",
+      "add": "Adicionar subtarefa",
+      "placeholder": "Nova subtarefa"
+    },
+    "lists": {
+      "title": "Listas",
+      "add": "Criar lista",
+      "placeholder": "Nova lista",
+      "edit": "Editar {name}",
+      "editTitle": "Editar lista",
+      "name": "Nome",
+      "delete": "Apagar lista",
+      "deleteHint": "As tarefas desta lista voltam para a caixa de entrada."
     }
   }
 }
