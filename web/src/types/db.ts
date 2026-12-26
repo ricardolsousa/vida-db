@@ -10,18 +10,21 @@ export type Entity = Tables<"entities">;
 export type Transaction = Tables<"transactions">;
 export type Profile = Tables<"profiles">;
 export type AccountBalance = Tables<"v_account_balances">;
+export type Task = Tables<"tasks">;
 
 // ---------- enums ----------
 export type AccountType = Enums<"account_type">;
 export type CategoryKind = Enums<"category_kind">;
 export type EntityKind = Enums<"entity_kind">;
 export type TxnKind = Enums<"txn_kind">;
+export type Priority = Enums<"priority">;
 /** Kinds the user can create or edit directly (transfers go through `create_transfer`). */
 export type ExpenseIncomeKind = Exclude<TxnKind, "transfer">;
 
 // ---------- enum values, for selects and validation ----------
 export const ACCOUNT_TYPES = Constants.public.Enums.account_type;
 export const TXN_KINDS = Constants.public.Enums.txn_kind;
+export const PRIORITIES = Constants.public.Enums.priority;
 
 export function isAccountType(value: string): value is AccountType {
   return (ACCOUNT_TYPES as readonly string[]).includes(value);
@@ -29,4 +32,8 @@ export function isAccountType(value: string): value is AccountType {
 
 export function isTxnKind(value: string): value is TxnKind {
   return (TXN_KINDS as readonly string[]).includes(value);
+}
+
+export function isPriority(value: string): value is Priority {
+  return (PRIORITIES as readonly string[]).includes(value);
 }

@@ -201,5 +201,56 @@
     "email": "Email",
     "name": "Nome",
     "signOut": "Sair"
+  },
+  "Tasks": {
+    "title": "Tarefas",
+    "viewsLabel": "Mostrar",
+    "views": {
+      "today": "Hoje",
+      "week": "Semana",
+      "all": "Todas"
+    },
+    "progress": "{done} de {total} concluídas",
+    "openCount": "{count, plural, =0 {Nada por fazer} =1 {# por fazer} other {# por fazer}}",
+    "empty": {
+      "today": "Nada para hoje.",
+      "week": "Nada para os próximos 7 dias.",
+      "all": "Ainda sem tarefas. Toca em + para criar uma."
+    },
+    "noDate": "Sem data",
+    "overdue": "Atrasada · {date}",
+    "priority": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "highPriority": "Prioridade alta",
+    "markDone": "Marcar “{title}” como concluída",
+    "markNotDone": "Marcar “{title}” como por fazer",
+    "form": {
+      "titleNew": "Nova tarefa",
+      "titleEdit": "Editar tarefa",
+      "title": "Título",
+      "titlePlaceholder": "O que é preciso fazer?",
+      "dueOn": "Data",
+      "priority": "Prioridade",
+      "notes": "Notas",
+      "notesPlaceholder": "Opcional",
+      "create": "Criar tarefa",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "delete": "Apagar tarefa",
+      "confirmDelete": "Toca outra vez para apagar",
+      "deleting": "A apagar…"
+    },
+    "errors": {
+      "title": "Escreve um título.",
+      "titleTooLong": "Usa no máximo {max} caracteres.",
+      "date": "Essa data não é válida.",
+      "priority": "Escolhe uma prioridade.",
+      "save": "Não foi possível guardar a tarefa. Tenta outra vez.",
+      "delete": "Não foi possível apagar a tarefa. Tenta outra vez.",
+      "notFound": "Esta tarefa já não existe."
+    }
   }
 }

@@ -201,5 +201,56 @@
     "email": "Email",
     "name": "Name",
     "signOut": "Sign out"
+  },
+  "Tasks": {
+    "title": "Tasks",
+    "viewsLabel": "Show",
+    "views": {
+      "today": "Today",
+      "week": "Week",
+      "all": "All"
+    },
+    "progress": "{done} of {total} done",
+    "openCount": "{count, plural, =0 {Nothing to do} =1 {# to do} other {# to do}}",
+    "empty": {
+      "today": "Nothing for today.",
+      "week": "Nothing for the next 7 days.",
+      "all": "No tasks yet. Tap + to add one."
+    },
+    "noDate": "No date",
+    "overdue": "Overdue · {date}",
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "highPriority": "High priority",
+    "markDone": "Mark “{title}” as done",
+    "markNotDone": "Mark “{title}” as not done",
+    "form": {
+      "titleNew": "New task",
+      "titleEdit": "Edit task",
+      "title": "Title",
+      "titlePlaceholder": "What needs doing?",
+      "dueOn": "Date",
+      "priority": "Priority",
+      "notes": "Notes",
+      "notesPlaceholder": "Optional",
+      "create": "Add task",
+      "save": "Save",
+      "saving": "Saving…",
+      "delete": "Delete task",
+      "confirmDelete": "Tap again to delete",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "title": "Write a title.",
+      "titleTooLong": "Use at most {max} characters.",
+      "date": "That date isn't valid.",
+      "priority": "Choose a priority.",
+      "save": "Couldn't save the task. Try again.",
+      "delete": "Couldn't delete the task. Try again.",
+      "notFound": "This task no longer exists."
+    }
   }
 }
