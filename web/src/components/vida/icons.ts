@@ -1,6 +1,6 @@
 import {
   Camera, Car, Check, ChevronLeft, ChevronRight, CircleEuro, FileText, Heart, House, LayoutGrid,
-  LoaderCircle, Lock, PawPrint, Plane, Plus, SquareCheckBig, X, Zap, type LucideIcon,
+  LoaderCircle, Lock, PawPrint, Plane, Plus, SquareCheckBig, UserRound, X, Zap, type LucideIcon,
 } from "lucide-react";
 
 // Design system names -> lucide-react (2px stroke, round caps, 24x24).
@@ -24,6 +24,7 @@ export const icons = {
   lock: Lock,
   cam: Camera,
   close: X,
+  person: UserRound,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

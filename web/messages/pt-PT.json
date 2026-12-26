@@ -8,6 +8,7 @@
     "finance": "Finanças",
     "tasks": "Tarefas",
     "life": "Vida",
+    "account": "Conta",
     "add": "Adicionar"
   },
   "Common": {
@@ -34,7 +35,6 @@
     "title": "Hoje",
     "greeting": "Olá",
     "greetingNamed": "Olá, {name}",
-    "signOut": "Sair",
     "totalBalance": "Saldo total",
     "budgetSpent": "Orçamento do mês gasto",
     "spent": "Gasto {amount}",
@@ -196,5 +196,10 @@
   "Keypad": {
     "delete": "Apagar",
     "decimal": "Vírgula"
+  },
+  "Account": {
+    "email": "Email",
+    "name": "Nome",
+    "signOut": "Sair"
   }
 }

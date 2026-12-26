@@ -9,14 +9,15 @@ import { cn } from "@/lib/utils";
 import { type IconName } from "./icons";
 import { LinkIcon } from "./pending";
 
-const tabs: { href: string; label: "today" | "finance" | "tasks" | "life"; icon: IconName }[] = [
+const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "account"; icon: IconName }[] = [
   { href: "/", label: "today", icon: "home" },
   { href: "/finance", label: "finance", icon: "coin" },
   { href: "/tasks", label: "tasks", icon: "check" },
   { href: "/life", label: "life", icon: "grid" },
+  { href: "/account", label: "account", icon: "person" },
 ];
 
-// Four fixed tabs. With `addHref` the coral + button appears in the middle (quick entry).
+// Five fixed tabs. With `addHref` the coral + button appears in the middle (quick entry).
 // Without `addHref`, each tab uses its own quick entry (for now only Finance has one).
 const quickAdd: Record<string, string> = { "/finance": "/finance/add" };
 export function TabBar({ addHref }: { addHref?: string }) {
@@ -31,7 +32,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
           href={tab.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "type-tab flex min-h-tap-target w-16 flex-col items-center gap-1 pt-2 outline-none transition-[color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-90",
+            "type-tab flex min-h-tap-target w-full max-w-16 flex-col items-center gap-1 pt-2 outline-none transition-[color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-90",
             active ? "text-primary" : "text-muted-foreground",
           )}
         >
@@ -61,7 +62,7 @@ export function TabBar({ addHref }: { addHref?: string }) {
       aria-label={t("main")}
       className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-safe-tab-bar"
     >
-      <ul className={cn("mx-auto grid max-w-md items-start px-2", addHref ? "grid-cols-5" : "grid-cols-4")}>{items}</ul>
+      <ul className={cn("mx-auto grid max-w-md items-start px-2", addHref ? "grid-cols-6" : "grid-cols-5")}>{items}</ul>
     </nav>
   );
 }
