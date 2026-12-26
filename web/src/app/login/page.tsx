@@ -1,22 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocaleSwitcher } from "@/components/vida/locale-switcher";
-import { Spinner } from "@/components/vida/pending";
-import { signIn, signUp } from "./actions";
 import { FormError } from "@/components/vida/form-error";
+import { Spinner } from "@/components/vida/pending";
+import { useFormAction } from "@/lib/use-form-action";
+import { signIn, signUp } from "./actions";
 
 export default function LoginPage() {
   const t = useTranslations("Login");
   const [mode, setMode] = useState<"in" | "up">("in");
-  const [inState, inAction, inPending] = useActionState(signIn, null);
-  const [upState, upAction, upPending] = useActionState(signUp, null);
+  // Submitting through onSubmit keeps the email (and name) when the server returns an error.
+  const [inState, inSubmit, inPending] = useFormAction(signIn);
+  const [upState, upSubmit, upPending] = useFormAction(signUp);
   const state = (mode === "in" ? inState : upState) as { error?: string; info?: string } | null;
   const pending = inPending || upPending;
 
@@ -36,7 +38,7 @@ export default function LoginPage() {
         </TabsList>
       </Tabs>
 
-      <form action={mode === "in" ? inAction : upAction} className="space-y-3">
+      <form onSubmit={mode === "in" ? inSubmit : upSubmit} className="space-y-3">
         {mode === "up" && (
           <div className="space-y-1.5">
             <Label htmlFor="name">{t("name")}</Label>

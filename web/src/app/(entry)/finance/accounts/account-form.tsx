@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { Card } from "@/components/ui/card";
 import { EntryHeader } from "@/components/vida/entry-header";
@@ -9,6 +9,7 @@ import { FieldRow, fieldInput } from "@/components/vida/field-row";
 import { FormError } from "@/components/vida/form-error";
 import { SubmitButton } from "@/components/vida/pending";
 import { formatMoneyInput } from "@/lib/money-input";
+import { useFormAction } from "@/lib/use-form-action";
 import { ACCOUNT_TYPES, type AccountType } from "@/types/db";
 import { createAccount, updateAccount } from "./actions";
 import { ArchiveButton } from "./archive-button";
@@ -51,7 +52,7 @@ export function AccountForm({
 }) {
   const t = useTranslations("Accounts");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(id ? updateAccount.bind(null, id) : createAccount, null);
+  const [state, onSubmit, pending] = useFormAction(id ? updateAccount.bind(null, id) : createAccount);
   const [type, setType] = useState<AccountType>(initial.type);
   const [name, setName] = useState(initial.name);
   const isCard = type === "credit_card";
@@ -60,7 +61,7 @@ export function AccountForm({
     <main className="flex flex-col gap-3.5">
       <EntryHeader title={id ? t("form.titleEdit") : t("form.titleNew")} href={"/finance/accounts"} />
 
-      <form action={action} className="flex flex-col gap-3.5">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">
           <FieldRow label={t("form.name")}>
             <input
