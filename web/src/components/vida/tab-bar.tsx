@@ -17,8 +17,8 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
   { href: "/account", label: "account", icon: "person" },
 ];
 
-// Five fixed tabs. With `addHref` the coral + button appears in the middle (quick entry).
-// Without `addHref`, each tab uses its own quick entry (for now only Finance has one).
+// Five fixed tabs. With `addHref` the coral + button floats at the bottom right, above the bar
+// (quick entry). Without `addHref`, each tab uses its own quick entry (for now only Finance has one).
 const quickAdd: Record<string, string> = { "/finance": "/finance/add" };
 export function TabBar({ addHref }: { addHref?: string }) {
   const t = useTranslations("Nav");
@@ -43,26 +43,24 @@ export function TabBar({ addHref }: { addHref?: string }) {
     );
   });
 
-  if (addHref) {
-    items.splice(
-      2,
-      0,
-      <li key="add" className="flex justify-center">
-        <Button asChild variant="fab" aria-label={t("add")}>
-          <Link href={addHref}>
-            <LinkIcon icon="plus" className="size-[26px]" />
-          </Link>
-        </Button>
-      </li>,
-    );
-  }
-
   return (
-    <nav
-      aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-safe-tab-bar"
-    >
-      <ul className={cn("mx-auto grid max-w-md items-start px-2", addHref ? "grid-cols-6" : "grid-cols-5")}>{items}</ul>
-    </nav>
+    <>
+      {addHref && (
+        // Same width as the screen content, so on wide screens the button stays by the content.
+        <div className="pointer-events-none fixed inset-x-0 bottom-above-tab-bar z-10 mx-auto flex max-w-md justify-end px-5">
+          <Button asChild variant="fab" className="pointer-events-auto" aria-label={t("add")}>
+            <Link href={addHref}>
+              <LinkIcon icon="plus" className="size-[26px]" />
+            </Link>
+          </Button>
+        </div>
+      )}
+      <nav
+        aria-label={t("main")}
+        className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-safe-tab-bar"
+      >
+        <ul className="mx-auto grid max-w-md grid-cols-5 items-start px-2">{items}</ul>
+      </nav>
+    </>
   );
 }
