@@ -26,6 +26,17 @@ const utc = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const capitalise = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
+// Midnight at the start of a YYYY-MM-DD day in a time zone, as an ISO timestamp (for timestamptz filters).
+export function startOfDayIso(isoDate: string, timeZone = "Europe/Lisbon") {
+  const noonUtc = new Date(`${isoDate}T12:00:00Z`);
+  const offset =
+    new Intl.DateTimeFormat("en", { timeZone, timeZoneName: "longOffset" })
+      .formatToParts(noonUtc)
+      .find((p) => p.type === "timeZoneName")!
+      .value.replace("GMT", "") || "+00:00"; // plain "GMT" means UTC
+  return new Date(`${isoDate}T00:00:00${offset}`).toISOString();
+}
+
 export function addDays(isoDate: string, n: number) {
   const d = utc(isoDate);
   d.setUTCDate(d.getUTCDate() + n);

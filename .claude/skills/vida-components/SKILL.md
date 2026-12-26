@@ -30,6 +30,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Segmented control | `ui/tabs` |
 | Fields | `ui/input`, `ui/textarea`, `ui/label`, `ui/switch`, `vida/field-row` |
 | List row | `vida/list-row` (`ListRow`, `Tile`; `icon`, `tone`, `href`) |
+| Delete button | `vida/confirm-delete-button` (`ConfirmDeleteButton`; `action`, `id`, `hidden`, `labels`): two taps (arm, then delete), never the primary button |
 | Page header | `vida/page-header` (`PageHeader`; `title`, `caption`, `backHref`, `end`). Screens one level below a tab (e.g. Finance → Accounts) pass `backHref` to the parent; entry screens over the tab bar keep the close (✕) button |
 | Summary | `vida/hero-card` |
 | Bottom bar | `vida/tab-bar` (`addHref` shows the central +) |

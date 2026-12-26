@@ -18,8 +18,8 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
 ];
 
 // Five fixed tabs. With `addHref` the coral + button floats at the bottom right, above the bar
-// (quick entry). Without `addHref`, each tab uses its own quick entry (for now only Finance has one).
-const quickAdd: Record<string, string> = { "/finance": "/finance/add" };
+// (quick entry). Without `addHref`, each tab uses its own quick entry (Finance and Tasks).
+const quickAdd: Record<string, string> = { "/finance": "/finance/add", "/tasks": "/tasks/new" };
 export function TabBar({ addHref }: { addHref?: string }) {
   const t = useTranslations("Nav");
   const path = usePathname();

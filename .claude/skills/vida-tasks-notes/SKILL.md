@@ -10,6 +10,11 @@ Read `vida-base` first. Schema: `references/0003_tasks_notes.sql`.
 ## Screens → suggested routes
 Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tasks/week` · Lists `/tasks/lists` · Shopping `/tasks/shopping` · Habits `/tasks/habits` · HabitDetail `/tasks/habits/[id]` · Vault `/life/vault`.
 
+## Built so far
+- `/tasks` (`?view=today|week|all`, links styled as the segmented control): Today = open tasks due today or earlier plus tasks completed today (`startOfDayIso` in the profile's time zone); Week = open tasks due within 6 days, by day (overdue counts as today); All = open tasks, dated first. Only top-level tasks (`parent_id is null`).
+- `TaskCheck` (client): optimistic tick → `setTaskDone` Server Action (`completed_at`, `completed_by`).
+- `/tasks/new` and `/tasks/[id]` share `TaskForm` (title, date — today by default —, priority, notes); delete with `ConfirmDeleteButton`. Actions in `app/(entry)/tasks/actions.ts`. The + button opens `/tasks/new` (TabBar `quickAdd`).
+
 ## Tasks (shared within the household)
 - `task_lists.kind`: `tasks | shopping | packing`. `tasks.list_id null` = inbox.
 - Subtasks: `parent_id` (deleting the parent deletes its children). Progress = completed/total.
