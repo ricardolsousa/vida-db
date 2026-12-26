@@ -65,7 +65,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
 
   return (
     <main className="space-y-4">
-      <PageHeader caption={caption} title={t("title")} />
+      <PageHeader caption={caption} title={t("title")} end={<FilterPanel f={f} />} />
 
       {/* Links, not client tabs: each view has its own URL, opens instantly and works with Back. */}
       <nav aria-label={t("viewsLabel")} className="flex rounded-lg bg-muted p-1">
@@ -83,8 +83,6 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
           </Link>
         ))}
       </nav>
-
-      <FilterPanel f={f} />
 
       {tasks.length === 0 && (
         <p className="type-body text-muted-foreground">{f.active > 0 ? t("empty.filtered") : t(`empty.${view}`)}</p>

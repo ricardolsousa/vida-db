@@ -10,19 +10,31 @@ import { STATUSES, type Filters } from "./filters";
 const chip =
   "type-label inline-flex min-h-9 cursor-pointer items-center rounded-pill bg-muted px-3.5 text-foreground transition-colors has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring";
 
-// Filters and sort as a plain GET form inside <details>: no client code, the URL holds the state.
-// Open by default only when a filter is active, so it's clear why the list is shorter.
+// Filter button for the page header: a plain <details> whose panel opens over the list, with a
+// GET form inside (no client code; the URL holds the state). The count shows how many are active.
 export async function FilterPanel({ f }: { f: Filters }) {
   const t = await getTranslations("Tasks");
-  const Down = icons.down;
+  const Filter = icons.filter;
+  const label = f.active ? t("filters.titleActive", { count: f.active }) : t("filters.title");
   return (
-    <details className="group rounded-2xl bg-card" open={f.active > 0}>
-      <summary className="type-headline flex min-h-tap-target cursor-pointer list-none items-center justify-between px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {f.active ? t("filters.titleActive", { count: f.active }) : t("filters.title")}
-        <Down aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+    <details className="group relative">
+      <summary
+        aria-label={label}
+        className="relative flex size-11 cursor-pointer list-none items-center justify-center rounded-lg bg-card outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95 group-open:bg-primary group-open:text-primary-foreground [&::-webkit-details-marker]:hidden"
+      >
+        <Filter aria-hidden className="size-5" />
+        {f.active > 0 && (
+          <span aria-hidden className="type-label absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-coral text-on-coral">
+            {f.active}
+          </span>
+        )}
       </summary>
 
-      <form action="/tasks" className="space-y-4 px-4 pb-4">
+      <form
+        action="/tasks"
+        className="absolute right-0 top-full z-20 mt-2 w-[min(calc(100vw-2.5rem),24rem)] space-y-4 rounded-2xl bg-card p-4 shadow-lg ring-1 ring-border"
+      >
+        <p className="type-headline">{label}</p>
         {f.view !== "today" && <input type="hidden" name="view" value={f.view} />}
 
         <fieldset className="space-y-2">
