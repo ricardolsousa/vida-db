@@ -1,5 +1,5 @@
 -- =====================================================================
--- Vida · demo data (Finance)
+-- Vida · demo data (Finance, Tasks)
 --
 -- Runs with `supabase db reset` (local) or by hand on a test project.
 -- NEVER run in production: it creates a user with a known password.
@@ -240,6 +240,17 @@ begin
   insert into public.debts (household_id, direction, counterparty, title, principal, started_on)
   values (hid, 'owed_to_me', 'Joana', 'Concert tickets', 90.00, current_date - 7) returning id into d_joana;
   insert into public.debt_payments (household_id, debt_id, amount, paid_on) values (hid, d_joana, 45.00, current_date - 7);
+
+  -- ---------- tasks (inbox; overdue, today, done today, this week, undated) ----------
+  insert into public.tasks (household_id, title, due_on, priority, completed_at, completed_by, created_by) values
+    (hid, 'Book the Polo inspection',       current_date - 2, 'high',   null, null, uid),
+    (hid, 'Pay the electricity bill',       current_date,     'high',   null, null, uid),
+    (hid, 'Buy food for Luna',              current_date,     'medium', null, null, uid),
+    (hid, 'Call the plumber',               current_date,     'medium', now(), uid, uid),
+    (hid, 'Send the invoice to the accountant', current_date, 'low',    now(), uid, uid),
+    (hid, 'Renew the passport',             current_date + 3, 'medium', null, null, uid),
+    (hid, 'Clean the gutters',              current_date + 5, 'low',    null, null, uid),
+    (hid, 'Plan the Azores trip',           null,             'low',    null, null, uid);
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;
