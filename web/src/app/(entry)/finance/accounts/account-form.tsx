@@ -1,20 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { FieldRow } from "@/components/vida/field-row";
-import { LinkIcon, Spinner } from "@/components/vida/pending";
+import { EntryHeader } from "@/components/vida/entry-header";
+import { FieldRow, fieldInput } from "@/components/vida/field-row";
+import { FormError } from "@/components/vida/form-error";
+import { SubmitButton } from "@/components/vida/pending";
 import { formatMoneyInput } from "@/lib/money-input";
 import { ACCOUNT_TYPES, type AccountType } from "@/types/db";
 import { createAccount, updateAccount } from "./actions";
 import { ArchiveButton } from "./archive-button";
 
 // Initial values, already as text in the UI language (money with the locale's decimal separator).
-export type AccountFormValues = {
+type AccountFormValues = {
   name: string;
   type: AccountType;
   institution: string;
@@ -26,11 +26,8 @@ export type AccountFormValues = {
 
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
-// Native field aligned right inside a FieldRow (same as the Add transaction screen).
 // Inputs get a fixed width so long labels ("Limite de crédito") stay on one line at 375px.
-const nativeField =
-  "min-h-tap-target max-w-[13rem] truncate rounded-sm bg-transparent text-right outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const textField = `${nativeField} w-40`;
+const textField = `${fieldInput} w-40`;
 
 const empty: AccountFormValues = {
   name: "",
@@ -53,7 +50,6 @@ export function AccountForm({
   archived?: boolean;
 }) {
   const t = useTranslations("Accounts");
-  const tc = useTranslations("Common");
   const locale = useLocale();
   const [state, action, pending] = useActionState(id ? updateAccount.bind(null, id) : createAccount, null);
   const [type, setType] = useState<AccountType>(initial.type);
@@ -62,14 +58,7 @@ export function AccountForm({
 
   return (
     <main className="flex flex-col gap-3.5">
-      <header className="flex items-center justify-between">
-        <h1 className="type-title-sm">{id ? t("form.titleEdit") : t("form.titleNew")}</h1>
-        <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={tc("close")}>
-          <Link href="/finance/accounts">
-            <LinkIcon icon="close" />
-          </Link>
-        </Button>
-      </header>
+      <EntryHeader title={id ? t("form.titleEdit") : t("form.titleNew")} href={"/finance/accounts"} />
 
       <form action={action} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">
@@ -83,7 +72,7 @@ export function AccountForm({
               required
               maxLength={60}
               autoComplete="off"
-              className={`${nativeField} w-48`}
+              className={`${fieldInput} w-48`}
             />
           </FieldRow>
           <FieldRow label={t("form.type")}>
@@ -92,7 +81,7 @@ export function AccountForm({
               aria-label={t("form.type")}
               value={type}
               onChange={(e) => setType(e.target.value as AccountType)}
-              className={nativeField}
+              className={fieldInput}
             >
               {ACCOUNT_TYPES.map((v) => (
                 <option key={v} value={v}>
@@ -166,7 +155,7 @@ export function AccountForm({
                   name="statement_day"
                   aria-label={t("form.statementDay")}
                   defaultValue={initial.statementDay}
-                  className={nativeField}
+                  className={fieldInput}
                 >
                   <option value="">{t("form.none")}</option>
                   {DAYS.map((d) => (
@@ -180,16 +169,14 @@ export function AccountForm({
           </section>
         )}
 
-        {state?.error && (
-          <p role="alert" className="type-body rounded-xl bg-coral-tint px-3 py-2 text-coral-ink">
-            {state.error}
-          </p>
-        )}
+        <FormError message={state?.error} />
 
-        <Button type="submit" disabled={!name.trim() || pending} className="w-full">
-          {pending && <Spinner />}
-          {pending ? t("form.saving") : id ? t("form.save") : t("form.create")}
-        </Button>
+        <SubmitButton
+          pending={pending}
+          disabled={!name.trim()}
+          label={id ? t("form.save") : t("form.create")}
+          pendingLabel={t("form.saving")}
+        />
       </form>
 
       {id && !archived && (

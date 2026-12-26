@@ -29,7 +29,8 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Completed task | `ui/checkbox` |
 | Segmented control | `ui/tabs` |
 | Fields | `ui/input`, `ui/textarea`, `ui/label`, `ui/switch`, `vida/field-row` |
-| List row | `vida/list-row` (`ListRow`, `Tile`; `icon`, `tone`, `href`) |
+| List row | `vida/list-row` (`ListRow`; `icon` draws the tinted tile, `tone`, `href`) |
+| Entry screen | `vida/entry-header` (`EntryHeader`; `title`, `href`): title + close button of add/edit screens. Fields: `FieldRow` + `fieldInput` class from `vida/field-row` (add a width for inputs). Errors: `vida/form-error` (`FormError`; `message`). Save: `SubmitButton` from `vida/pending` |
 | Inline add | `vida/inline-add-form` (`InlineAddForm`; `action`, `label`, `placeholder`): one field + a + button, clears on success |
 | Delete button | `vida/confirm-delete-button` (`ConfirmDeleteButton`; `action`, `id`, `hidden`, `labels`): two taps (arm, then delete), never the primary button |
 | Page header | `vida/page-header` (`PageHeader`; `title`, `caption`, `backHref`, `end`). Screens one level below a tab (e.g. Finance → Accounts) pass `backHref` to the parent; entry screens over the tab bar keep the close (✕) button |
@@ -39,7 +40,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Habits | `vida/habit-day` |
 | Amount and keypad | `vida/keypad` (`Amount`, `Keypad`, `applyKey`) |
 | Icons | `vida/icons` (design system names → lucide-react) · tones in `vida/tones` |
-| Loading | `ui/skeleton` |
+| Loading | `vida/pending`: `Spinner`, `LinkIcon` / `LinkPendingEnd` inside links, `SubmitButton` |
 Visual catalogue in development: `/dev/ui`. Before creating a new component, check whether it already exists here.
 
 ## Rules

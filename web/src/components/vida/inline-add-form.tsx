@@ -7,6 +7,7 @@ import { useFormAction } from "@/lib/use-form-action";
 import type { ActionState } from "@/types/actions";
 import { icons } from "./icons";
 import { Spinner } from "./pending";
+import { FormError } from "./form-error";
 
 // One text field and a + button, for adding a row in place (a subtask, a list).
 // Clears itself after a successful save; errors show under the field.
@@ -45,11 +46,7 @@ export function InlineAddForm({
           {pending ? <Spinner /> : <Plus aria-hidden />}
         </Button>
       </div>
-      {state?.error && (
-        <p role="alert" className="type-body mx-2 rounded-xl bg-coral-tint px-3 py-2 text-coral-ink">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state?.error} className="mx-2" />
     </form>
   );
 }

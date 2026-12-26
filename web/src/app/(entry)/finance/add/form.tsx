@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FieldRow } from "@/components/vida/field-row";
+import { EntryHeader } from "@/components/vida/entry-header";
+import { FieldRow, fieldInput } from "@/components/vida/field-row";
+import { FormError } from "@/components/vida/form-error";
 import { Amount, applyKey, Keypad, type KeypadKey } from "@/components/vida/keypad";
-import { LinkIcon, Spinner } from "@/components/vida/pending";
+import { SubmitButton } from "@/components/vida/pending";
 import { parseAmount } from "@/lib/format";
 import type { ActionState } from "@/types/actions";
 import type { ExpenseIncomeKind, TxnKind } from "@/types/db";
@@ -23,11 +25,9 @@ const EDIT_TITLE = { expense: "titleExpense", income: "titleIncome", transfer: "
 const accountLabel = (a: AccountOption) => (a.last4 ? `${a.name} •• ${a.last4}` : a.name);
 
 // Native field (select/date) aligned right inside a FieldRow.
-const nativeField =
-  "min-h-tap-target max-w-[13rem] truncate rounded-sm bg-transparent text-right outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 // Values of the transaction being edited (expense or income only; transfers are read-only).
-export type EditableTransaction = {
+type EditableTransaction = {
   id: string;
   kind: ExpenseIncomeKind;
   amount: string; // positive, keypad format ("12.5")
@@ -168,7 +168,7 @@ export function TransactionForm(props: Props) {
               aria-label={kind === "transfer" ? t("fromAccount") : t("account")}
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
-              className={nativeField}
+              className={fieldInput}
             >
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>{accountLabel(a)}</option>
@@ -183,7 +183,7 @@ export function TransactionForm(props: Props) {
                 aria-label={t("toAccount")}
                 value={toAccountId}
                 onChange={(e) => setToAccountId(e.target.value)}
-                className={nativeField}
+                className={fieldInput}
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id} disabled={a.id === accountId}>{accountLabel(a)}</option>
@@ -193,7 +193,7 @@ export function TransactionForm(props: Props) {
           )}
 
           <FieldRow label={t("date")}>
-            <input type="date" name="occurred_on" aria-label={t("date")} defaultValue={editing ? editing.occurredOn : props.mode === "add" ? props.today : undefined} required className={nativeField} />
+            <input type="date" name="occurred_on" aria-label={t("date")} defaultValue={editing ? editing.occurredOn : props.mode === "add" ? props.today : undefined} required className={fieldInput} />
           </FieldRow>
 
           {kind !== "transfer" && entities.length > 0 && (
@@ -205,7 +205,7 @@ export function TransactionForm(props: Props) {
                   setEntityId(e.target.value);
                   setEntityTouched(true);
                 }}
-                className={nativeField}
+                className={fieldInput}
               >
                 <option value="">{t("nothing")}</option>
                 {entities.map((e) => (
@@ -223,40 +223,23 @@ export function TransactionForm(props: Props) {
               maxLength={120}
               autoComplete="off"
               defaultValue={editing?.merchant ?? undefined}
-              className={`${nativeField} placeholder:font-medium placeholder:text-muted-foreground`}
+              className={fieldInput}
             />
           </FieldRow>
         </Card>
 
         <Keypad onKey={press} />
 
-        {state?.error && (
-          <p role="alert" className="type-body rounded-xl bg-coral-tint px-3 py-2 text-coral-ink">
-            {state.error}
-          </p>
-        )}
+        <FormError message={state?.error} />
 
-        <Button type="submit" disabled={!valid || pending} className="w-full">
-          {pending && <Spinner />}
-          {pending ? t("saving") : editing ? te("submit") : t(SUBMIT[kind])}
-        </Button>
+        <SubmitButton
+          pending={pending}
+          disabled={!valid}
+          label={editing ? te("submit") : t(SUBMIT[kind])}
+          pendingLabel={t("saving")}
+        />
       </form>
       {footer}
     </main>
-  );
-}
-
-// Screen title with the close button (back to `href`).
-export function EntryHeader({ title, href }: { title: string; href: string }) {
-  const t = useTranslations("Common");
-  return (
-    <header className="flex items-center justify-between">
-      <h1 className="type-title-sm">{title}</h1>
-      <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("close")}>
-        <Link href={href}>
-          <LinkIcon icon="close" />
-        </Link>
-      </Button>
-    </header>
   );
 }

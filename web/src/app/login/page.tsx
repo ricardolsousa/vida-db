@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocaleSwitcher } from "@/components/vida/locale-switcher";
 import { Spinner } from "@/components/vida/pending";
 import { signIn, signUp } from "./actions";
+import { FormError } from "@/components/vida/form-error";
 
 export default function LoginPage() {
   const t = useTranslations("Login");
@@ -57,11 +58,7 @@ export default function LoginPage() {
             autoComplete={mode === "in" ? "current-password" : "new-password"}
           />
         </div>
-        {state?.error && (
-          <p role="alert" className="type-body rounded-xl bg-coral-tint px-3 py-2 text-coral-ink">
-            {state.error}
-          </p>
-        )}
+        <FormError message={state?.error} />
         {state?.info && (
           <p role="status" className="type-body rounded-xl bg-brand-tint px-3 py-2 text-brand">
             {state.info}
