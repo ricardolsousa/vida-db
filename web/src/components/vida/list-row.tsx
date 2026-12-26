@@ -6,7 +6,7 @@ import { icons, type IconName } from "./icons";
 import { toneClass, type Tone } from "./tones";
 
 // 40px icon square in the module's tone.
-export function Tile({ icon, tone = "ok", className }: { icon: IconName; tone?: Tone; className?: string }) {
+function Tile({ icon, tone = "ok", className }: { icon: IconName; tone?: Tone; className?: string }) {
   const Icon = icons[icon];
   return (
     <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-md", toneClass[tone], className)}>

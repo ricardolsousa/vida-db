@@ -10,7 +10,7 @@ export function cleanListFilters(f: ListFilters): { type?: "expenses" | "income"
 }
 
 // "?type=expenses&month=2026-11" (or "" when there is nothing to keep).
-export function listQuery(f: ListFilters) {
+function listQuery(f: ListFilters) {
   const { type, month } = cleanListFilters(f);
   const p = new URLSearchParams();
   if (type) p.set("type", type);

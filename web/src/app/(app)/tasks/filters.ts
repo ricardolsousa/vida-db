@@ -3,9 +3,9 @@ import { isValidIsoDate } from "@/lib/format";
 import { isPriority, type Priority } from "@/types/db";
 
 export const VIEWS = ["today", "week", "all"] as const;
-export type View = (typeof VIEWS)[number];
+type View = (typeof VIEWS)[number];
 export const STATUSES = ["open", "done", "any"] as const;
-export type Status = (typeof STATUSES)[number];
+type Status = (typeof STATUSES)[number];
 
 export type TaskSearchParams = { view?: string; status?: string; priority?: string | string[]; date?: string; list?: string; sort?: string };
 

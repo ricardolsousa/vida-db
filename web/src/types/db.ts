@@ -8,15 +8,9 @@ export type Account = Tables<"accounts">;
 export type Category = Tables<"categories">;
 export type Entity = Tables<"entities">;
 export type Transaction = Tables<"transactions">;
-export type Profile = Tables<"profiles">;
-export type AccountBalance = Tables<"v_account_balances">;
-export type Task = Tables<"tasks">;
-export type TaskList = Tables<"task_lists">;
 
 // ---------- enums ----------
 export type AccountType = Enums<"account_type">;
-export type CategoryKind = Enums<"category_kind">;
-export type EntityKind = Enums<"entity_kind">;
 export type TxnKind = Enums<"txn_kind">;
 export type Priority = Enums<"priority">;
 export type Frequency = Enums<"frequency">;
@@ -25,7 +19,7 @@ export type ExpenseIncomeKind = Exclude<TxnKind, "transfer">;
 
 // ---------- enum values, for selects and validation ----------
 export const ACCOUNT_TYPES = Constants.public.Enums.account_type;
-export const TXN_KINDS = Constants.public.Enums.txn_kind;
+const TXN_KINDS = Constants.public.Enums.txn_kind;
 export const PRIORITIES = Constants.public.Enums.priority;
 export const FREQUENCIES = Constants.public.Enums.frequency;
 
