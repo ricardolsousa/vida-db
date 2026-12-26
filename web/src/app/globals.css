@@ -36,5 +36,8 @@
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); /* inside the tab bar */
 }
 @utility pb-above-tab-bar {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom)); /* screen content, clear of the tab bar */
+  padding-bottom: calc(9rem + env(safe-area-inset-bottom)); /* screen content, clear of the tab bar and the + button */
+}
+@utility bottom-above-tab-bar {
+  bottom: calc(4rem + max(0.5rem, env(safe-area-inset-bottom))); /* floating + button, 1rem above the tab bar */
 }

@@ -16,7 +16,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 - Sizes: `h-control-height` (56px), `min-h-tap-target` (44px), `h-tabbar-height`. Spacing: the standard Tailwind scale (`p-4` = 16px, `p-5` = 20px).
 - Text: `type-display-xl`, `type-display`, `type-number`, `type-title`, `type-title-sm`, `type-headline`, `type-body`, `type-caption`, `type-label`, `type-tab`.
 - `shadow-fab` (only on the + button).
-- Safe areas (iPhone notch and home indicator), defined once in `globals.css`: `pt-safe` (top of a screen), `top-safe` (element pinned to the top), `pb-safe` (bottom of a screen without the tab bar), `pb-above-tab-bar` (content above the tab bar), `pb-safe-tab-bar` (inside the tab bar). Use these classes; never write `env(safe-area-inset-*)` in a component.
+- Safe areas (iPhone notch and home indicator), defined once in `globals.css`: `pt-safe` (top of a screen), `top-safe` (element pinned to the top), `pb-safe` (bottom of a screen without the tab bar), `pb-above-tab-bar` (content above the tab bar and the + button), `pb-safe-tab-bar` (inside the tab bar), `bottom-above-tab-bar` (the floating + button, 1rem above the tab bar; the TabBar renders it at the bottom right when the tab has a quick entry). Use these classes; never write `env(safe-area-inset-*)` in a component.
 
 ## Components (`src/components`)
 | Use | Component |

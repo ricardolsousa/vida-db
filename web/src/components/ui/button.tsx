@@ -18,7 +18,7 @@ const buttonVariants = cva(
         destructive: "bg-destructive text-white hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
         // Central + button of the bottom bar (the only element with a shadow)
-        fab: "-mt-[22px] rounded-full bg-coral text-on-coral shadow-fab hover:bg-coral/90",
+        fab: "rounded-full bg-coral text-on-coral shadow-fab hover:bg-coral/90",
       },
       size: {
         default: "h-control-height rounded-xl px-6 text-base",
