@@ -224,7 +224,6 @@
       "medium": "Medium",
       "high": "High"
     },
-    "highPriority": "High priority",
     "markDone": "Mark “{title}” as done",
     "markNotDone": "Mark “{title}” as not done",
     "form": {

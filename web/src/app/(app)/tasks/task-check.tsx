@@ -17,7 +17,7 @@ export function TaskCheck({ id, title, done }: { id: string; title: string; done
     <Checkbox
       checked={checked}
       aria-label={checked ? t("markNotDone", { title }) : t("markDone", { title })}
-      className="mx-2"
+      className="mx-2 size-6"
       onCheckedChange={(value) =>
         startTransition(async () => {
           setChecked(value === true);

@@ -224,7 +224,6 @@
       "medium": "Média",
       "high": "Alta"
     },
-    "highPriority": "Prioridade alta",
     "markDone": "Marcar “{title}” como concluída",
     "markNotDone": "Marcar “{title}” como por fazer",
     "form": {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ListRow } from "@/components/vida/list-row";
 import { PageHeader } from "@/components/vida/page-header";
@@ -13,6 +14,8 @@ import { TaskCheck } from "./task-check";
 export const dynamic = "force-dynamic";
 
 const VIEWS = ["today", "week", "all"] as const;
+// Chip colour per priority (Badge tones); overdue uses the solid "destructive" chip.
+const PRIORITY_TONE = { high: "warn", medium: "amber", low: "blue" } as const;
 type View = (typeof VIEWS)[number];
 
 // Today: open tasks due today or earlier, plus the ones done today (for "3 of 6").
@@ -82,10 +85,13 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
             const date = !task.due_on ? t("noDate") : task.due_on === today ? t("views.today") : shortDate(task.due_on, locale);
             // The date is left out where the view already says it (Today's tasks, a day in Week).
             const showDate = view === "all" || (view === "today" && task.due_on !== today);
-            const subtitle = [
-              overdue ? t("overdue", { date }) : showDate ? date : null,
-              task.priority === "high" ? t("highPriority") : null,
-            ].filter(Boolean).join(" · ");
+            const subtitle = (
+              <span className={cn("mt-1 flex flex-wrap items-center gap-1.5", isDone && "opacity-60")}>
+                {overdue && <Badge variant="destructive">{t("overdue", { date })}</Badge>}
+                <Badge variant={PRIORITY_TONE[task.priority]}>{t(`priority.${task.priority}`)}</Badge>
+                {!overdue && showDate && <span>{date}</span>}
+              </span>
+            );
             return (
               <div key={task.id} className="flex items-center">
                 <TaskCheck id={task.id} title={task.title} done={isDone} />
@@ -93,7 +99,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
                   href={`/tasks/${task.id}`}
                   className="min-w-0 flex-1"
                   title={<span className={cn(isDone && "text-muted-foreground line-through")}>{task.title}</span>}
-                  subtitle={subtitle ? <span className={cn(overdue && "text-coral-ink")}>{subtitle}</span> : undefined}
+                  subtitle={subtitle}
                 />
               </div>
             );
