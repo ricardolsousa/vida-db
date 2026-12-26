@@ -12,6 +12,7 @@ Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tas
 
 ## Built so far
 - `/tasks` (`?view=today|week|all`, links styled as the segmented control): Today = open tasks due today or earlier plus tasks completed today (`startOfDayIso` in the profile's time zone); Week = open tasks due within 6 days, by day (overdue counts as today); All = open tasks, dated first. Only top-level tasks (`parent_id is null`).
+- Filters and sort (all views), in the URL: `status=open|done|any` (defaults: Today any, Week/All open), `priority` (repeatable), `date` (a day; replaces the view's window), `sort=priority` (enum order high → low, then date). Parsed in `tasks/filters.ts`; `FilterPanel` is the filter button in the page header (`<details>` whose GET form opens over the list, no client code; a coral count shows active filters); tab links keep the chosen filters (`viewHref`).
 - `TaskCheck` (client): optimistic tick → `setTaskDone` Server Action (`completed_at`, `completed_by`).
 - `/tasks/new` and `/tasks/[id]` share `TaskForm` (title, date — today by default —, priority, notes); delete with `ConfirmDeleteButton`. Actions in `app/(entry)/tasks/actions.ts`. The + button opens `/tasks/new` (TabBar `quickAdd`).
 
