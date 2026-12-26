@@ -6,11 +6,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { rememberLocale } from "@/i18n/actions";
 import { toLocale } from "@/i18n/locales";
+import { field } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
-
-function field(fd: FormData, k: string) {
-  return String(fd.get(k) ?? "").trim();
-}
 
 export async function signIn(_: unknown, fd: FormData) {
   const t = await getTranslations("Login");

@@ -18,13 +18,21 @@ const LIST_NAME_MAX = 60;
 // RLS keeps every write inside the user's household; composite foreign keys reject a list or
 // parent from another household.
 const errors = () => getTranslations("Tasks.errors");
+type Errors = Awaited<ReturnType<typeof errors>>;
+
+// Required one-line text (inner spaces collapsed) of at most `max` characters.
+function requiredText(t: Errors, value: string, empty: "title" | "listName", max: number): { error: string } | { text: string } {
+  const text = value.replace(/\s+/g, " ");
+  if (!text) return { error: t(empty) };
+  if (text.length > max) return { error: t("titleTooLong", { max }) };
+  return { text };
+}
 
 // Fields of the shared task form. Subtasks only send title, date, priority and notes.
 async function parseTask(fd: FormData) {
   const t = await errors();
-  const title = field(fd, "title").replace(/\s+/g, " ");
-  if (!title) return { error: t("title") };
-  if (title.length > TITLE_MAX) return { error: t("titleTooLong", { max: TITLE_MAX }) };
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
 
   const dueOn = field(fd, "due_on");
   if (dueOn && !isValidIsoDate(dueOn)) return { error: t("date") };
@@ -33,7 +41,7 @@ async function parseTask(fd: FormData) {
   if (!isPriority(priority)) return { error: t("priority") };
 
   const notes = field(fd, "notes").slice(0, NOTES_MAX);
-  const data = { title, due_on: dueOn || null, priority, notes: notes || null };
+  const data = { title: title.text, due_on: dueOn || null, priority, notes: notes || null };
   if (!fd.has("list_id")) return { data };
 
   // "" = inbox. Repeating needs a date: the database creates the next one from it.
@@ -117,13 +125,12 @@ export async function setTaskDone(id: string, isDone: boolean): Promise<{ error?
 export async function addSubtask(parentId: string, _: ActionState, fd: FormData): Promise<ActionState> {
   const t = await errors();
   if (!UUID.test(parentId)) return { error: t("notFound") };
-  const title = field(fd, "title").replace(/\s+/g, " ");
-  if (!title) return { error: t("title") };
-  if (title.length > TITLE_MAX) return { error: t("titleTooLong", { max: TITLE_MAX }) };
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
 
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
-  const { error } = await supabase.from("tasks").insert({ household_id: householdId, parent_id: parentId, title });
+  const { error } = await supabase.from("tasks").insert({ household_id: householdId, parent_id: parentId, title: title.text });
   if (error) return { error: t("save") };
   refresh();
   return { ok: true };
@@ -132,19 +139,17 @@ export async function addSubtask(parentId: string, _: ActionState, fd: FormData)
 // ---------- lists ----------
 
 // The inline add form posts "title"; the list edit form posts "name".
-function listName(fd: FormData) {
-  return (field(fd, "name") || field(fd, "title")).replace(/\s+/g, " ");
-}
+const listName = (t: Errors, fd: FormData) =>
+  requiredText(t, field(fd, "name") || field(fd, "title"), "listName", LIST_NAME_MAX);
 
 export async function createList(_: ActionState, fd: FormData): Promise<ActionState> {
   const t = await errors();
-  const name = listName(fd);
-  if (!name) return { error: t("listName") };
-  if (name.length > LIST_NAME_MAX) return { error: t("titleTooLong", { max: LIST_NAME_MAX }) };
+  const name = listName(t, fd);
+  if ("error" in name) return name;
 
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
-  const { error } = await supabase.from("task_lists").insert({ household_id: householdId, name });
+  const { error } = await supabase.from("task_lists").insert({ household_id: householdId, name: name.text });
   if (error) return { error: t("save") };
   refresh();
   return { ok: true };
@@ -153,12 +158,11 @@ export async function createList(_: ActionState, fd: FormData): Promise<ActionSt
 export async function updateList(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
   const t = await errors();
   if (!UUID.test(id)) return { error: t("notFound") };
-  const name = listName(fd);
-  if (!name) return { error: t("listName") };
-  if (name.length > LIST_NAME_MAX) return { error: t("titleTooLong", { max: LIST_NAME_MAX }) };
+  const name = listName(t, fd);
+  if ("error" in name) return name;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("task_lists").update({ name }).eq("id", id).select("id");
+  const { data, error } = await supabase.from("task_lists").update({ name: name.text }).eq("id", id).select("id");
   if (error) return { error: t("save") };
   if (!data?.length) return { error: t("notFound") };
   refresh();
