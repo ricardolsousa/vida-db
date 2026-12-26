@@ -8,6 +8,7 @@
     "finance": "Finance",
     "tasks": "Tasks",
     "life": "Life",
+    "account": "Account",
     "add": "Add"
   },
   "Common": {
@@ -34,7 +35,6 @@
     "title": "Today",
     "greeting": "Hello",
     "greetingNamed": "Hello, {name}",
-    "signOut": "Sign out",
     "totalBalance": "Total balance",
     "budgetSpent": "Monthly budget spent",
     "spent": "Spent {amount}",
@@ -196,5 +196,10 @@
   "Keypad": {
     "delete": "Delete",
     "decimal": "Decimal point"
+  },
+  "Account": {
+    "email": "Email",
+    "name": "Name",
+    "signOut": "Sign out"
   }
 }

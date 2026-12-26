@@ -1,16 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
-import { LocaleSwitcher } from "@/components/vida/locale-switcher";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { money } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../login/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -32,17 +29,9 @@ export default async function Today() {
 
   return (
     <main className="space-y-4">
-      <header className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="type-caption truncate text-muted-foreground">{name ? t("greetingNamed", { name }) : t("greeting")}</p>
-          <h1 className="type-title">{t("title")}</h1>
-        </div>
-        <div className="flex items-center gap-1">
-          <LocaleSwitcher />
-          <form action={signOut}>
-            <Button variant="ghost" size="sm">{t("signOut")}</Button>
-          </form>
-        </div>
+      <header className="min-w-0">
+        <p className="type-caption truncate text-muted-foreground">{name ? t("greetingNamed", { name }) : t("greeting")}</p>
+        <h1 className="type-title">{t("title")}</h1>
       </header>
 
       <HeroCard
