@@ -215,7 +215,8 @@
     "empty": {
       "today": "Nothing for today.",
       "week": "Nothing for the next 7 days.",
-      "all": "No tasks yet. Tap + to add one."
+      "all": "No tasks yet. Tap + to add one.",
+      "filtered": "No tasks match these filters."
     },
     "noDate": "No date",
     "overdue": "Overdue · {date}",
@@ -250,6 +251,22 @@
       "save": "Couldn't save the task. Try again.",
       "delete": "Couldn't delete the task. Try again.",
       "notFound": "This task no longer exists."
+    },
+    "count": "{count, plural, =0 {No tasks} =1 {# task} other {# tasks}}",
+    "filters": {
+      "title": "Filters",
+      "titleActive": "Filters ({count})",
+      "status": "Status",
+      "statuses": {
+        "open": "To do",
+        "done": "Done",
+        "any": "Any"
+      },
+      "priority": "Priority",
+      "date": "Day",
+      "sortByPriority": "Sort by priority",
+      "apply": "Apply",
+      "clear": "Clear"
     }
   }
 }

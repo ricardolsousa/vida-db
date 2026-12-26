@@ -1,5 +1,5 @@
 import {
-  Camera, Car, Check, ChevronLeft, ChevronRight, CircleEuro, FileText, Heart, House, LayoutGrid,
+  Camera, Car, Check, ChevronDown, ChevronLeft, ChevronRight, CircleEuro, FileText, Heart, House, LayoutGrid,
   LoaderCircle, Lock, PawPrint, Plane, Plus, SquareCheckBig, UserRound, X, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -20,6 +20,7 @@ export const icons = {
   bolt: Zap,
   back: ChevronLeft,
   forward: ChevronRight,
+  down: ChevronDown,
   spinner: LoaderCircle,
   lock: Lock,
   cam: Camera,

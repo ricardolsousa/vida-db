@@ -215,7 +215,8 @@
     "empty": {
       "today": "Nada para hoje.",
       "week": "Nada para os próximos 7 dias.",
-      "all": "Ainda sem tarefas. Toca em + para criar uma."
+      "all": "Ainda sem tarefas. Toca em + para criar uma.",
+      "filtered": "Nenhuma tarefa com estes filtros."
     },
     "noDate": "Sem data",
     "overdue": "Atrasada · {date}",
@@ -250,6 +251,22 @@
       "save": "Não foi possível guardar a tarefa. Tenta outra vez.",
       "delete": "Não foi possível apagar a tarefa. Tenta outra vez.",
       "notFound": "Esta tarefa já não existe."
+    },
+    "count": "{count, plural, =0 {Nenhuma tarefa} =1 {# tarefa} other {# tarefas}}",
+    "filters": {
+      "title": "Filtros",
+      "titleActive": "Filtros ({count})",
+      "status": "Estado",
+      "statuses": {
+        "open": "Por fazer",
+        "done": "Concluídas",
+        "any": "Tudo"
+      },
+      "priority": "Prioridade",
+      "date": "Dia",
+      "sortByPriority": "Ordenar por prioridade",
+      "apply": "Aplicar",
+      "clear": "Limpar"
     }
   }
 }
