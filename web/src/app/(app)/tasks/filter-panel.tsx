@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { icons } from "@/components/vida/icons";
+import type { TaskListOption } from "@/lib/task-lists";
 import { PRIORITIES } from "@/types/db";
 import { STATUSES, type Filters } from "./filters";
 
@@ -12,7 +13,7 @@ const chip =
 
 // Filter button for the page header: a plain <details> whose panel opens over the list, with a
 // GET form inside (no client code; the URL holds the state). The count shows how many are active.
-export async function FilterPanel({ f }: { f: Filters }) {
+export async function FilterPanel({ f, lists }: { f: Filters; lists: TaskListOption[] }) {
   const t = await getTranslations("Tasks");
   const Filter = icons.filter;
   const label = f.active ? t("filters.titleActive", { count: f.active }) : t("filters.title");
@@ -60,6 +61,23 @@ export async function FilterPanel({ f }: { f: Filters }) {
             ))}
           </div>
         </fieldset>
+
+        <label className="flex min-h-tap-target items-center justify-between gap-3">
+          <span className="type-caption text-muted-foreground">{t("filters.list")}</span>
+          <select
+            name="list"
+            defaultValue={f.list ?? ""}
+            className="min-h-tap-target max-w-[12rem] truncate rounded-sm bg-transparent text-right font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">{t("filters.anyList")}</option>
+            <option value="inbox">{t("inbox")}</option>
+            {lists.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="flex min-h-tap-target items-center justify-between gap-3">
           <span className="type-caption text-muted-foreground">{t("filters.date")}</span>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import type { TablesInsert } from "@/lib/database.types";
+import { field, UUID } from "@/lib/form";
 import { getHouseholdContext } from "@/lib/household";
 import { parseMoneyInput } from "@/lib/money-input";
 import { createClient } from "@/lib/supabase/server";
@@ -18,11 +19,6 @@ type AccountFields = Pick<
 
 const NAME_MAX = 60;
 const INSTITUTION_MAX = 60;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function field(fd: FormData, k: string) {
-  return String(fd.get(k) ?? "").trim();
-}
 
 // Validates the shared form. Card fields are only kept for credit cards (cleared otherwise).
 async function parseAccount(fd: FormData): Promise<{ data: AccountFields } | { error: string }> {

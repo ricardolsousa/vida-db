@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { UUID } from "@/lib/form";
 import { getHouseholdContext } from "@/lib/household";
 import { formatMoneyInput } from "@/lib/money-input";
 import { createClient } from "@/lib/supabase/server";
 import { AccountForm } from "../account-form";
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function EditAccount({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ActionState } from "@/types/actions";
 import { Spinner } from "./pending";
+import { FormError } from "./form-error";
 
 const CONFIRM_MS = 4000;
 
@@ -41,11 +42,7 @@ export function ConfirmDeleteButton({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
-      {state?.error && (
-        <p role="alert" className="type-body rounded-xl bg-coral-tint px-3 py-2 text-coral-ink">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state?.error} />
 
       <Button
         type="submit"

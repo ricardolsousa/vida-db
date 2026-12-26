@@ -28,6 +28,7 @@ declare
   r_netflix uuid; r_spotify uuid; r_power uuid; r_internet uuid; r_rent uuid; r_salary uuid; r_gym uuid;
   -- other
   g_holiday uuid; g_emergency uuid; d_car uuid; d_joana uuid;
+  l_home uuid; l_work uuid; t_trip uuid;   -- task lists and a task with subtasks
   m date;          -- first day of each of the last 3 months
   k int;
 begin
@@ -241,16 +242,25 @@ begin
   values (hid, 'owed_to_me', 'Joana', 'Concert tickets', 90.00, current_date - 7) returning id into d_joana;
   insert into public.debt_payments (household_id, debt_id, amount, paid_on) values (hid, d_joana, 45.00, current_date - 7);
 
-  -- ---------- tasks (inbox; overdue, today, done today, this week, undated) ----------
-  insert into public.tasks (household_id, title, due_on, priority, completed_at, completed_by, created_by) values
-    (hid, 'Book the Polo inspection',       current_date - 2, 'high',   null, null, uid),
-    (hid, 'Pay the electricity bill',       current_date,     'high',   null, null, uid),
-    (hid, 'Buy food for Luna',              current_date,     'medium', null, null, uid),
-    (hid, 'Call the plumber',               current_date,     'medium', now(), uid, uid),
-    (hid, 'Send the invoice to the accountant', current_date, 'low',    now(), uid, uid),
-    (hid, 'Renew the passport',             current_date + 3, 'medium', null, null, uid),
-    (hid, 'Clean the gutters',              current_date + 5, 'low',    null, null, uid),
-    (hid, 'Plan the Azores trip',           null,             'low',    null, null, uid);
+  -- ---------- tasks: two lists plus the inbox; overdue, today, done today, this week, undated,
+  -- one weekly repeating task and one task with subtasks ----------
+  insert into public.task_lists (household_id, name, sort_order) values (hid, 'Home', 1) returning id into l_home;
+  insert into public.task_lists (household_id, name, sort_order) values (hid, 'Work', 2) returning id into l_work;
+  insert into public.tasks (household_id, list_id, title, due_on, priority, repeat_frequency, completed_at, completed_by, created_by) values
+    (hid, null,   'Book the Polo inspection',           current_date - 2, 'high',   null,     null, null, uid),
+    (hid, l_home, 'Pay the electricity bill',           current_date,     'high',   null,     null, null, uid),
+    (hid, l_home, 'Buy food for Luna',                  current_date,     'medium', null,     null, null, uid),
+    (hid, l_home, 'Take out the recycling',             current_date,     'low',    'weekly', null, null, uid),
+    (hid, l_home, 'Call the plumber',                   current_date,     'medium', null,     now(), uid, uid),
+    (hid, l_work, 'Send the invoice to the accountant', current_date,     'low',    null,     now(), uid, uid),
+    (hid, null,   'Renew the passport',                 current_date + 3, 'medium', null,     null, null, uid),
+    (hid, l_home, 'Clean the gutters',                  current_date + 5, 'low',    null,     null, null, uid);
+  insert into public.tasks (household_id, title, priority, created_by)
+  values (hid, 'Plan the Azores trip', 'low', uid) returning id into t_trip;
+  insert into public.tasks (household_id, parent_id, title, completed_at, completed_by, created_by) values
+    (hid, t_trip, 'Choose the dates', now(), uid, uid),
+    (hid, t_trip, 'Book the flights', null,  null, uid),
+    (hid, t_trip, 'Book a car',       null,  null, uid);
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;

@@ -9,17 +9,30 @@ import { isValidIsoDate } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/types/actions";
-import { isPriority } from "@/types/db";
+import { isFrequency, isPriority, type Frequency } from "@/types/db";
 
 const TITLE_MAX = 200;
 const NOTES_MAX = 2000;
+const LIST_NAME_MAX = 60;
 
-// Fields of the shared form. RLS keeps every write inside the user's household.
+// RLS keeps every write inside the user's household; composite foreign keys reject a list or
+// parent from another household.
+const errors = () => getTranslations("Tasks.errors");
+type Errors = Awaited<ReturnType<typeof errors>>;
+
+// Required one-line text (inner spaces collapsed) of at most `max` characters.
+function requiredText(t: Errors, value: string, empty: "title" | "listName", max: number): { error: string } | { text: string } {
+  const text = value.replace(/\s+/g, " ");
+  if (!text) return { error: t(empty) };
+  if (text.length > max) return { error: t("titleTooLong", { max }) };
+  return { text };
+}
+
+// Fields of the shared task form. Subtasks only send title, date, priority and notes.
 async function parseTask(fd: FormData) {
-  const t = await getTranslations("Tasks.errors");
-  const title = field(fd, "title").replace(/\s+/g, " ");
-  if (!title) return { error: t("title") };
-  if (title.length > TITLE_MAX) return { error: t("titleTooLong", { max: TITLE_MAX }) };
+  const t = await errors();
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
 
   const dueOn = field(fd, "due_on");
   if (dueOn && !isValidIsoDate(dueOn)) return { error: t("date") };
@@ -28,13 +41,31 @@ async function parseTask(fd: FormData) {
   if (!isPriority(priority)) return { error: t("priority") };
 
   const notes = field(fd, "notes").slice(0, NOTES_MAX);
-  return { data: { title, due_on: dueOn || null, priority, notes: notes || null } };
+  const data = { title: title.text, due_on: dueOn || null, priority, notes: notes || null };
+  if (!fd.has("list_id")) return { data };
+
+  // "" = inbox. Repeating needs a date: the database creates the next one from it.
+  const listId = field(fd, "list_id");
+  if (listId && !UUID.test(listId)) return { error: t("list") };
+  const repeat = field(fd, "repeat");
+  let repeatFrequency: Frequency | null = null;
+  if (repeat) {
+    if (!isFrequency(repeat)) return { error: t("repeat") };
+    if (!dueOn) return { error: t("repeatNeedsDate") };
+    repeatFrequency = repeat;
+  }
+  return { data: { ...data, list_id: listId || null, repeat_frequency: repeatFrequency } };
 }
 
-function done(): never {
-  revalidatePath("/tasks");
+function refresh() {
+  revalidatePath("/tasks", "layout"); // lists, views and task screens
   revalidatePath("/"); // Today lists due tasks
-  redirect("/tasks");
+}
+
+// Back to the parent task for a subtask, to the list otherwise.
+function done(parentId?: string | null): never {
+  refresh();
+  redirect(parentId ? `/tasks/${parentId}` : "/tasks");
 }
 
 export async function createTask(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -44,36 +75,37 @@ export async function createTask(_: ActionState, fd: FormData): Promise<ActionSt
   const supabase = await createClient();
   const { householdId } = await getHouseholdContext(supabase);
   const { error } = await supabase.from("tasks").insert({ ...parsed.data, household_id: householdId });
-  if (error) return { error: (await getTranslations("Tasks.errors"))("save") };
+  if (error) return { error: (await errors())("save") };
   done();
 }
 
 export async function updateTask(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
-  const t = await getTranslations("Tasks.errors");
+  const t = await errors();
   if (!UUID.test(id)) return { error: t("notFound") };
   const parsed = await parseTask(fd);
   if ("error" in parsed) return parsed;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tasks").update(parsed.data).eq("id", id).select("id");
+  const { data, error } = await supabase.from("tasks").update(parsed.data).eq("id", id).select("parent_id");
   if (error) return { error: t("save") };
   if (!data?.length) return { error: t("notFound") };
-  done();
+  done(data[0].parent_id);
 }
 
+// Deleting a task deletes its subtasks (on delete cascade).
 export async function deleteTask(_: ActionState, fd: FormData): Promise<ActionState> {
-  const t = await getTranslations("Tasks.errors");
+  const t = await errors();
   const id = field(fd, "id");
   if (!UUID.test(id)) return { error: t("notFound") };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tasks").delete().eq("id", id).select("id");
+  const { data, error } = await supabase.from("tasks").delete().eq("id", id).select("parent_id");
   if (error) return { error: t("delete") };
   if (!data?.length) return { error: t("notFound") };
-  done();
+  done(data[0].parent_id);
 }
 
-// Tick / untick from the list. A repeating task spawns its next one in the database (trigger).
+// Tick / untick from a list. A repeating task spawns its next one in the database (trigger).
 export async function setTaskDone(id: string, isDone: boolean): Promise<{ error?: string }> {
   if (!UUID.test(id)) return { error: "not found" };
   const supabase = await createClient();
@@ -82,8 +114,71 @@ export async function setTaskDone(id: string, isDone: boolean): Promise<{ error?
     .from("tasks")
     .update(isDone ? { completed_at: new Date().toISOString(), completed_by: userId } : { completed_at: null, completed_by: null })
     .eq("id", id);
-  if (error) return { error: (await getTranslations("Tasks.errors"))("save") };
-  revalidatePath("/tasks");
-  revalidatePath("/");
+  if (error) return { error: (await errors())("save") };
+  refresh();
   return {};
+}
+
+// ---------- subtasks ----------
+
+// One level only: the parent must be a top-level task of the same household (RLS + composite FK).
+export async function addSubtask(parentId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  if (!UUID.test(parentId)) return { error: t("notFound") };
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
+
+  const supabase = await createClient();
+  const { householdId } = await getHouseholdContext(supabase);
+  const { error } = await supabase.from("tasks").insert({ household_id: householdId, parent_id: parentId, title: title.text });
+  if (error) return { error: t("save") };
+  refresh();
+  return { ok: true };
+}
+
+// ---------- lists ----------
+
+// The inline add form posts "title"; the list edit form posts "name".
+const listName = (t: Errors, fd: FormData) =>
+  requiredText(t, field(fd, "name") || field(fd, "title"), "listName", LIST_NAME_MAX);
+
+export async function createList(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const name = listName(t, fd);
+  if ("error" in name) return name;
+
+  const supabase = await createClient();
+  const { householdId } = await getHouseholdContext(supabase);
+  const { error } = await supabase.from("task_lists").insert({ household_id: householdId, name: name.text });
+  if (error) return { error: t("save") };
+  refresh();
+  return { ok: true };
+}
+
+export async function updateList(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  if (!UUID.test(id)) return { error: t("notFound") };
+  const name = listName(t, fd);
+  if ("error" in name) return name;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("task_lists").update({ name: name.text }).eq("id", id).select("id");
+  if (error) return { error: t("save") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect("/tasks/lists");
+}
+
+// The list's tasks go back to the inbox (on delete set null).
+export async function deleteList(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const id = field(fd, "id");
+  if (!UUID.test(id)) return { error: t("notFound") };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("task_lists").delete().eq("id", id).select("id");
+  if (error) return { error: t("delete") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect("/tasks/lists");
 }

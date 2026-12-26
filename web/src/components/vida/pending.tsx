@@ -3,6 +3,7 @@
 import { useLinkStatus } from "next/link";
 import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
 import { icons, type IconName } from "./icons";
 
 // Spinning icon for anything waiting for the server. Still with reduced motion;
@@ -10,6 +11,26 @@ import { icons, type IconName } from "./icons";
 export function Spinner({ className = "size-5" }: { className?: string }) {
   const Icon = icons.spinner;
   return <Icon className={`${className} motion-safe:animate-spin`} aria-hidden />;
+}
+
+// Full-width submit button: disabled and with a spinner while the action runs.
+export function SubmitButton({
+  pending,
+  disabled = false,
+  label,
+  pendingLabel,
+}: {
+  pending: boolean;
+  disabled?: boolean;
+  label: string;
+  pendingLabel: string;
+}) {
+  return (
+    <Button type="submit" disabled={disabled || pending} className="w-full">
+      {pending && <Spinner />}
+      {pending ? pendingLabel : label}
+    </Button>
+  );
 }
 
 // Inside a <Link>: shows `icon` normally and a spinner from the tap until the next page is

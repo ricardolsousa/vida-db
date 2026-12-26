@@ -241,7 +241,9 @@
       "saving": "Saving…",
       "delete": "Delete task",
       "confirmDelete": "Tap again to delete",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "list": "List",
+      "repeat": "Repeat"
     },
     "errors": {
       "title": "Write a title.",
@@ -250,7 +252,11 @@
       "priority": "Choose a priority.",
       "save": "Couldn't save the task. Try again.",
       "delete": "Couldn't delete the task. Try again.",
-      "notFound": "This task no longer exists."
+      "notFound": "This task no longer exists.",
+      "list": "Choose a valid list.",
+      "repeat": "Choose how it repeats.",
+      "repeatNeedsDate": "To repeat a task, choose a date.",
+      "listName": "Write a name for the list."
     },
     "count": "{count, plural, =0 {No tasks} =1 {# task} other {# tasks}}",
     "filters": {
@@ -266,7 +272,41 @@
       "date": "Day",
       "sortByPriority": "Sort by priority",
       "apply": "Apply",
-      "clear": "Clear"
+      "clear": "Clear",
+      "list": "List",
+      "anyList": "Any"
+    },
+    "inbox": "Inbox",
+    "repeat": {
+      "never": "Never",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "quarterly": "Every 3 months",
+      "yearly": "Every year"
+    },
+    "repeatShort": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "yearly": "Yearly"
+    },
+    "subtasks": {
+      "title": "Subtasks",
+      "progress": "{done}/{total}",
+      "add": "Add subtask",
+      "placeholder": "New subtask"
+    },
+    "lists": {
+      "title": "Lists",
+      "add": "Add list",
+      "placeholder": "New list",
+      "edit": "Edit {name}",
+      "editTitle": "Edit list",
+      "name": "Name",
+      "delete": "Delete list",
+      "deleteHint": "Its tasks go back to the inbox."
     }
   }
 }
