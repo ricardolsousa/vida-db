@@ -21,7 +21,12 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
 // (quick entry). Without `addHref`, each tab uses its own quick entry (Finance and Tasks).
 // Screens with their own add field at the top (the shopping list) show no + button.
 // The most specific path comes first (the first match wins).
-const quickAdd: Record<string, string> = { "/finance": "/finance/add", "/tasks/habits": "/tasks/habits/new", "/tasks": "/tasks/new" };
+const quickAdd: Record<string, string> = {
+  "/finance": "/finance/add",
+  "/tasks/habits": "/tasks/habits/new",
+  "/tasks/notes": "/tasks/notes/new",
+  "/tasks": "/tasks/new",
+};
 const ownAdd = ["/tasks/shopping"];
 export function TabBar({ addHref }: { addHref?: string }) {
   const t = useTranslations("Nav");

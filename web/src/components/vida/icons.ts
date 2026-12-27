@@ -1,6 +1,6 @@
 import {
   Camera, Car, Check, ChevronLeft, ChevronRight, CircleEuro, FileText, Flame, Heart, House, LayoutGrid,
-  ListTodo, LoaderCircle, Lock, PawPrint, Pencil, Plane, Plus, Repeat, ShoppingCart, SlidersHorizontal, SquareCheckBig, UserRound, X, Zap, type LucideIcon,
+  ListTodo, LoaderCircle, Lock, NotebookPen, PawPrint, Pencil, Plane, Plus, Repeat, Search, ShoppingCart, SlidersHorizontal, SquareCheckBig, UserRound, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 
 // Design system names -> lucide-react (2px stroke, round caps, 24x24).
@@ -26,6 +26,9 @@ export const icons = {
   edit: Pencil,
   cart: ShoppingCart,
   flame: Flame,
+  note: NotebookPen,
+  search: Search,
+  people: Users,
   spinner: LoaderCircle,
   lock: Lock,
   cam: Camera,
