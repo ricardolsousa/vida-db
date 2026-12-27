@@ -11,6 +11,7 @@ import { findShoppingListId, isShoppingSection, QUANTITY_MAX } from "@/lib/shopp
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/types/actions";
 import { isFrequency, isPriority, type Frequency } from "@/types/db";
+import { errors, requiredText, type Errors } from "./validate";
 
 const TITLE_MAX = 200;
 const NOTES_MAX = 2000;
@@ -18,16 +19,6 @@ const LIST_NAME_MAX = 60;
 
 // RLS keeps every write inside the user's household; composite foreign keys reject a list or
 // parent from another household.
-const errors = () => getTranslations("Tasks.errors");
-type Errors = Awaited<ReturnType<typeof errors>>;
-
-// Required one-line text (inner spaces collapsed) of at most `max` characters.
-function requiredText(t: Errors, value: string, empty: "title" | "listName", max: number): { error: string } | { text: string } {
-  const text = value.replace(/\s+/g, " ");
-  if (!text) return { error: t(empty) };
-  if (text.length > max) return { error: t("titleTooLong", { max }) };
-  return { text };
-}
 
 // Fields of the shared task form. Subtasks only send title, date, priority and notes.
 async function parseTask(fd: FormData) {

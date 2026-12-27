@@ -9,7 +9,7 @@ import { EntryHeader } from "@/components/vida/entry-header";
 import { FieldRow, fieldInput } from "@/components/vida/field-row";
 import { FormError } from "@/components/vida/form-error";
 import { SubmitButton } from "@/components/vida/pending";
-import type { TaskListOption } from "@/lib/task-lists";
+import { LISTS_ENABLED, type TaskListOption } from "@/lib/task-lists";
 import { useFormAction } from "@/lib/use-form-action";
 import { FREQUENCIES, PRIORITIES, type Frequency, type Priority } from "@/types/db";
 import { createTask, deleteTask, updateTask } from "./actions";
@@ -67,16 +67,21 @@ export function TaskForm({
           </FieldRow>
           {!parentId && (
             <>
-              <FieldRow label={t("form.list")}>
-                <select name="list_id" aria-label={t("form.list")} defaultValue={initial.listId} className={fieldInput}>
-                  <option value="">{t("inbox")}</option>
-                  {lists.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              </FieldRow>
+              {LISTS_ENABLED ? (
+                <FieldRow label={t("form.list")}>
+                  <select name="list_id" aria-label={t("form.list")} defaultValue={initial.listId} className={fieldInput}>
+                    <option value="">{t("inbox")}</option>
+                    {lists.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </FieldRow>
+              ) : (
+                // Lists are paused: the task keeps the list it has.
+                <input type="hidden" name="list_id" value={initial.listId} />
+              )}
               <FieldRow label={t("form.repeat")}>
                 <select name="repeat" aria-label={t("form.repeat")} defaultValue={initial.repeat} className={fieldInput}>
                   <option value="">{t("repeat.never")}</option>

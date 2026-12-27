@@ -1,6 +1,7 @@
 import { UUID } from "@/lib/form";
 import { isValidIsoDate } from "@/lib/format";
 import { isPriority, type Priority } from "@/types/db";
+import { LISTS_ENABLED } from "@/lib/task-lists";
 
 export const VIEWS = ["today", "week", "all"] as const;
 type View = (typeof VIEWS)[number];
@@ -19,7 +20,7 @@ export function parseFilters(sp: TaskSearchParams) {
   const date = sp.date && isValidIsoDate(sp.date) ? sp.date : null;
   const byPriority = sp.sort === "priority";
   // "inbox" = tasks without a list; otherwise a list id.
-  const list = sp.list === "inbox" || (sp.list && UUID.test(sp.list)) ? sp.list : null;
+  const list = LISTS_ENABLED && (sp.list === "inbox" || (sp.list && UUID.test(sp.list))) ? sp.list : null;
 
   // Query string of the filters alone (kept when switching views).
   const qs = new URLSearchParams();

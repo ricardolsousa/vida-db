@@ -29,6 +29,7 @@ declare
   -- other
   g_holiday uuid; g_emergency uuid; d_car uuid; d_joana uuid;
   l_home uuid; l_work uuid; t_trip uuid; l_shop uuid;   -- task lists, a task with subtasks, the shopping list
+  h_read uuid; h_water uuid;                            -- habits
   m date;          -- first day of each of the last 3 months
   k int;
 begin
@@ -272,6 +273,18 @@ begin
     (hid, l_shop, 'AA batteries', null,  null,      null,  null, uid),
     (hid, l_shop, 'Bread',       null,   'bakery',  now(), uid, uid),
     (hid, l_shop, 'Coffee',      '2',    'pantry',  now(), uid, uid);
+
+  -- Habits (personal, so user_id is passed: auth.uid() is null here). Read daily, done the last
+  -- 5 days; water 8 a day; gym Monday, Wednesday and Friday.
+  insert into public.habits (user_id, name, target_per_day, days_of_week, starts_on)
+  values (uid, 'Read 20 minutes', 1, '{1,2,3,4,5,6,7}', current_date - 30) returning id into h_read;
+  insert into public.habits (user_id, name, target_per_day, days_of_week, starts_on)
+  values (uid, 'Drink water', 8, '{1,2,3,4,5,6,7}', current_date - 30) returning id into h_water;
+  insert into public.habits (user_id, name, days_of_week, starts_on) values (uid, 'Gym', '{1,3,5}', current_date - 30);
+  insert into public.habit_logs (habit_id, user_id, log_date, times)
+  select h_read, uid, current_date - n, 1 from generate_series(1, 5) n
+  union all select h_water, uid, current_date - n, 8 from generate_series(1, 2) n
+  union all select h_water, uid, current_date, 5;
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;

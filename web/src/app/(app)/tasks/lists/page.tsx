@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -10,13 +11,14 @@ import { PageHeader } from "@/components/vida/page-header";
 import { LinkIcon } from "@/components/vida/pending";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { loadTaskLists } from "@/lib/task-lists";
+import { LISTS_ENABLED, loadTaskLists } from "@/lib/task-lists";
 
 export const dynamic = "force-dynamic";
 
 // The inbox and the household's lists, each with its open tasks; tap one to see its tasks,
 // the pencil to rename or delete it. New lists are added at the bottom.
 export default async function TaskLists() {
+  if (!LISTS_ENABLED) notFound(); // lists are paused (see lib/task-lists.ts)
   const [t, supabase] = await Promise.all([getTranslations("Tasks"), createClient()]);
   const [, lists, open] = await Promise.all([
     getHouseholdContext(supabase),

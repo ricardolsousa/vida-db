@@ -1,5 +1,9 @@
 import type { SupabaseServerClient } from "@/types/supabase";
 
+// Task lists are paused for now: no Lists screen, no list filter and no List field.
+// Tasks keep the list they had. Set to true to bring it all back.
+export const LISTS_ENABLED = false;
+
 /** The household's task lists (kind "tasks", not archived), for selects, filters and row labels. */
 export async function loadTaskLists(supabase: SupabaseServerClient) {
   const { data, error } = await supabase

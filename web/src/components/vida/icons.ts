@@ -1,5 +1,5 @@
 import {
-  Camera, Car, Check, ChevronLeft, ChevronRight, CircleEuro, FileText, Heart, House, LayoutGrid,
+  Camera, Car, Check, ChevronLeft, ChevronRight, CircleEuro, FileText, Flame, Heart, House, LayoutGrid,
   ListTodo, LoaderCircle, Lock, PawPrint, Pencil, Plane, Plus, Repeat, ShoppingCart, SlidersHorizontal, SquareCheckBig, UserRound, X, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ export const icons = {
   repeat: Repeat,
   edit: Pencil,
   cart: ShoppingCart,
+  flame: Flame,
   spinner: LoaderCircle,
   lock: Lock,
   cam: Camera,

@@ -261,7 +261,14 @@
       "saveItem": "Couldn't save the item. Try again.",
       "deleteItem": "Couldn't delete the item. Try again.",
       "itemNotFound": "This item no longer exists.",
-      "clear": "Couldn't clear the bought items. Try again."
+      "clear": "Couldn't clear the bought items. Try again.",
+      "habitName": "Write a name for the habit.",
+      "days": "Choose at least one day.",
+      "target": "Choose between 1 and {max} times per day.",
+      "saveHabit": "Couldn't save the habit. Try again.",
+      "deleteHabit": "Couldn't delete the habit. Try again.",
+      "habitNotFound": "This habit no longer exists.",
+      "logDay": "Couldn't save that day. Try again."
     },
     "count": "{count, plural, =0 {No tasks} =1 {# task} other {# tasks}}",
     "filters": {
@@ -341,6 +348,34 @@
         "household": "Household and cleaning",
         "other": "Other"
       }
+    },
+    "habits": {
+      "title": "Habits",
+      "open": "Habits",
+      "todayCount": "{done} of {total} today",
+      "notToday": "Not today",
+      "streak": "{count, plural, =0 {No streak yet} =1 {1 day in a row} other {# days in a row}}",
+      "empty": "No habits yet. Add the first one with +.",
+      "add": "New habit",
+      "titleNew": "New habit",
+      "editTitle": "Edit habit",
+      "name": "Name",
+      "namePlaceholder": "e.g. Read 20 minutes",
+      "days": "Days",
+      "everyDay": "Every day",
+      "timesPerDay": "Times per day",
+      "create": "Add habit",
+      "delete": "Delete habit",
+      "deleteHint": "Its history is deleted too.",
+      "markDone": "Mark “{name}” as done today",
+      "markNotDone": "Mark “{name}” as not done today",
+      "increase": "Add one to “{name}”",
+      "decrease": "Remove one from “{name}”",
+      "progress": "{done} of {target}",
+      "dayDone": "{date}, done",
+      "dayNotDone": "{date}, not done",
+      "dayOff": "{date}, not scheduled",
+      "lastDays": "Last 7 days of “{name}”"
     }
   }
 }
