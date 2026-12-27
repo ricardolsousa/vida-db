@@ -202,6 +202,8 @@ do $$ begin
   exception when others then perform _assert('only the author changes who sees a note', sqlerrm = 'Only the author can change who sees a note'); end;
   update notes set body = 'edited by rui' where visibility = 'household';
   perform _assert('member can still edit a shared note', (select count(*) from notes where body = 'edited by rui') = 1);
+  delete from notes where visibility = 'household';
+  perform _assert('only the author deletes a shared note', (select count(*) from notes where visibility = 'household') = 1);
 end $$;
 -- Ana (owner) cannot add or swap members by hand: only invites add people
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001','ana@x.pt');

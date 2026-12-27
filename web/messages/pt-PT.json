@@ -268,7 +268,13 @@
       "saveHabit": "Não foi possível guardar o hábito. Tenta outra vez.",
       "deleteHabit": "Não foi possível apagar o hábito. Tenta outra vez.",
       "habitNotFound": "Este hábito já não existe.",
-      "logDay": "Não foi possível guardar esse dia. Tenta outra vez."
+      "logDay": "Não foi possível guardar esse dia. Tenta outra vez.",
+      "noteEmpty": "Escreve um título ou algum texto.",
+      "noteTooLong": "O texto é demasiado longo (máximo {max} caracteres).",
+      "tags": "Usa até {max} etiquetas com no máximo {len} caracteres.",
+      "saveNote": "Não foi possível guardar a nota. Tenta outra vez.",
+      "deleteNote": "Não foi possível apagar a nota. Tenta outra vez.",
+      "noteNotFound": "Esta nota já não existe."
     },
     "count": "{count, plural, =0 {Nenhuma tarefa} =1 {# tarefa} other {# tarefas}}",
     "filters": {
@@ -376,6 +382,33 @@
       "dayNotDone": "{date}, por cumprir",
       "dayOff": "{date}, sem hábito",
       "lastDays": "Últimos 7 dias de “{name}”"
+    },
+    "notes": {
+      "title": "Notas",
+      "open": "Notas",
+      "count": "{count, plural, =0 {Sem notas} =1 {1 nota} other {# notas}}",
+      "search": "Pesquisar notas",
+      "allTags": "Todas",
+      "pinned": "Afixadas",
+      "recent": "Recentes",
+      "untitled": "Sem título",
+      "private": "Privada",
+      "shared": "Partilhada",
+      "empty": "Ainda não tens notas. Adiciona a primeira com +.",
+      "noResults": "Nenhuma nota corresponde.",
+      "titleNew": "Nova nota",
+      "editTitle": "Editar nota",
+      "noteTitle": "Título",
+      "body": "Texto",
+      "bodyPlaceholder": "Escreve aqui…",
+      "share": "Partilhar com a casa",
+      "sharedBy": "Partilhada com a casa",
+      "pin": "Afixar no topo",
+      "tags": "Etiquetas",
+      "tagsPlaceholder": "ex.: casa, receitas",
+      "create": "Criar nota",
+      "delete": "Apagar nota",
+      "onlyAuthorDeletes": "Só quem escreveu esta nota a pode apagar."
     }
   }
 }

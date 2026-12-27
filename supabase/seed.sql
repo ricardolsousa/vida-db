@@ -286,5 +286,11 @@ begin
   union all select h_water, uid, current_date - n, 8 from generate_series(1, 2) n
   union all select h_water, uid, current_date, 5;
 
+  -- Notes (author_id passed: auth.uid() is null here): a pinned shared one, a private one, a recipe.
+  insert into public.notes (household_id, author_id, title, body, tags, pinned, visibility) values
+    (hid, uid, 'Gate code and Wi-Fi', E'Gate: press the button twice.\nWi-Fi: network Vida.', '{home}', true, 'household'),
+    (hid, uid, 'Ideas for Ana''s birthday', 'Dinner at the usual place, a book from her list.', '{}', false, 'private'),
+    (hid, uid, 'Orange cake', E'4 eggs\n200 g sugar\nZest of 2 oranges', '{recipes}', false, 'household');
+
   raise notice 'seed: household % created with demo data', hid;
 end $$;
