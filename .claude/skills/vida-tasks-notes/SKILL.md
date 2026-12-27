@@ -41,8 +41,8 @@ Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tas
 
 ## Notes
 - `visibility`: `private` (author only) or `household`. Shared notes can be edited by members; only the author deletes.
-- Search: `search` column (tsvector with the 'portuguese' config, title weight A): `.textSearch("search", q, {config:"portuguese", type:"websearch"})`; tags with `.contains("tags",[t])`. With English UI support, revisit the text search config (e.g. `simple`, or per-language) in a new migration.
-- Pinned first: `order pinned desc, updated_at desc`.
+- Built: `/tasks/notes` (notebook button in the Tasks header; the floating + opens `/tasks/notes/new`). Pinned first (`order pinned desc, updated_at desc`), then "Recent"; each card shows Private/Shared, the date and tags. Search (`?q=`) and tag chips (`?tag=`) filter the loaded list in code with `matchesSearch` (every word in title, text or tags, accents ignored) from `lib/notes.ts`: personal notes are few, and it finds partial words in both languages. If notes ever grow a lot, move to the `search` tsvector (`.textSearch`, 'portuguese' config) or ilike in the query.
+- `NoteForm` (new/edit): title, text, Share switch and delete **only for the author** (`isAuthor`; others see "Shared with the household" and can still edit). The form sends `share_field` only with the switch, so a non-author's update never sends `visibility` (the `notes_guard` trigger would refuse it). New notes are private. Tags: comma separated, lower case, no repeats (`parseTags`, ≤ 10 of ≤ 30 chars). `updated_at` comes from the trigger.
 
 ## Vault (zero-knowledge)
 The server **never** sees plain text. Client: PIN → PBKDF2/Argon2 with `kdf_salt` → key that decrypts `wrapped_key`; items in AES-GCM (`ciphertext`, `iv`). `key_check` validates the PIN on the client. Never log, send or search vault content on the server; no recovery if the PIN is lost (tell the user). Use WebCrypto, only in Client Components.
