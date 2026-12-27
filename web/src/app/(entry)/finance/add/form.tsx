@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { FormError } from "@/components/vida/form-error";
 import { Amount, applyKey, Keypad, type KeypadKey } from "@/components/vida/keypad";
 import { SubmitButton } from "@/components/vida/pending";
 import { parseAmount } from "@/lib/format";
+import { useFormAction } from "@/lib/use-form-action";
 import type { ActionState } from "@/types/actions";
 import type { ExpenseIncomeKind, TxnKind } from "@/types/db";
 import type { AccountOption, CategoryOption, EntityOption } from "@/types/finance";
@@ -58,7 +59,7 @@ export function TransactionForm(props: Props) {
   const t = useTranslations("AddTransaction");
   const te = useTranslations("EditTransaction");
   const ta = useTranslations("Accounts");
-  const [state, action, pending] = useActionState(props.action, null);
+  const [state, onSubmit, pending] = useFormAction(props.action);
   const [kind, setKind] = useState<TxnKind>(editing ? editing.kind : props.mode === "add" ? props.initialKind : "expense");
   const [amount, setAmount] = useState(editing?.amount ?? "");
   const [categoryId, setCategoryId] = useState(editing?.categoryId ?? "");
@@ -120,7 +121,7 @@ export function TransactionForm(props: Props) {
 
   return (
     <main>
-      <form action={action} className="flex flex-col gap-3.5">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <EntryHeader title={title} href={closeHref} />
 
         {editing && <input type="hidden" name="id" value={editing.id} />}
