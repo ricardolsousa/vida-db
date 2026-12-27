@@ -268,7 +268,13 @@
       "saveHabit": "Couldn't save the habit. Try again.",
       "deleteHabit": "Couldn't delete the habit. Try again.",
       "habitNotFound": "This habit no longer exists.",
-      "logDay": "Couldn't save that day. Try again."
+      "logDay": "Couldn't save that day. Try again.",
+      "noteEmpty": "Write a title or some text.",
+      "noteTooLong": "The text is too long (max {max} characters).",
+      "tags": "Use up to {max} tags of at most {len} characters.",
+      "saveNote": "Couldn't save the note. Try again.",
+      "deleteNote": "Couldn't delete the note. Try again.",
+      "noteNotFound": "This note no longer exists."
     },
     "count": "{count, plural, =0 {No tasks} =1 {# task} other {# tasks}}",
     "filters": {
@@ -376,6 +382,33 @@
       "dayNotDone": "{date}, not done",
       "dayOff": "{date}, not scheduled",
       "lastDays": "Last 7 days of “{name}”"
+    },
+    "notes": {
+      "title": "Notes",
+      "open": "Notes",
+      "count": "{count, plural, =0 {No notes} =1 {1 note} other {# notes}}",
+      "search": "Search notes",
+      "allTags": "All",
+      "pinned": "Pinned",
+      "recent": "Recent",
+      "untitled": "Untitled",
+      "private": "Private",
+      "shared": "Shared",
+      "empty": "No notes yet. Add the first one with +.",
+      "noResults": "No notes match.",
+      "titleNew": "New note",
+      "editTitle": "Edit note",
+      "noteTitle": "Title",
+      "body": "Text",
+      "bodyPlaceholder": "Write here…",
+      "share": "Share with the household",
+      "sharedBy": "Shared by the household",
+      "pin": "Pin to the top",
+      "tags": "Tags",
+      "tagsPlaceholder": "e.g. home, recipes",
+      "create": "Add note",
+      "delete": "Delete note",
+      "onlyAuthorDeletes": "Only the person who wrote it can delete this note."
     }
   }
 }
