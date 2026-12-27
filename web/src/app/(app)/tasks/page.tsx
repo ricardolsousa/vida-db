@@ -94,6 +94,11 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
         title={t("title")}
         end={
           <>
+            <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("habits.open")}>
+              <Link href="/tasks/habits">
+                <LinkIcon icon="flame" />
+              </Link>
+            </Button>
             <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("shopping.open")}>
               <Link href="/tasks/shopping">
                 <LinkIcon icon="cart" />
