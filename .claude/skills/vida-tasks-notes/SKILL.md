@@ -19,6 +19,7 @@ Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tas
 - Lists: `/tasks/lists` (inbox + lists with open counts, inline "New list", pencil → `/tasks/lists/[id]` to rename/delete; deleting sends its tasks to the inbox). `list=inbox|<id>` filter; list name shown on rows; `/tasks/new?list=<id>` preselects. `loadTaskLists` in `lib/task-lists.ts`.
 - Subtasks (one level): section on `/tasks/[id]` (tick, tap to edit, inline add); progress chip "2/5" on parent rows; a subtask's form has no list/repeat and returns to its parent.
 - Repeat: "Repeat" select (frequency, interval 1) needs a date; the `tasks_spawn_next` trigger creates the next one when ticked. Repeat chip on rows.
+- Shopping: `/tasks/shopping` (cart button in the Tasks header; no floating + there, `ownAdd` in `TabBar`). One list per household (`task_lists.kind = 'shopping'`), found with `findShoppingListId` and created by the first `addShoppingItem` (pages never write). Inline add = name + quantity (`InlineAddForm` `extra`). Items to buy grouped by aisle in shop order (`SHOPPING_SECTIONS` in `lib/shopping.ts`, stored as the key in `tasks.section`, null = "other"), ticked items under "In the cart" + "Clear bought" (`clearBought` deletes the ticked items). Tap an item → `/tasks/shopping/[id]` (name, quantity, section, delete). Shopping items are left out of the `/tasks` views (only the inbox and task lists).
 - Forms use `useFormAction` (`lib/use-form-action.ts`) so values survive a validation error; `InlineAddForm` for one-field adds.
 
 ## Tasks (shared within the household)
