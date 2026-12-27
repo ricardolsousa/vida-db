@@ -11,7 +11,7 @@ import { LinkIcon } from "@/components/vida/pending";
 import { addDays, shortDate, startOfDayIso, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
-import { loadTaskLists } from "@/lib/task-lists";
+import { LISTS_ENABLED, loadTaskLists } from "@/lib/task-lists";
 import { cn } from "@/lib/utils";
 import { FilterPanel } from "./filter-panel";
 import { parseFilters, viewHref, VIEWS, type TaskSearchParams } from "./filters";
@@ -104,11 +104,13 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
                 <LinkIcon icon="cart" />
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("lists.title")}>
-              <Link href="/tasks/lists">
-                <LinkIcon icon="list" />
-              </Link>
-            </Button>
+            {LISTS_ENABLED && (
+              <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("lists.title")}>
+                <Link href="/tasks/lists">
+                  <LinkIcon icon="list" />
+                </Link>
+              </Button>
+            )}
             <FilterPanel f={f} lists={lists} />
           </>
         }
@@ -148,7 +150,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
             // Date and list as one line of text ("Today · Home"); the list is left out when filtering by it.
             const meta = [
               !overdue && showDate ? date : null,
-              task.list_id && f.list !== task.list_id ? listName.get(task.list_id) : null,
+              LISTS_ENABLED && task.list_id && f.list !== task.list_id ? listName.get(task.list_id) : null,
             ].filter(Boolean).join(" · ");
             const subtitle = (
               <span className={cn("mt-1 flex flex-wrap items-center gap-1.5", isDone && "opacity-60")}>

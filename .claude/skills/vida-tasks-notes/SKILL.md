@@ -16,6 +16,7 @@ Tasks `/tasks` · NewTask `/tasks/new` · TaskDetail `/tasks/[id]` · Week `/tas
 - `TaskCheck` (client): optimistic tick → `setTaskDone` Server Action (`completed_at`, `completed_by`).
 - `/tasks/new` and `/tasks/[id]` share `TaskForm` (title, date — today by default —, priority, notes); delete with `ConfirmDeleteButton`. Actions in `app/(entry)/tasks/actions.ts`. The + button opens `/tasks/new` (TabBar `quickAdd`).
 
+- **Lists are paused** (`LISTS_ENABLED = false` in `lib/task-lists.ts`): no Lists button, `/tasks/lists*` return 404, no list filter (`?list=` ignored), no List field (the form keeps the task's list in a hidden field) and no list names on rows. Tasks keep their `list_id`. Set it to true to bring everything below back.
 - Lists: `/tasks/lists` (inbox + lists with open counts, inline "New list", pencil → `/tasks/lists/[id]` to rename/delete; deleting sends its tasks to the inbox). `list=inbox|<id>` filter; list name shown on rows; `/tasks/new?list=<id>` preselects. `loadTaskLists` in `lib/task-lists.ts`.
 - Subtasks (one level): section on `/tasks/[id]` (tick, tap to edit, inline add); progress chip "2/5" on parent rows; a subtask's form has no list/repeat and returns to its parent.
 - Repeat: "Repeat" select (frequency, interval 1) needs a date; the `tasks_spawn_next` trigger creates the next one when ticked. Repeat chip on rows.
