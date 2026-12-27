@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { field, UUID } from "@/lib/form";
 import { isValidIsoDate } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
+import { findShoppingListId, isShoppingSection, QUANTITY_MAX } from "@/lib/shopping";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/types/actions";
 import { isFrequency, isPriority, type Frequency } from "@/types/db";
@@ -181,4 +182,92 @@ export async function deleteList(_: ActionState, fd: FormData): Promise<ActionSt
   if (!data?.length) return { error: t("notFound") };
   refresh();
   redirect("/tasks/lists");
+}
+
+// ---------- shopping list ----------
+
+// Optional quantity ("1 kg", "6"), one line.
+function quantity(t: Errors, fd: FormData): { error: string } | { value: string | null } {
+  const value = field(fd, "quantity").replace(/\s+/g, " ");
+  if (value.length > QUANTITY_MAX) return { error: t("titleTooLong", { max: QUANTITY_MAX }) };
+  return { value: value || null };
+}
+
+function shoppingDone(): never {
+  refresh();
+  redirect("/tasks/shopping");
+}
+
+// Adds an item (name + optional quantity, section "other"). The first item creates the
+// household's shopping list.
+export async function addShoppingItem(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
+  const qty = quantity(t, fd);
+  if ("error" in qty) return qty;
+
+  const supabase = await createClient();
+  const [{ householdId }, existing] = await Promise.all([getHouseholdContext(supabase), findShoppingListId(supabase)]);
+  let listId = existing;
+  if (!listId) {
+    const name = (await getTranslations("Tasks.shopping"))("title");
+    const created = await supabase
+      .from("task_lists")
+      .insert({ household_id: householdId, name, kind: "shopping" })
+      .select("id")
+      .single();
+    if (created.error) return { error: t("saveItem") };
+    listId = created.data.id;
+  }
+  const { error } = await supabase
+    .from("tasks")
+    .insert({ household_id: householdId, list_id: listId, title: title.text, quantity: qty.value });
+  if (error) return { error: t("saveItem") };
+  refresh();
+  return { ok: true };
+}
+
+export async function updateShoppingItem(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  if (!UUID.test(id)) return { error: t("itemNotFound") };
+  const title = requiredText(t, field(fd, "title"), "title", TITLE_MAX);
+  if ("error" in title) return title;
+  const qty = quantity(t, fd);
+  if ("error" in qty) return qty;
+  const section = field(fd, "section");
+  if (!isShoppingSection(section)) return { error: t("section") };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ title: title.text, quantity: qty.value, section: section === "other" ? null : section })
+    .eq("id", id)
+    .select("id");
+  if (error) return { error: t("saveItem") };
+  if (!data?.length) return { error: t("itemNotFound") };
+  shoppingDone();
+}
+
+export async function deleteShoppingItem(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const id = field(fd, "id");
+  if (!UUID.test(id)) return { error: t("itemNotFound") };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("tasks").delete().eq("id", id);
+  if (error) return { error: t("deleteItem") };
+  shoppingDone();
+}
+
+// "Clear bought": deletes the ticked items of the list (`id` = the shopping list).
+export async function clearBought(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const id = field(fd, "id");
+  if (!UUID.test(id)) return { error: t("clear") };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("tasks").delete().eq("list_id", id).not("completed_at", "is", null);
+  if (error) return { error: t("clear") };
+  shoppingDone();
 }
