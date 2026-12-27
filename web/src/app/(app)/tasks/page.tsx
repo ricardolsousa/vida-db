@@ -52,8 +52,10 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
 
   if (f.byPriority) query = query.order("priority", { ascending: false }); // enum order: low < medium < high
   query = query.order("due_on", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
-  const { data: tasks, error } = await query;
+  const { data, error } = await query;
   if (error) throw new Error("Could not load tasks.");
+  // Only the inbox and task lists: shopping items live on /tasks/shopping.
+  const tasks = data.filter((task) => !task.list_id || listName.has(task.list_id));
 
   // Subtask progress ("2/5") for the tasks shown.
   const subs = tasks.length
@@ -92,6 +94,11 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Ta
         title={t("title")}
         end={
           <>
+            <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("shopping.open")}>
+              <Link href="/tasks/shopping">
+                <LinkIcon icon="cart" />
+              </Link>
+            </Button>
             <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={t("lists.title")}>
               <Link href="/tasks/lists">
                 <LinkIcon icon="list" />
