@@ -18,7 +18,7 @@ export function ListForm({ id, name }: { id: string; name: string }) {
 
   return (
     <main className="flex flex-col gap-3.5">
-      <EntryHeader title={t("lists.editTitle")} href={"/tasks/lists"} />
+      <EntryHeader title={t("lists.editTitle")} href="/tasks/lists" />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">

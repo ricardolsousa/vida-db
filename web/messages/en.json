@@ -256,7 +256,12 @@
       "list": "Choose a valid list.",
       "repeat": "Choose how it repeats.",
       "repeatNeedsDate": "To repeat a task, choose a date.",
-      "listName": "Write a name for the list."
+      "listName": "Write a name for the list.",
+      "section": "Choose a section.",
+      "saveItem": "Couldn't save the item. Try again.",
+      "deleteItem": "Couldn't delete the item. Try again.",
+      "itemNotFound": "This item no longer exists.",
+      "clear": "Couldn't clear the bought items. Try again."
     },
     "count": "{count, plural, =0 {No tasks} =1 {# task} other {# tasks}}",
     "filters": {
@@ -307,6 +312,35 @@
       "name": "Name",
       "delete": "Delete list",
       "deleteHint": "Its tasks go back to the inbox."
+    },
+    "shopping": {
+      "title": "Shopping",
+      "open": "Shopping list",
+      "toBuy": "{count, plural, =0 {Nothing to buy} =1 {# to buy} other {# to buy}}",
+      "add": "Add item",
+      "placeholder": "Add item",
+      "quantity": "Quantity",
+      "quantityPlaceholder": "Qty",
+      "inCart": "In the cart ({count})",
+      "empty": "Nothing to buy. Add the first item above.",
+      "clear": "Clear bought",
+      "confirmClear": "Tap again to clear",
+      "clearing": "Clearing…",
+      "editTitle": "Edit item",
+      "name": "Item",
+      "section": "Section",
+      "delete": "Delete item",
+      "sections": {
+        "produce": "Fruit and veg",
+        "bakery": "Bakery",
+        "dairy": "Dairy",
+        "meat": "Meat and fish",
+        "pantry": "Pantry",
+        "frozen": "Frozen",
+        "drinks": "Drinks",
+        "household": "Household and cleaning",
+        "other": "Other"
+      }
     }
   }
 }

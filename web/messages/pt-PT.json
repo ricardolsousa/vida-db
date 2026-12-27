@@ -256,7 +256,12 @@
       "list": "Escolhe uma lista válida.",
       "repeat": "Escolhe como se repete.",
       "repeatNeedsDate": "Para repetir uma tarefa, escolhe uma data.",
-      "listName": "Escreve um nome para a lista."
+      "listName": "Escreve um nome para a lista.",
+      "section": "Escolhe uma secção.",
+      "saveItem": "Não foi possível guardar o item. Tenta outra vez.",
+      "deleteItem": "Não foi possível apagar o item. Tenta outra vez.",
+      "itemNotFound": "Este item já não existe.",
+      "clear": "Não foi possível limpar os comprados. Tenta outra vez."
     },
     "count": "{count, plural, =0 {Nenhuma tarefa} =1 {# tarefa} other {# tarefas}}",
     "filters": {
@@ -307,6 +312,35 @@
       "name": "Nome",
       "delete": "Apagar lista",
       "deleteHint": "As tarefas desta lista voltam para a caixa de entrada."
+    },
+    "shopping": {
+      "title": "Compras",
+      "open": "Lista de compras",
+      "toBuy": "{count, plural, =0 {Nada por comprar} =1 {# por comprar} other {# por comprar}}",
+      "add": "Adicionar item",
+      "placeholder": "Adicionar item",
+      "quantity": "Quantidade",
+      "quantityPlaceholder": "Qtd.",
+      "inCart": "No carrinho ({count})",
+      "empty": "Nada por comprar. Adiciona o primeiro item acima.",
+      "clear": "Limpar comprados",
+      "confirmClear": "Toca outra vez para limpar",
+      "clearing": "A limpar…",
+      "editTitle": "Editar item",
+      "name": "Item",
+      "section": "Secção",
+      "delete": "Apagar item",
+      "sections": {
+        "produce": "Frutas e legumes",
+        "bakery": "Padaria",
+        "dairy": "Laticínios",
+        "meat": "Carne e peixe",
+        "pantry": "Mercearia",
+        "frozen": "Congelados",
+        "drinks": "Bebidas",
+        "household": "Casa e limpeza",
+        "other": "Outros"
+      }
     }
   }
 }

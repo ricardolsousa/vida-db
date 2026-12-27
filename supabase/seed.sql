@@ -28,7 +28,7 @@ declare
   r_netflix uuid; r_spotify uuid; r_power uuid; r_internet uuid; r_rent uuid; r_salary uuid; r_gym uuid;
   -- other
   g_holiday uuid; g_emergency uuid; d_car uuid; d_joana uuid;
-  l_home uuid; l_work uuid; t_trip uuid;   -- task lists and a task with subtasks
+  l_home uuid; l_work uuid; t_trip uuid; l_shop uuid;   -- task lists, a task with subtasks, the shopping list
   m date;          -- first day of each of the last 3 months
   k int;
 begin
@@ -261,6 +261,17 @@ begin
     (hid, t_trip, 'Choose the dates', now(), uid, uid),
     (hid, t_trip, 'Book the flights', null,  null, uid),
     (hid, t_trip, 'Book a car',       null,  null, uid);
+
+  -- Shopping list: items by aisle (section), two already in the cart.
+  insert into public.task_lists (household_id, name, kind) values (hid, 'Shopping', 'shopping') returning id into l_shop;
+  insert into public.tasks (household_id, list_id, title, quantity, section, completed_at, completed_by, created_by) values
+    (hid, l_shop, 'Bananas',     '1 kg', 'produce', null,  null, uid),
+    (hid, l_shop, 'Tomatoes',    null,   'produce', null,  null, uid),
+    (hid, l_shop, 'Milk',        '2 L',  'dairy',   null,  null, uid),
+    (hid, l_shop, 'Yoghurts',    '6',    'dairy',   null,  null, uid),
+    (hid, l_shop, 'AA batteries', null,  null,      null,  null, uid),
+    (hid, l_shop, 'Bread',       null,   'bakery',  now(), uid, uid),
+    (hid, l_shop, 'Coffee',      '2',    'pantry',  now(), uid, uid);
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;

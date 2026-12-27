@@ -59,7 +59,7 @@ export function AccountForm({
 
   return (
     <main className="flex flex-col gap-3.5">
-      <EntryHeader title={id ? t("form.titleEdit") : t("form.titleNew")} href={"/finance/accounts"} />
+      <EntryHeader title={id ? t("form.titleEdit") : t("form.titleNew")} href="/finance/accounts" />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">
