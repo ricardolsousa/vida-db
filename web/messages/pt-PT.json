@@ -261,7 +261,14 @@
       "saveItem": "Não foi possível guardar o item. Tenta outra vez.",
       "deleteItem": "Não foi possível apagar o item. Tenta outra vez.",
       "itemNotFound": "Este item já não existe.",
-      "clear": "Não foi possível limpar os comprados. Tenta outra vez."
+      "clear": "Não foi possível limpar os comprados. Tenta outra vez.",
+      "habitName": "Escreve um nome para o hábito.",
+      "days": "Escolhe pelo menos um dia.",
+      "target": "Escolhe entre 1 e {max} vezes por dia.",
+      "saveHabit": "Não foi possível guardar o hábito. Tenta outra vez.",
+      "deleteHabit": "Não foi possível apagar o hábito. Tenta outra vez.",
+      "habitNotFound": "Este hábito já não existe.",
+      "logDay": "Não foi possível guardar esse dia. Tenta outra vez."
     },
     "count": "{count, plural, =0 {Nenhuma tarefa} =1 {# tarefa} other {# tarefas}}",
     "filters": {
@@ -341,6 +348,34 @@
         "household": "Casa e limpeza",
         "other": "Outros"
       }
+    },
+    "habits": {
+      "title": "Hábitos",
+      "open": "Hábitos",
+      "todayCount": "{done} de {total} hoje",
+      "notToday": "Hoje não",
+      "streak": "{count, plural, =0 {Ainda sem sequência} =1 {1 dia seguido} other {# dias seguidos}}",
+      "empty": "Ainda não tens hábitos. Adiciona o primeiro com +.",
+      "add": "Novo hábito",
+      "titleNew": "Novo hábito",
+      "editTitle": "Editar hábito",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Ler 20 minutos",
+      "days": "Dias",
+      "everyDay": "Todos os dias",
+      "timesPerDay": "Vezes por dia",
+      "create": "Criar hábito",
+      "delete": "Apagar hábito",
+      "deleteHint": "O histórico também é apagado.",
+      "markDone": "Marcar “{name}” como cumprido hoje",
+      "markNotDone": "Marcar “{name}” como não cumprido hoje",
+      "increase": "Somar um a “{name}”",
+      "decrease": "Tirar um a “{name}”",
+      "progress": "{done} de {target}",
+      "dayDone": "{date}, cumprido",
+      "dayNotDone": "{date}, por cumprir",
+      "dayOff": "{date}, sem hábito",
+      "lastDays": "Últimos 7 dias de “{name}”"
     }
   }
 }
