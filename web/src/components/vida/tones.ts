@@ -9,3 +9,6 @@ export const toneClass: Record<Tone, string> = {
   amber: "bg-amber-tint text-amber-ink",
   blue: "bg-blue-tint text-blue-ink",
 };
+
+// Chip (Badge variant) per task priority; an overdue task uses the solid "destructive" chip.
+export const PRIORITY_TONE = { high: "warn", medium: "amber", low: "blue" } as const;
