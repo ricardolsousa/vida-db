@@ -44,7 +44,16 @@
     "todaysTasks": "Today's tasks",
     "noTasks": "No tasks for today.",
     "dueIn": "{days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
-    "overdue": "{days, plural, =1 {# day ago} other {# days ago}}"
+    "overdue": "{days, plural, =1 {# day ago} other {# days ago}}",
+    "late": "{days, plural, =1 {# day ago} other {# days ago}}",
+    "task": "Task",
+    "payment": "Payment",
+    "reminder": "Reminder",
+    "document": "Document",
+    "budgetOf": "{spent} of {budget}",
+    "overBudget": "Over budget",
+    "habitsLeft": "{count, plural, =1 {1 habit to do today} other {# habits to do today}}",
+    "openTasks": "All tasks"
   },
   "Finance": {
     "title": "Finance",
