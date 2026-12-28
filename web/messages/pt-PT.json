@@ -44,7 +44,6 @@
     "todaysTasks": "Tarefas de hoje",
     "noTasks": "Sem tarefas para hoje.",
     "dueIn": "{days, plural, =0 {hoje} =1 {amanhã} other {em # dias}}",
-    "overdue": "{days, plural, =1 {há # dia} other {há # dias}}",
     "late": "{days, plural, =1 {Há # dia} other {Há # dias}}",
     "task": "Tarefa",
     "payment": "Pagamento",

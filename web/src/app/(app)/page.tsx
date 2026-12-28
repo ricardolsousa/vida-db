@@ -4,28 +4,102 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
+import { PRIORITY_TONE } from "@/components/vida/tones";
+import type { Locale } from "@/i18n/locales";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
-import { money } from "@/lib/format";
+import { loadAttention, type AttentionItem } from "@/lib/attention";
+import { money, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
+import { TaskCheck } from "./tasks/task-check";
 
 export const dynamic = "force-dynamic";
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export default async function Today() {
-  const [t, locale, supabase] = await Promise.all([getTranslations("Today"), getLocale(), createClient()]);
-  const [context, accounts, budgets, alerts, tasks] = await Promise.all([
-    getHouseholdContext(supabase),
+  const [t, tt, locale, supabase] = await Promise.all([getTranslations("Today"), getTranslations("Tasks"), getLocale(), createClient()]);
+  const context = await getHouseholdContext(supabase);
+  const today = todayIn(context.timezone);
+  const [accounts, budgets, attention, tasks] = await Promise.all([
     loadAccountsWithBalances(supabase),
     supabase.from("v_budget_progress").select("budget, spent"),
-    supabase.from("v_today_alerts").select("source, source_id, title, days_left").order("days_left").limit(5),
-    supabase.from("tasks").select("id, title").is("completed_at", null).lte("due_on", new Date().toISOString().slice(0, 10)).limit(5),
+    loadAttention(supabase, today),
+    // Due today and still open (overdue ones are under "Needs attention").
+    supabase.from("tasks").select("id, title, priority").is("completed_at", null).is("parent_id", null).eq("due_on", today).order("created_at"),
   ]);
+  if (tasks.error) throw new Error("Could not load today's tasks.");
 
   const total = activeTotal(accounts);
   const budget = (budgets.data ?? []).reduce((s, r) => s + Number(r.budget), 0);
   const spent = (budgets.data ?? []).reduce((s, r) => s + Number(r.spent), 0);
   const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : undefined;
   const name = context.displayName?.split(" ")[0] || "";
+  const eur = (n: number) => money(n, locale as Locale);
+
+  // A date chip: late (solid red), due today or tomorrow (coral), later (amber).
+  const due = (days: number) =>
+    days < 0 ? (
+      <Badge variant="destructive">{cap(t("late", { days: -days }))}</Badge>
+    ) : (
+      <Badge variant={days <= 1 ? "warn" : "amber"}>{cap(t("dueIn", { days }))}</Badge>
+    );
+
+  const row = (item: AttentionItem) => {
+    const key = `${item.kind}-${item.id}`;
+    switch (item.kind) {
+      case "task":
+        return <ListRow key={key} href={`/tasks/${item.id}`} icon="check" tone="warn" title={item.title} subtitle={t("task")} end={due(item.days)} />;
+      case "payment":
+        return (
+          <ListRow
+            key={key}
+            className="px-2 py-1.5"
+            icon="coin"
+            tone="amber"
+            title={item.title}
+            subtitle={`${eur(item.amount)} · ${t("payment")}`}
+            end={due(item.days)}
+          />
+        );
+      case "reminder":
+      case "document":
+        return (
+          <ListRow
+            key={key}
+            className="px-2 py-1.5"
+            icon={item.kind === "document" ? "doc" : "bolt"}
+            tone="blue"
+            title={item.title}
+            subtitle={t(item.kind)}
+            end={due(item.days)}
+          />
+        );
+      case "budget":
+        return (
+          <ListRow
+            key={key}
+            href="/finance"
+            icon="coin"
+            tone={item.pct >= 100 ? "warn" : "amber"}
+            title={item.title}
+            subtitle={t("budgetOf", { spent: eur(item.spent), budget: eur(item.budget) })}
+            end={<Badge variant={item.pct >= 100 ? "warn" : "amber"}>{item.pct}%</Badge>}
+          />
+        );
+      case "habits":
+        return (
+          <ListRow
+            key={key}
+            href="/tasks/habits"
+            icon="flame"
+            tone="info"
+            title={t("habitsLeft", { count: item.names.length })}
+            subtitle={item.names.join(", ")}
+          />
+        );
+    }
+  };
 
   return (
     <main className="space-y-4">
@@ -36,48 +110,43 @@ export default async function Today() {
 
       <HeroCard
         label={t("totalBalance")}
-        value={money(total, locale)}
+        value={eur(total)}
         progress={pct}
         progressLabel={t("budgetSpent")}
-        start={pct !== undefined ? t("spent", { amount: money(spent, locale) }) : undefined}
-        end={pct !== undefined ? t("budget", { amount: money(budget, locale) }) : undefined}
+        start={pct !== undefined ? t("spent", { amount: eur(spent) }) : undefined}
+        end={pct !== undefined ? t("budget", { amount: eur(budget) }) : undefined}
       />
 
-      <section className="space-y-2">
-        <h2 className="type-headline">{t("needsAttention")}</h2>
-        {alerts.data?.length ? (
-          <Card>
-            {alerts.data.map((a) => {
-              const days = a.days_left ?? 0;
-              return (
-                <ListRow
-                  key={`${a.source}-${a.source_id}`}
-                  title={a.title}
-                  end={
-                    <Badge variant={days < 0 ? "warn" : "amber"}>
-                      {days < 0 ? t("overdue", { days: -days }) : t("dueIn", { days })}
-                    </Badge>
-                  }
-                />
-              );
-            })}
-          </Card>
-        ) : (
-          <Card><p className="type-body text-muted-foreground">{t("allCaughtUp")}</p></Card>
-        )}
+      <section aria-labelledby="attention-title" className="space-y-2">
+        <h2 id="attention-title" className="type-headline">
+          {t("needsAttention")}
+        </h2>
+        <Card variant="list">
+          {attention.length ? attention.map(row) : <p className="type-body px-2 py-1.5 text-muted-foreground">{t("allCaughtUp")}</p>}
+        </Card>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="type-headline">{t("todaysTasks")}</h2>
-        {tasks.data?.length ? (
-          <Card>
-            {tasks.data.map((task) => (
-              <ListRow key={task.id} title={task.title} />
-            ))}
-          </Card>
-        ) : (
-          <Card><p className="type-body text-muted-foreground">{t("noTasks")}</p></Card>
-        )}
+      <section aria-labelledby="today-tasks-title" className="space-y-2">
+        <h2 id="today-tasks-title" className="type-headline">
+          {t("todaysTasks")}
+        </h2>
+        <Card variant="list">
+          {tasks.data.length ? (
+            tasks.data.map((task) => (
+              <div key={task.id} className="flex items-center">
+                <TaskCheck id={task.id} title={task.title} done={false} />
+                <ListRow
+                  href={`/tasks/${task.id}`}
+                  className="min-w-0 flex-1"
+                  title={task.title}
+                  end={<Badge variant={PRIORITY_TONE[task.priority]}>{tt(`priority.${task.priority}`)}</Badge>}
+                />
+              </div>
+            ))
+          ) : (
+            <p className="type-body px-2 py-1.5 text-muted-foreground">{t("noTasks")}</p>
+          )}
+        </Card>
       </section>
     </main>
   );
