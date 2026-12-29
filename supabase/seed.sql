@@ -30,6 +30,7 @@ declare
   g_holiday uuid; g_emergency uuid; d_car uuid; d_joana uuid;
   l_home uuid; l_work uuid; t_trip uuid; l_shop uuid;   -- task lists, a task with subtasks, the shopping list
   h_read uuid; h_water uuid;                            -- habits
+  p_read uuid; p_run uuid;                              -- personal goals
   m date;          -- first day of each of the last 3 months
   k int;
 begin
@@ -300,6 +301,16 @@ begin
     (hid, e_polo, 'tax',        'Road tax (IUC)',      current_date - 3,  7,  null,     uid),
     (hid, e_luna, 'vaccine',    'Rabies vaccine',      current_date + 14, 7,  'yearly', uid),
     (hid, null,   'document',   'Renew ID card',       current_date + 30, 30, null,     uid);
+
+  -- Personal goals (Life → Goals; personal, so user_id is passed): books by the end of next year,
+  -- km by next month (it shows on Today), with some progress logged.
+  insert into public.personal_goals (user_id, title, target_value, unit, target_date)
+  values (uid, 'Read 12 books', 12, 'books', make_date(extract(year from current_date)::int + 1, 12, 31)) returning id into p_read;
+  insert into public.personal_goals (user_id, title, target_value, unit, target_date)
+  values (uid, 'Run 100 km', 100, 'km', current_date + 20) returning id into p_run;
+  insert into public.personal_goal_logs (goal_id, user_id, amount, logged_on) values
+    (p_read, uid, 1, current_date - 60), (p_read, uid, 2, current_date - 20),
+    (p_run, uid, 40, current_date - 15), (p_run, uid, 12.5, current_date - 5), (p_run, uid, 7.5, current_date - 1);
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;
