@@ -542,5 +542,58 @@
       "delete": "Não foi possível apagar. Tenta outra vez.",
       "notFound": "Isto já não existe."
     }
+  },
+  "Goals": {
+    "title": "Objetivos",
+    "hint": "{count, plural, =1 {1 poupança} other {# poupanças}} · {saved} de {target}",
+    "none": "Poupa para uma viagem, um carro ou um imprevisto",
+    "savings": "Poupanças",
+    "empty": "Ainda não tens objetivos. Adiciona um com + e vê quando lá chegas.",
+    "doneSection": "Atingidos",
+    "savedOf": "{saved} de {target}",
+    "left": "Faltam {amount}",
+    "reached": "Objetivo atingido",
+    "pace": "A {amount} por mês, chegas lá em {month}.",
+    "needed": "Para lá chegares em {month}, põe de parte {amount} por mês.",
+    "late": "A data já passou: faltam {amount}.",
+    "noPlan": "Indica um valor por mês ou uma data para veres quando lá chegas.",
+    "contributions": "Dinheiro posto de parte",
+    "contributionsEmpty": "Ainda não puseste nada de parte.",
+    "add": "Pôr de parte",
+    "withdraw": "Tirar",
+    "amount": "Valor",
+    "putAside": "Posto de parte",
+    "tookOut": "Retirado",
+    "edit": "Editar",
+    "form": {
+      "titleNew": "Novo objetivo",
+      "editTitle": "Editar objetivo",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Viagem aos Açores",
+      "target": "Meta",
+      "targetDate": "Até",
+      "monthly": "Por mês",
+      "account": "Guardado em",
+      "noAccount": "—",
+      "optional": "Opcional",
+      "create": "Criar objetivo",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "archive": "Arquivar objetivo",
+      "confirmArchive": "Toca outra vez para arquivar",
+      "archiving": "A arquivar…",
+      "archiveHint": "Os objetivos arquivados saem da lista; o que puseste de parte fica registado."
+    },
+    "errors": {
+      "name": "Escreve um nome.",
+      "tooLong": "Usa no máximo {max} caracteres.",
+      "target": "Escreve uma meta acima de zero, como 2500.",
+      "monthly": "Escreve um valor mensal acima de zero, ou deixa vazio.",
+      "date": "Escolhe uma data válida.",
+      "account": "Escolhe uma conta da lista.",
+      "amount": "Escreve um valor acima de zero.",
+      "save": "Não foi possível guardar. Tenta outra vez.",
+      "notFound": "Este objetivo já não existe."
+    }
   }
 }
