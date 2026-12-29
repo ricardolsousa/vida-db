@@ -22,12 +22,14 @@ export function BudgetForm({
   categories = [],
   amount,
   warnAt = 80,
+  children,
 }: {
   id?: string;
   category?: string;
   categories?: Category[];
   amount?: number;
   warnAt?: number;
+  children?: React.ReactNode; // shown below the form, before Delete (the month's expenses)
 }) {
   const t = useTranslations("Budgets");
   const locale = useLocale() as Locale;
@@ -93,6 +95,8 @@ export function BudgetForm({
         <FormError message={state?.error} />
         <SubmitButton pending={pending} disabled={noneLeft} label={id ? t("save") : t("create")} pendingLabel={t("saving")} />
       </form>
+
+      {children}
 
       {id && (
         <ConfirmDeleteButton

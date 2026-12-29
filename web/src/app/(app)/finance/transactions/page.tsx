@@ -10,6 +10,7 @@ import { LinkIcon } from "@/components/vida/pending";
 import { addDays, monthName, monthRange, shortDate, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
+import { groupByDay } from "@/lib/transaction-list";
 import { TRANSACTION_ROW_SELECT, TransactionRow } from "../transaction-row";
 import { TypeFilterChips, type TypeFilter } from "./filter";
 
@@ -46,13 +47,7 @@ export default async function Transactions({
   const { data, count, error } = await query;
   if (error) throw new Error("Could not load transactions.");
 
-  // Group by day (already sorted).
-  const days: { date: string; rows: typeof data }[] = [];
-  for (const row of data) {
-    const last = days.at(-1);
-    if (last?.date === row.occurred_on) last.rows.push(row);
-    else days.push({ date: row.occurred_on, rows: [row] });
-  }
+  const days = groupByDay(data);
 
   const dayLabel = (date: string) =>
     date === today ? t("today") : date === addDays(today, -1) ? t("yesterday") : shortDate(date, locale);
