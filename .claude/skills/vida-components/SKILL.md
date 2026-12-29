@@ -25,7 +25,7 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Card | `ui/card`: `Card` (variant `default`, `hero`, `feature`, `list`) + `CardHeader/Title/Description/Content/Footer`. Use `list` for cards of tappable rows (`ListRow` with `href`): 8px gap, and other text inside uses `px-2` to line up. No negative margins |
 | Status chip | `ui/badge`: variant `ok`, `warn`, `info`, `amber`, `blue` |
 | Filters | `ui/toggle-group` (`type="single"`) |
-| Progress bar | `ui/progress` (`tone`, `onHero`); `progressTone(pct)` from `ui/progress-tone` (usable in server components) |
+| Progress bar | `ui/progress` (`tone`, `onHero`); `budgetTone(pct, warnAt)` from `ui/progress-tone` (usable in server components). One budget's row: `vida/budget-bar` (`BudgetBar`; `name`, `caption`, `pct`, `warnAt`) |
 | Completed task | `ui/checkbox` |
 | Segmented control | `ui/tabs` |
 | Fields | `ui/input`, `ui/textarea`, `ui/label`, `ui/switch`, `vida/field-row` |
