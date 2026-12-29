@@ -8,7 +8,9 @@ description: Vida's Today screen, the "Needs attention" block, global search, pu
 Read `vida-base` first. Views and functions in `references/0005_views_rls.sql`.
 
 ## Today screen (`src/app/(app)/page.tsx`)
-Greeting → summary card (total balance from `v_account_balances`, budget bar from `v_budget_progress`) → "Needs attention" (`v_today_alerts`, 5 most urgent) → today's tasks → today's habits. Shortcuts to the other tabs. Everything in `Promise.all`; the screen is `force-dynamic`. Empty states with a positive message ("All caught up.").
+Greeting → summary card (total balance from `v_account_balances`, budget bar from `v_budget_progress`) → "Needs attention" → "Today's tasks" (due today, open, top level, with `TaskCheck` and the priority chip; overdue ones are under "Needs attention"). Everything in `Promise.all`; the screen is `force-dynamic`. Empty states with a positive message ("All caught up.").
+
+"Needs attention" comes from `loadAttention(supabase, today)` in `lib/attention.ts`, with `today = todayIn(timezone)` (the household's date, never the server's `current_date`). Order: dated items by days left (overdue tasks; payments = `recurring_items` that aren't income, not paused, not past `ends_on`, within their own `remind_days_before`, checked in code since it compares two columns; reminders and documents from `v_today_alerts`), then budgets at or above `warn_at_pct` (highest % first), then one line for the habits still to do today. Rows link where to act: task → `/tasks/[id]`, budget → `/finance`, habits → `/tasks/habits`; payments, reminders and documents have no screen yet (no link). Chips: late = solid `destructive` ("2 days ago"), today/tomorrow = `warn`, later = `amber`; budget % `amber`, ≥ 100 % `warn`.
 
 ## `v_today_alerts`
 Columns: `source (reminder|recurring|document)`, `source_id`, `household_id`, `entity_id`, `title`, `due_on`, `days_left` (negative = overdue). Combines open reminders, recurring items coming due and documents expiring within `remind_days_before`. For a new alert type, add a `union all` in a new migration (keeping the same columns). Colours: overdue `coral`, upcoming `amber`.

@@ -44,7 +44,15 @@
     "todaysTasks": "Tarefas de hoje",
     "noTasks": "Sem tarefas para hoje.",
     "dueIn": "{days, plural, =0 {hoje} =1 {amanhã} other {em # dias}}",
-    "overdue": "{days, plural, =1 {há # dia} other {há # dias}}"
+    "late": "{days, plural, =1 {Há # dia} other {Há # dias}}",
+    "task": "Tarefa",
+    "payment": "Pagamento",
+    "reminder": "Lembrete",
+    "document": "Documento",
+    "budgetOf": "{spent} de {budget}",
+    "overBudget": "Acima do orçamento",
+    "habitsLeft": "{count, plural, =1 {1 hábito por fazer hoje} other {# hábitos por fazer hoje}}",
+    "openTasks": "Todas as tarefas"
   },
   "Finance": {
     "title": "Finanças",

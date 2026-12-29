@@ -8,6 +8,7 @@ import { ListRow } from "@/components/vida/list-row";
 import { icons } from "@/components/vida/icons";
 import { PageHeader } from "@/components/vida/page-header";
 import { LinkIcon } from "@/components/vida/pending";
+import { PRIORITY_TONE } from "@/components/vida/tones";
 import { addDays, shortDate, startOfDayIso, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
@@ -19,8 +20,6 @@ import { TaskCheck } from "./task-check";
 
 export const dynamic = "force-dynamic";
 
-// Chip colour per priority (Badge tones); overdue uses the solid "destructive" chip.
-const PRIORITY_TONE = { high: "warn", medium: "amber", low: "blue" } as const;
 
 // Views set the date window: Today = due today or earlier (done = done today), Week = due within
 // 6 days (overdue counts as today), All = no window. A chosen day replaces the window.
