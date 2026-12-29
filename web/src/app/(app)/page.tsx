@@ -79,7 +79,7 @@ export default async function Today() {
         return (
           <ListRow
             key={key}
-            href="/finance"
+            href="/finance/budgets"
             icon="coin"
             tone={item.pct >= 100 ? "warn" : "amber"}
             title={item.title}

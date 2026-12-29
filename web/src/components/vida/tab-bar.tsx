@@ -22,6 +22,7 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
 // Screens with their own add field at the top (the shopping list) show no + button.
 // The most specific path comes first (the first match wins).
 const quickAdd: Record<string, string> = {
+  "/finance/budgets": "/finance/budgets/new",
   "/finance": "/finance/add",
   "/tasks/habits": "/tasks/habits/new",
   "/tasks/notes": "/tasks/notes/new",
