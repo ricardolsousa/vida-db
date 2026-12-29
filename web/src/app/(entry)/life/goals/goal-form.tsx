@@ -16,7 +16,8 @@ import { archiveGoal, createGoal, updateGoal } from "./actions";
 
 // New savings goal (no `goal`) or edit one: name, target, by when and per month (both optional,
 // they drive the forecast), and the account the money is kept in (optional). Archive when editing.
-export function GoalForm({ goal, accounts }: { goal?: Goal; accounts: { id: string; name: string }[] }) {
+// `children` = the type switch on "new".
+export function GoalForm({ goal, accounts, children }: { goal?: Goal; accounts: { id: string; name: string }[]; children?: React.ReactNode }) {
   const t = useTranslations("Goals.form");
   const locale = useLocale() as Locale;
   const [state, onSubmit, pending] = useFormAction(goal ? updateGoal.bind(null, goal.id) : createGoal);
@@ -38,6 +39,7 @@ export function GoalForm({ goal, accounts }: { goal?: Goal; accounts: { id: stri
   return (
     <main className="flex flex-col gap-3.5">
       <EntryHeader title={goal ? t("editTitle") : t("titleNew")} href={goal ? `/life/goals/${goal.id}` : "/life/goals"} />
+      {children}
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">
