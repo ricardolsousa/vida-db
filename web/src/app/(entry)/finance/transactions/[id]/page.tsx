@@ -49,10 +49,10 @@ export default async function EditTransactionPage({
   if (error) throw new Error("Could not load the transaction.");
   if (!txn) notFound();
 
-  // The list's filters, kept on the close link and after saving/deleting.
+  // Where it was opened from (the list's filters or a budget), kept on the close link and after saving/deleting.
   const filters = cleanListFilters(sp);
   const back = transactionListHref(filters);
-  const hidden = { return_type: filters.type ?? "", return_month: filters.month ?? "" };
+  const hidden = { return_type: filters.type ?? "", return_month: filters.month ?? "", return_budget: filters.budget ?? "" };
 
   if (txn.transfer_id || txn.kind === "transfer") {
     return <TransferSummary id={txn.id} transferId={txn.transfer_id} back={back} hidden={hidden} />;

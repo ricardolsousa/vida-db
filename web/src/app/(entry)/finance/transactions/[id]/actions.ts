@@ -10,8 +10,9 @@ import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import { transactionListHref } from "@/lib/transaction-list";
 
-// Where to go after saving or deleting: the list, with the filters it had (validated).
-const backTo = (fd: FormData) => transactionListHref({ type: field(fd, "return_type"), month: field(fd, "return_month") });
+// Where to go after saving or deleting: the list with the filters it had, or the budget (validated).
+const backTo = (fd: FormData) =>
+  transactionListHref({ type: field(fd, "return_type"), month: field(fd, "return_month"), budget: field(fd, "return_budget") });
 
 function revalidateFinance() {
   revalidatePath("/finance", "layout");
