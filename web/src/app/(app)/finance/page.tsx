@@ -2,8 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { progressTone } from "@/components/ui/progress-tone";
+import { BudgetBar } from "@/components/vida/budget-bar";
 import { HeroCard } from "@/components/vida/hero-card";
 import { icons } from "@/components/vida/icons";
 import { ListRow } from "@/components/vida/list-row";
@@ -20,7 +19,7 @@ export const dynamic = "force-dynamic";
 // Finance summary, top to bottom: how much there is (balance), where to go (accounts,
 // transactions), where the money went this month (spending, budgets) and what happened last.
 export default async function Finance() {
-  const [t, locale, supabase] = await Promise.all([getTranslations("Finance"), getLocale(), createClient()]);
+  const [t, tb, locale, supabase] = await Promise.all([getTranslations("Finance"), getTranslations("Budgets"), getLocale(), createClient()]);
   const { householdId, timezone } = await getHouseholdContext(supabase);
   const month = todayIn(timezone).slice(0, 7); // "today" in the profile's time zone, not UTC
   const range = monthRange(month);
@@ -29,7 +28,7 @@ export default async function Finance() {
     loadAccountsWithBalances(supabase),
     supabase.rpc("spending_by_category", { p_household: householdId, p_from: range.start, p_to: range.end }),
     // Current-month budgets, most used first. (The view takes "this month" from the database clock, UTC.)
-    supabase.from("v_budget_progress").select("budget_id, category_name, budget, spent, pct").order("pct", { ascending: false }).limit(3),
+    supabase.from("v_budget_progress").select("budget_id, category_name, budget, spent, pct, warn_at_pct").order("pct", { ascending: false }).limit(3),
     supabase
       .from("transactions")
       .select(TRANSACTION_ROW_SELECT)
@@ -66,6 +65,14 @@ export default async function Finance() {
           end={chevron}
           href="/finance/transactions"
         />
+        <ListRow
+          icon="bolt"
+          tone="amber"
+          title={tb("title")}
+          subtitle={budgets.data.length ? tb("hint") : tb("none")}
+          end={chevron}
+          href="/finance/budgets"
+        />
       </Card>
 
       <Card aria-labelledby="spending-title" role="group">
@@ -76,20 +83,15 @@ export default async function Finance() {
       {budgets.data.length > 0 && (
         <Card aria-labelledby="budgets-title" role="group">
           <h2 id="budgets-title" className="type-headline">{t("budgets")}</h2>
-          {budgets.data.map((b) => {
-            const pct = Number(b.pct ?? 0);
-            return (
-              <div key={b.budget_id} className="space-y-2">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="type-headline truncate">{b.category_name}</span>
-                  <span className="type-caption shrink-0 text-muted-foreground">
-                    {t("budgetOf", { spent: money(Number(b.spent ?? 0), locale), budget: money(Number(b.budget ?? 0), locale) })}
-                  </span>
-                </div>
-                <Progress value={pct} tone={progressTone(pct)} aria-label={b.category_name ?? undefined} />
-              </div>
-            );
-          })}
+          {budgets.data.map((b) => (
+            <BudgetBar
+              key={b.budget_id}
+              name={b.category_name ?? ""}
+              caption={t("budgetOf", { spent: money(Number(b.spent ?? 0), locale), budget: money(Number(b.budget ?? 0), locale) })}
+              pct={Number(b.pct ?? 0)}
+              warnAt={Number(b.warn_at_pct ?? 80)}
+            />
+          ))}
         </Card>
       )}
 
