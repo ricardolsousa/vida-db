@@ -13,8 +13,13 @@ Life `/life` · Home `/life/home` · Car `/life/cars/[id]` · Refuel `/life/cars
 ## Model: everything is an entity
 `entities(kind: property|vehicle|pet|person|appliance|trip, name, subtitle, attributes jsonb, photo_path)`. Type-specific data lives in `attributes`:
 - vehicle `{plate, make, model, year, fuel}` · pet `{species, breed, birth_date, chip}` · property `{address, ownership, area_m2}` · person `{birth_date, sizes, gift_ideas}` · appliance `{brand, purchased_on, warranty_until, price}` · trip `{destination, starts_on, ends_on, budget}`.
-Validate `attributes` with Zod per `kind` in the Server Action (the DB only guarantees it is an object).
+Validate `attributes` per `kind` in the Server Action, by hand like the rest of the app (no Zod), and read them back through a helper that keeps only known, well-typed keys (`carAttributes` in `lib/life.ts`): the DB only guarantees it is an object.
 Each entity page combines: `reminders`, `transactions` (by `entity_id`), `documents`, `tasks`/`task_lists`, `notes`, and the specific tables below.
+
+## Built so far (part 1: cars and reminders)
+- `/life`: open reminders due within `REMINDER_WINDOW_DAYS` (60, overdue included) with `ReminderRow` (`DoneCheck` tick + `DueBadge`), then the cars as tiles + "Add car". Other kinds (home, pets…) aren't shown as things yet; their reminders are.
+- `/life/cars/[id]`: details (`dl`), every open reminder of the car, latest 10 expenses with `entity_id` (`TransactionRow`). New/edit/archive in `(entry)/life/cars` (`CarForm`: name, make, model, year, plate upper-cased, fuel from `FUELS`); `subtitle` = `carSubtitle()` ("VW Polo · 2019"). Cars are archived, never deleted.
+- Reminders: `(entry)/life/reminders/new` (`?entity=` links it and returns to the car) and `/[id]` (`?from=car` returns to the car). Title, type (`REMINDER_CATEGORIES`), date, warn days, repeat, optional thing (`loadThings`). `setReminderDone` only marks done (no undo: the repeat trigger would create the next one twice). Actions in `(entry)/life/actions.ts`; `refresh()` revalidates `/life` and `/` (Today lists reminders, rows link to `/life/reminders/[id]`).
 
 ## Specific tables
 - **Reminders** `reminders` (`category`, `due_on`, `remind_days_before`, `repeat_*`, `snoozed_until`). Completing a repeating one creates the next via trigger. Inspection, insurance, road tax (IUC), vaccine, warranty, birthday.

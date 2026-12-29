@@ -31,6 +31,8 @@ Read `vida-base` first. The "Vida" design system (artifact) is the design source
 | Fields | `ui/input`, `ui/textarea`, `ui/label`, `ui/switch`, `vida/field-row` |
 | List row | `vida/list-row` (`ListRow`; `icon` draws the tinted tile, `tone`, `href`) |
 | Entry screen | `vida/entry-header` (`EntryHeader`; `title`, `href`): title + close button of add/edit screens. Fields: `FieldRow` + `fieldInput` class from `vida/field-row` (add a width for inputs). Errors: `vida/form-error` (`FormError`; `message`). Save: `SubmitButton` from `vida/pending` |
+| Tick | `vida/done-check` (`DoneCheck`; `id`, `done`, `label`, `action(id, done)`): optimistic round tick; `TaskCheck` wraps it for tasks |
+| Due chip | `vida/due-badge` (`DueBadge`; `days`, `date`, server): late = solid red "2 days ago", today/tomorrow coral, ≤ 14 days amber "In 5 days", later blue "12 Jan" (`dayMonth`) |
 | Habit day | `vida/habit-day` (`HabitDay`; `label`, `done`, `today` ring, `off` muted, `ariaLabel`, `onClick` → 44px button) |
 | Inline add | `vida/inline-add-form` (`InlineAddForm`; `action`, `label`, `placeholder`, optional `extra` short second field): one field + a + button, clears on success |
 | Delete button | `vida/confirm-delete-button` (`ConfirmDeleteButton`; `action`, `id`, `hidden`, `labels`): two taps (arm, then delete), never the primary button |
