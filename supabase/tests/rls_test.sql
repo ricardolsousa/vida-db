@@ -48,6 +48,11 @@ begin
   -- budget
   insert into budgets (household_id,category_id,amount) values (h,c,200);
   insert into savings_goals (household_id,name,target_amount) values (h,'Trip',1000);
+  -- personal goal (ana only): progress adds up, a log can't point at another person's goal
+  insert into personal_goals (id,title,target_value,unit) values ('eeeeeeee-0000-0000-0000-000000000001','Read',12,'books');
+  insert into personal_goal_logs (goal_id,amount) select id,3 from personal_goals where title='Read';
+  insert into personal_goal_logs (goal_id,amount) select id,-1 from personal_goals where title='Read';
+  perform _assert('personal goal progress adds up', (select done from v_personal_goal_progress) = 2);
   perform _assert('budget 25%', (select pct from v_budget_progress where category_id=c) = 25.0);
   -- spending by category (migration 20261222000001): subcategories roll up, income and transfers left out
   insert into categories (household_id,parent_id,name) values (h,c,'Restaurants') returning id into g;
@@ -132,6 +137,10 @@ begin
   perform _assert('cannot change another household''s budget', n = 0);
   perform _assert('another household sees no reminders', (select count(*) from reminders) = 0);
   perform _assert('another household sees no savings goals', (select count(*) from savings_goals) = 0);
+  perform _assert('another person sees no personal goals', (select count(*) from personal_goals) = 0);
+  perform _assert('another person sees no goal progress', (select count(*) from v_personal_goal_progress) = 0);
+  begin insert into personal_goal_logs (goal_id, amount) values ('eeeeeeee-0000-0000-0000-000000000001', 1); perform _assert('cannot log on someone else''s goal', false);
+  exception when foreign_key_violation or insufficient_privilege then perform _assert('cannot log on someone else''s goal', true); end;
   begin insert into accounts (household_id,name,type) select h,'hack','cash' from ha; perform _assert('RLS blocks inserting into another household', false);
   exception when insufficient_privilege then perform _assert('RLS blocks inserting into another household', true); end;
   begin insert into households (name, created_by) values ('x','aaaaaaaa-0000-0000-0000-000000000001'); perform _assert('cannot create a household on behalf of someone else', false);
@@ -251,6 +260,8 @@ do $$ begin
   exception when insufficient_privilege then perform _assert('anon cannot read views', true); end;
   begin perform public.current_context(); perform _assert('anon cannot read the context', false);
   exception when insufficient_privilege then perform _assert('anon cannot read the context', true); end;
+  begin perform count(*) from public.personal_goals; perform _assert('anon cannot read personal goals', false);
+  exception when insufficient_privilege then perform _assert('anon cannot read personal goals', true); end;
   begin perform public.search_all('x', 5); perform _assert('anon cannot call functions', false);
   exception when insufficient_privilege then perform _assert('anon cannot call functions', true); end;
 end $$;
