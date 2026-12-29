@@ -1,7 +1,8 @@
 // Plain module (no "use client") so server components can pick a tone too.
 export type ProgressTone = "default" | "warn" | "danger";
 
-// Fill follows the risk: brand < 70%, amber 70–85%, coral above.
-export function progressTone(pct: number): ProgressTone {
-  return pct > 85 ? "danger" : pct >= 70 ? "warn" : "default";
+
+// Budgets follow their own warning (warn_at_pct): brand below it, amber from it, coral from 100%.
+export function budgetTone(pct: number, warnAt: number): ProgressTone {
+  return pct >= 100 ? "danger" : pct >= warnAt ? "warn" : "default";
 }

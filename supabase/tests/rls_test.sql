@@ -122,7 +122,13 @@ grant select on ha to authenticated;
 set role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 do $$
+declare n int;
 begin
+  -- Budgets (ana's household has one): invisible and untouchable from another household.
+  perform _assert('another household sees no budgets', (select count(*) from budgets) = 0);
+  update budgets set amount = 1;
+  get diagnostics n = row_count;
+  perform _assert('cannot change another household''s budget', n = 0);
   begin insert into accounts (household_id,name,type) select h,'hack','cash' from ha; perform _assert('RLS blocks inserting into another household', false);
   exception when insufficient_privilege then perform _assert('RLS blocks inserting into another household', true); end;
   begin insert into households (name, created_by) values ('x','aaaaaaaa-0000-0000-0000-000000000001'); perform _assert('cannot create a household on behalf of someone else', false);

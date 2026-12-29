@@ -418,5 +418,37 @@
       "delete": "Delete note",
       "onlyAuthorDeletes": "Only the person who wrote it can delete this note."
     }
+  },
+  "Budgets": {
+    "title": "Budgets",
+    "hint": "Monthly limits per category",
+    "none": "No budgets yet",
+    "summary": "{spent} of {budget} this month",
+    "empty": "No budgets yet. Add one with + to see how much is left each month.",
+    "left": "{amount} left",
+    "over": "{amount} over",
+    "titleNew": "New budget",
+    "editTitle": "Edit budget",
+    "category": "Category",
+    "chooseCategory": "Choose",
+    "amount": "Per month",
+    "warnAt": "Warn at",
+    "create": "Add budget",
+    "delete": "Delete budget",
+    "categoryLocked": "To use another category, delete this budget and add a new one.",
+    "noCategories": "Every expense category already has a budget.",
+    "save": "Save",
+    "saving": "Saving…",
+    "confirmDelete": "Tap again to delete",
+    "deleting": "Deleting…",
+    "errors": {
+      "category": "Choose a category.",
+      "duplicate": "This category already has a budget.",
+      "amount": "Write an amount above zero, like 400 or 400,50.",
+      "warn": "Choose a warning between 1 and 100 %.",
+      "save": "Couldn't save the budget. Try again.",
+      "delete": "Couldn't delete the budget. Try again.",
+      "notFound": "This budget no longer exists."
+    }
   }
 }
