@@ -56,6 +56,13 @@ export function shortDate(isoDate: string, locale: Locale) {
   return `${capitalise(weekday)}, ${d.getUTCDate()} ${fmt({ month: "short" })}`;
 }
 
+// "12 Jan" / "12 jan": a date without the weekday.
+export function dayMonth(isoDate: string, locale: Locale) {
+  const d = utc(isoDate);
+  const month = new Intl.DateTimeFormat(intlLocale[locale], { month: "short", timeZone: "UTC" }).format(d).replace(/\.$/, "");
+  return `${d.getUTCDate()} ${month}`;
+}
+
 // "December" / "Dezembro", optionally with the year.
 export function monthName(ym: string, locale: Locale, withYear = false) {
   const name = new Intl.DateTimeFormat(intlLocale[locale], { month: "long", timeZone: "UTC" }).format(utc(`${ym}-01`));
