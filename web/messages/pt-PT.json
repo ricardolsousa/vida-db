@@ -418,5 +418,37 @@
       "delete": "Apagar nota",
       "onlyAuthorDeletes": "Só quem escreveu esta nota a pode apagar."
     }
+  },
+  "Budgets": {
+    "title": "Orçamentos",
+    "hint": "Limites mensais por categoria",
+    "none": "Ainda sem orçamentos",
+    "summary": "{spent} de {budget} este mês",
+    "empty": "Ainda não tens orçamentos. Adiciona um com + para veres quanto sobra em cada mês.",
+    "left": "Faltam {amount}",
+    "over": "Passaste {amount}",
+    "titleNew": "Novo orçamento",
+    "editTitle": "Editar orçamento",
+    "category": "Categoria",
+    "chooseCategory": "Escolher",
+    "amount": "Por mês",
+    "warnAt": "Avisar aos",
+    "create": "Criar orçamento",
+    "delete": "Apagar orçamento",
+    "categoryLocked": "Para usar outra categoria, apaga este orçamento e cria um novo.",
+    "noCategories": "Todas as categorias de despesa já têm orçamento.",
+    "save": "Guardar",
+    "saving": "A guardar…",
+    "confirmDelete": "Toca outra vez para apagar",
+    "deleting": "A apagar…",
+    "errors": {
+      "category": "Escolhe uma categoria.",
+      "duplicate": "Esta categoria já tem orçamento.",
+      "amount": "Escreve um valor acima de zero, como 400 ou 400,50.",
+      "warn": "Escolhe um aviso entre 1 e 100 %.",
+      "save": "Não foi possível guardar o orçamento. Tenta outra vez.",
+      "delete": "Não foi possível apagar o orçamento. Tenta outra vez.",
+      "notFound": "Este orçamento já não existe."
+    }
   }
 }
