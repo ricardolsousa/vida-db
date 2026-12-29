@@ -441,6 +441,9 @@
     "saving": "A guardar…",
     "confirmDelete": "Toca outra vez para apagar",
     "deleting": "A apagar…",
+    "expensesTitle": "Despesas de {month}",
+    "expensesEmpty": "Ainda não há despesas nesta categoria este mês.",
+    "expensesCount": "{count, plural, =1 {1 despesa} other {# despesas}} · {total}",
     "errors": {
       "category": "Escolhe uma categoria.",
       "duplicate": "Esta categoria já tem orçamento.",

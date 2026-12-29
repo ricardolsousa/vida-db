@@ -441,6 +441,9 @@
     "saving": "Saving…",
     "confirmDelete": "Tap again to delete",
     "deleting": "Deleting…",
+    "expensesTitle": "Expenses in {month}",
+    "expensesEmpty": "No expenses in this category this month.",
+    "expensesCount": "{count, plural, =1 {1 expense} other {# expenses}} · {total}",
     "errors": {
       "category": "Choose a category.",
       "duplicate": "This category already has a budget.",
