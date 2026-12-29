@@ -82,7 +82,7 @@ begin
   insert into public.entities (household_id, kind, name, subtitle, attributes, created_by)
   values (hid, 'property', 'Home', '2-bed flat · Lisbon', '{"address":"Rua das Flores 12, Lisbon"}', uid) returning id into e_home;
   insert into public.entities (household_id, kind, name, subtitle, attributes, created_by)
-  values (hid, 'vehicle', 'Polo', 'VW Polo · 2019', '{"plate":"AA-00-ZZ","fuel":"gasoline","year":2019}', uid) returning id into e_polo;
+  values (hid, 'vehicle', 'Polo', 'VW Polo · 2019', '{"make":"VW","model":"Polo","plate":"AA-00-ZZ","fuel":"gasoline","year":2019}', uid) returning id into e_polo;
   insert into public.entities (household_id, kind, name, subtitle, attributes, created_by)
   values (hid, 'pet', 'Luna', 'Cat · 4 years', '{"species":"cat","birth_date":"2022-05-03"}', uid) returning id into e_luna;
 
@@ -291,6 +291,15 @@ begin
     (hid, uid, 'Gate code and Wi-Fi', E'Gate: press the button twice.\nWi-Fi: network Vida.', '{home}', true, 'household'),
     (hid, uid, 'Ideas for Ana''s birthday', 'Dinner at the usual place, a book from her list.', '{}', false, 'private'),
     (hid, uid, 'Orange cake', E'4 eggs\n200 g sugar\nZest of 2 oranges', '{recipes}', false, 'household');
+
+  -- Reminders (Life tab): the Polo's inspection, insurance and road tax, Luna's vaccine, and one
+  -- with no thing. Yearly ones create the next when ticked (trigger reminders_spawn_next).
+  insert into public.reminders (household_id, entity_id, category, title, due_on, remind_days_before, repeat_frequency, created_by) values
+    (hid, e_polo, 'inspection', 'Periodic inspection', current_date + 5,  14, 'yearly', uid),
+    (hid, e_polo, 'insurance',  'Car insurance',       current_date + 80, 30, 'yearly', uid),
+    (hid, e_polo, 'tax',        'Road tax (IUC)',      current_date - 3,  7,  null,     uid),
+    (hid, e_luna, 'vaccine',    'Rabies vaccine',      current_date + 14, 7,  'yearly', uid),
+    (hid, null,   'document',   'Renew ID card',       current_date + 30, 30, null,     uid);
 
   raise notice 'seed: household % created with demo data', hid;
 end $$;
