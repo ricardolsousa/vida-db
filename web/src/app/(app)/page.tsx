@@ -2,20 +2,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { DueBadge } from "@/components/vida/due-badge";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
 import { PRIORITY_TONE } from "@/components/vida/tones";
 import type { Locale } from "@/i18n/locales";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { loadAttention, type AttentionItem } from "@/lib/attention";
-import { money, todayIn } from "@/lib/format";
+import { addDays, money, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import { TaskCheck } from "./tasks/task-check";
 
 export const dynamic = "force-dynamic";
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default async function Today() {
   const [t, tt, locale, supabase] = await Promise.all([getTranslations("Today"), getTranslations("Tasks"), getLocale(), createClient()]);
@@ -37,13 +36,7 @@ export default async function Today() {
   const name = context.displayName?.split(" ")[0] || "";
   const eur = (n: number) => money(n, locale as Locale);
 
-  // A date chip: late (solid red), due today or tomorrow (coral), later (amber).
-  const due = (days: number) =>
-    days < 0 ? (
-      <Badge variant="destructive">{cap(t("late", { days: -days }))}</Badge>
-    ) : (
-      <Badge variant={days <= 1 ? "warn" : "amber"}>{cap(t("dueIn", { days }))}</Badge>
-    );
+  const due = (days: number) => <DueBadge days={days} date={addDays(today, days)} />;
 
   const row = (item: AttentionItem) => {
     const key = `${item.kind}-${item.id}`;
@@ -67,7 +60,8 @@ export default async function Today() {
         return (
           <ListRow
             key={key}
-            className="px-2 py-1.5"
+            href={item.kind === "reminder" ? `/life/reminders/${item.id}` : undefined}
+            className={item.kind === "reminder" ? undefined : "px-2 py-1.5"}
             icon={item.kind === "document" ? "doc" : "bolt"}
             tone="blue"
             title={item.title}
