@@ -8,7 +8,7 @@ description: Vida's Finance tab - accounts, transactions, categories, budgets, s
 Read `vida-base` first. Full schema: `references/0002_finance.sql`.
 
 ## Screens (design) → suggested routes
-Finance `/finance` · Transactions `/finance/transactions` (`?type=expenses|income`, `?month=YYYY-MM`) · Add `/finance/add` (numeric keypad, FAB; `?type=income|transfer`) · Budgets `/finance/budgets` · Accounts `/finance/accounts` · Savings `/finance/savings` · Subscriptions `/finance/subscriptions` · Debts `/finance/debts`.
+Finance `/finance` · Transactions `/finance/transactions` (`?type=expenses|income`, `?month=YYYY-MM`) · Add `/finance/add` (numeric keypad, FAB; `?type=income|transfer`) · Budgets `/finance/budgets` · Accounts `/finance/accounts` · Savings goals live in the Life tab: `/life/goals` · Subscriptions `/finance/subscriptions` · Debts `/finance/debts`.
 
 ## Tables
 `accounts` · `categories` (subcategories via `parent_id`) · `transactions` · `recurring_items` · `budgets` · `savings_goals` + `goal_contributions` · `debts` + `debt_payments`.
@@ -23,7 +23,7 @@ Views: `v_account_balances`, `v_budget_progress` (current month, includes subcat
 - Budget: unique per (household, category, `starts_on`). Alerts at `warn_at_pct` (80%) and at 100%.
 - Built: `/finance/budgets` (row in the Finance summary; the floating + opens `/finance/budgets/new`). This month's budgets from `v_budget_progress`, most used first, with `BudgetBar` (`components/vida/budget-bar.tsx`, shared with the summary; colour from `budgetTone(pct, warn_at_pct)`) and what's left or over. One open budget per category (`ends_on` null): new offers the top-level expense categories without one; edit changes only the amount and warning (the category is locked: delete and add another), and lists this month's expenses that count towards it (its category and subcategories, grouped by day with `groupByDay`). Each expense opens with `?budget=<id>`, so its close link and save/delete return to the budget (`transactionListHref` / `return_budget`). `starts_on` = first day of this month in the household's time zone. Amounts typed in the UI language's format (`parseMoneyInput`).
 - Linking transactions to an entity (`entity_id`: Luna, Polo, Home) feeds the entity pages in the Life tab; the category's `entity_kind` suggests the entity (Car → vehicle).
-- Savings goal: progress = sum of `goal_contributions` (negative = withdrawal). Projection: `(target - saved) / monthly_contribution` months.
+- Savings goal: progress = sum of `goal_contributions` (negative = withdrawal). Built in the Life tab (`/life/goals`, see `vida-life`); maths in `lib/goals.ts` (`loadGoals`, `projection`).
 - One currency per household (`households.currency`).
 
 ## Query patterns

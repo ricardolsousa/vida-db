@@ -21,6 +21,12 @@ Each entity page combines: `reminders`, `transactions` (by `entity_id`), `docume
 - `/life/cars/[id]`: details (`dl`), every open reminder of the car, latest 10 expenses with `entity_id` (`TransactionRow`). New/edit/archive in `(entry)/life/cars` (`CarForm`: name, make, model, year, plate upper-cased, fuel from `FUELS`); `subtitle` = `carSubtitle()` ("VW Polo · 2019"). Cars are archived, never deleted.
 - Reminders: `(entry)/life/reminders/new` (`?entity=` links it and returns to the car) and `/[id]` (`?from=car` returns to the car). Title, type (`REMINDER_CATEGORIES`), date, warn days, repeat, optional thing (`loadThings`). `setReminderDone` only marks done (no undo: the repeat trigger would create the next one twice). Actions in `(entry)/life/actions.ts`; `refresh()` revalidates `/life` and `/` (Today lists reminders, rows link to `/life/reminders/[id]`).
 
+## Goals (part 1: savings)
+- `/life/goals` (row on `/life` with the totals; the floating + opens `/life/goals/new`): open goals, then "Reached" (saved ≥ target, derived; `completed_at` isn't used). `GoalSummary`: saved of target, bar, and one line from `projection(goal, today)` in `lib/goals.ts`: with a date, how much a month is needed (counting this month); date passed, how much is left (coral); with only a monthly amount, the month it gets there; neither, a hint. Months read "agosto de 2027" / "August 2027" (`monthYear`).
+- `/life/goals/[id]`: progress, `ContributionForm` (Put aside / Take out + amount; stored positive / negative, dated today in the household's time zone; clears after saving) and the history. No floating + there (`ownAdd`). Contributions are a record only: they don't create transactions or move money.
+- `GoalForm` (new/edit): name, target, by when and per month (optional, they drive the forecast), kept in (account, optional); archive, never delete.
+- Part 2 (next): personal goals without money (a number with a unit, or milestones), which needs a migration.
+
 ## Specific tables
 - **Reminders** `reminders` (`category`, `due_on`, `remind_days_before`, `repeat_*`, `snoozed_until`). Completing a repeating one creates the next via trigger. Inspection, insurance, road tax (IUC), vaccine, warranty, birthday.
 - **Cars** `vehicle_fuel_logs` (unique per `(entity_id, odometer_km)`; `price_per_liter` is generated). Consumption: view `v_vehicle_fuel_stats` (L/100 km between full tanks; `full_tank=false` is added to the next one). When logging a refuel, also create the expense (Car category, `entity_id`) and store `transaction_id`.
