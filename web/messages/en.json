@@ -542,5 +542,58 @@
       "delete": "Couldn't delete. Try again.",
       "notFound": "This no longer exists."
     }
+  },
+  "Goals": {
+    "title": "Goals",
+    "hint": "{count, plural, =1 {1 saving goal} other {# saving goals}} · {saved} of {target}",
+    "none": "Save for a trip, a car or a rainy day",
+    "savings": "Savings",
+    "empty": "No goals yet. Add one with + and see when you'll get there.",
+    "doneSection": "Reached",
+    "savedOf": "{saved} of {target}",
+    "left": "{amount} to go",
+    "reached": "Goal reached",
+    "pace": "At {amount} a month you'll get there in {month}.",
+    "needed": "To get there by {month}, put aside {amount} a month.",
+    "late": "The date has passed: {amount} to go.",
+    "noPlan": "Add a monthly amount or a date to see when you'll get there.",
+    "contributions": "Money put aside",
+    "contributionsEmpty": "Nothing put aside yet.",
+    "add": "Put aside",
+    "withdraw": "Take out",
+    "amount": "Amount",
+    "putAside": "Put aside",
+    "tookOut": "Took out",
+    "edit": "Edit",
+    "form": {
+      "titleNew": "New goal",
+      "editTitle": "Edit goal",
+      "name": "Name",
+      "namePlaceholder": "e.g. Azores trip",
+      "target": "Target",
+      "targetDate": "By",
+      "monthly": "Per month",
+      "account": "Kept in",
+      "noAccount": "—",
+      "optional": "Optional",
+      "create": "Add goal",
+      "save": "Save",
+      "saving": "Saving…",
+      "archive": "Archive goal",
+      "confirmArchive": "Tap again to archive",
+      "archiving": "Archiving…",
+      "archiveHint": "Archived goals leave the list; what you put aside stays recorded."
+    },
+    "errors": {
+      "name": "Write a name.",
+      "tooLong": "Use at most {max} characters.",
+      "target": "Write a target above zero, like 2500.",
+      "monthly": "Write a monthly amount above zero, or leave it empty.",
+      "date": "Choose a valid date.",
+      "account": "Choose an account from the list.",
+      "amount": "Write an amount above zero.",
+      "save": "Couldn't save. Try again.",
+      "notFound": "This goal no longer exists."
+    }
   }
 }

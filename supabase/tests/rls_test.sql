@@ -47,6 +47,7 @@ begin
   exception when check_violation then perform _assert('positive expense rejected', true); end;
   -- budget
   insert into budgets (household_id,category_id,amount) values (h,c,200);
+  insert into savings_goals (household_id,name,target_amount) values (h,'Trip',1000);
   perform _assert('budget 25%', (select pct from v_budget_progress where category_id=c) = 25.0);
   -- spending by category (migration 20261222000001): subcategories roll up, income and transfers left out
   insert into categories (household_id,parent_id,name) values (h,c,'Restaurants') returning id into g;
@@ -130,6 +131,7 @@ begin
   get diagnostics n = row_count;
   perform _assert('cannot change another household''s budget', n = 0);
   perform _assert('another household sees no reminders', (select count(*) from reminders) = 0);
+  perform _assert('another household sees no savings goals', (select count(*) from savings_goals) = 0);
   begin insert into accounts (household_id,name,type) select h,'hack','cash' from ha; perform _assert('RLS blocks inserting into another household', false);
   exception when insufficient_privilege then perform _assert('RLS blocks inserting into another household', true); end;
   begin insert into households (name, created_by) values ('x','aaaaaaaa-0000-0000-0000-000000000001'); perform _assert('cannot create a household on behalf of someone else', false);

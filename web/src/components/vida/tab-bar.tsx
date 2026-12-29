@@ -19,7 +19,7 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
 
 // Five fixed tabs. With `addHref` the coral + button floats at the bottom right, above the bar
 // (quick entry). Without `addHref`, each tab uses its own quick entry (Finance and Tasks).
-// Screens with their own add field at the top (the shopping list) show no + button.
+// Screens with their own add field (the shopping list, a goal's page) show no + button.
 // The most specific path comes first (the first match wins).
 const quickAdd: Record<string, string> = {
   "/finance/budgets": "/finance/budgets/new",
@@ -27,8 +27,9 @@ const quickAdd: Record<string, string> = {
   "/tasks/habits": "/tasks/habits/new",
   "/tasks/notes": "/tasks/notes/new",
   "/tasks": "/tasks/new",
+  "/life/goals": "/life/goals/new",
 };
-const ownAdd = ["/tasks/shopping"];
+const ownAdd = ["/tasks/shopping", "/life/goals/"]; // a goal's page has its own "put aside" form
 export function TabBar({ addHref }: { addHref?: string }) {
   const t = useTranslations("Nav");
   const path = usePathname();
