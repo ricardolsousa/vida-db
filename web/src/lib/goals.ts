@@ -91,3 +91,59 @@ export function projection(g: Goal, today: string): Projection {
   if (g.monthly) return { kind: "pace", month: addMonths(thisMonth, Math.ceil(left / g.monthly)), perMonth: g.monthly };
   return null;
 }
+
+// ---------- personal goals (a number and a unit; personal, RLS on user_id) ----------
+
+export const TARGET_TITLE_MAX = 80;
+export const TARGET_UNIT_MAX = 20;
+
+export type PersonalGoal = { id: string; title: string; target: number; unit: string; targetDate: string | null; done: number };
+
+/** The signed-in person's goals that aren't archived, with what's been done, oldest first. */
+export async function loadPersonalGoals(supabase: SupabaseServerClient, id?: string): Promise<PersonalGoal[]> {
+  let goals = supabase
+    .from("personal_goals")
+    .select("id, title, target_value, unit, target_date")
+    .is("archived_at", null)
+    .order("created_at");
+  let progress = supabase.from("v_personal_goal_progress").select("goal_id, done");
+  if (id) {
+    goals = goals.eq("id", id);
+    progress = progress.eq("goal_id", id);
+  }
+  const [g, p] = await Promise.all([goals, progress]);
+  if (g.error || p.error) throw new Error("Could not load goals.");
+  const done = new Map(p.data.map((r) => [r.goal_id, Number(r.done)]));
+  return g.data.map((r) => ({
+    id: r.id,
+    title: r.title,
+    target: Number(r.target_value),
+    unit: r.unit,
+    targetDate: r.target_date,
+    done: done.get(r.id) ?? 0,
+  }));
+}
+
+export const isTargetReached = (g: PersonalGoal) => g.done >= g.target;
+export const targetPct = (g: PersonalGoal) => Math.max(0, Math.min(100, Math.round((100 * g.done) / g.target)));
+
+/** 12 → "12", 8.5 → "8,5" / "8.5": numbers in a goal's unit, up to 2 decimals. */
+export const formatQuantity = (n: number, locale: Locale) =>
+  new Intl.NumberFormat(locale === "pt-PT" ? "pt-PT" : "en-IE", { maximumFractionDigits: 2 }).format(n);
+
+/** Like `projection` for savings, in the goal's unit: reached, needed per month (with a date), late, or just what's left. */
+export type TargetProjection =
+  | { kind: "reached" }
+  | { kind: "needed"; perMonth: number; month: string }
+  | { kind: "late"; left: number }
+  | { kind: "left"; left: number };
+
+export function targetProjection(g: PersonalGoal, today: string): TargetProjection {
+  const left = Math.round((g.target - g.done) * 100) / 100;
+  if (left <= 0) return { kind: "reached" };
+  if (!g.targetDate) return { kind: "left", left };
+  if (g.targetDate < today) return { kind: "late", left };
+  const month = g.targetDate.slice(0, 7);
+  const months = monthsBetween(today.slice(0, 7), month) + 1;
+  return { kind: "needed", perMonth: Math.round((left / months) * 100) / 100, month };
+}

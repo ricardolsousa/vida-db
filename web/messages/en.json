@@ -545,7 +545,7 @@
   },
   "Goals": {
     "title": "Goals",
-    "hint": "{count, plural, =1 {1 saving goal} other {# saving goals}} · {saved} of {target}",
+    "hint": "{count, plural, =1 {1 goal} other {# goals}} in progress",
     "none": "Save for a trip, a car or a rainy day",
     "savings": "Savings",
     "empty": "No goals yet. Add one with + and see when you'll get there.",
@@ -594,6 +594,50 @@
       "amount": "Write an amount above zero.",
       "save": "Couldn't save. Try again.",
       "notFound": "This goal no longer exists."
+    },
+    "targets": {
+      "section": "Goals",
+      "progress": "{done} of {target} {unit}",
+      "left": "{amount} {unit} to go",
+      "reached": "Goal reached",
+      "needed": "By {month}: {amount} {unit} a month to get there.",
+      "late": "The date has passed: {amount} {unit} to go.",
+      "log": "How much?",
+      "logButton": "Log",
+      "logs": "Progress",
+      "logsEmpty": "Nothing logged yet.",
+      "undo": "Fix a mistake with a negative number, like -1.",
+      "kind": "Type",
+      "kindSavings": "Savings",
+      "kindTarget": "Goal",
+      "form": {
+        "titleNew": "New goal",
+        "editTitle": "Edit goal",
+        "name": "Name",
+        "namePlaceholder": "e.g. Read 12 books",
+        "target": "Target",
+        "unit": "Unit",
+        "unitPlaceholder": "e.g. books, km",
+        "targetDate": "By",
+        "optional": "Optional",
+        "create": "Add goal",
+        "save": "Save",
+        "saving": "Saving…",
+        "archive": "Archive goal",
+        "confirmArchive": "Tap again to archive",
+        "archiving": "Archiving…",
+        "archiveHint": "Archived goals leave the list; what you logged stays recorded."
+      },
+      "errors": {
+        "name": "Write a name.",
+        "tooLong": "Use at most {max} characters.",
+        "target": "Write a target above zero, like 12.",
+        "unit": "Write a unit, like books or km.",
+        "date": "Choose a valid date.",
+        "amount": "Write a number other than zero, like 1 or 8,5.",
+        "save": "Couldn't save. Try again.",
+        "notFound": "This goal no longer exists."
+      }
     }
   }
 }
