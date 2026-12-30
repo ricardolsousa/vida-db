@@ -7,12 +7,22 @@ import { getTranslations } from "next-intl/server";
 import { field, UUID } from "@/lib/form";
 import { isValidIsoDate } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
-import { carSubtitle, isFuel, REMINDER_TITLE_MAX, type CarAttributes } from "@/lib/life";
+import {
+  carSubtitle,
+  isFuel,
+  isSpecies,
+  isThingKind,
+  isThingPagePath,
+  REMINDER_TITLE_MAX,
+  thingPath,
+  type CarAttributes,
+  type PetAttributes,
+} from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/types/actions";
 import { isFrequency, isReminderCategory, type Frequency } from "@/types/db";
 
-// RLS keeps cars (entities) and reminders inside the household; the (entity_id, household_id)
+// RLS keeps things (entities: cars, animals) and reminders inside the household; the (entity_id, household_id)
 // foreign key rejects a reminder linked to another household's thing. Completing a repeating
 // reminder creates the next one (trigger reminders_spawn_next).
 
@@ -63,7 +73,7 @@ export async function createCar(_: ActionState, fd: FormData): Promise<ActionSta
     .single();
   if (error) return { error: (await errors())("save") };
   refresh();
-  redirect(`/life/cars/${data.id}`);
+  redirect(thingPath("vehicle", data.id));
 }
 
 export async function updateCar(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
@@ -76,11 +86,12 @@ export async function updateCar(id: string, _: ActionState, fd: FormData): Promi
   if (error) return { error: t("save") };
   if (!data?.length) return { error: t("notFound") };
   refresh();
-  redirect(`/life/cars/${id}`);
+  redirect(thingPath("vehicle", id));
 }
 
-// Cars are archived, not deleted: deleting would delete their reminders and refuels too.
-export async function archiveCar(_: ActionState, fd: FormData): Promise<ActionState> {
+// Things (cars, animals) are archived, not deleted: deleting would delete their reminders,
+// refuels and health records too. Back to the list of its kind.
+export async function archiveThing(_: ActionState, fd: FormData): Promise<ActionState> {
   const t = await errors();
   const id = field(fd, "id");
   if (!UUID.test(id)) return { error: t("notFound") };
@@ -89,12 +100,64 @@ export async function archiveCar(_: ActionState, fd: FormData): Promise<ActionSt
     .from("entities")
     .update({ archived_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("kind", "vehicle")
-    .select("id");
+    .in("kind", ["vehicle", "pet"])
+    .select("kind");
   if (error) return { error: t("save") };
   if (!data?.length) return { error: t("notFound") };
   refresh();
-  redirect("/life");
+  redirect(isThingKind(data[0].kind) ? thingPath(data[0].kind) : "/life");
+}
+
+// ---------- animals ----------
+
+async function parsePet(fd: FormData) {
+  const t = await errors();
+  const name = oneLine(fd, "name");
+  if (!name) return { error: t("name") };
+  for (const [k, max] of [["name", 60], ["breed", 40], ["chip", 30]] as const) {
+    if (oneLine(fd, k).length > max) return { error: t("tooLong", { max }) };
+  }
+  const species = field(fd, "species");
+  if (species && !isSpecies(species)) return { error: t("species") };
+  const birth = field(fd, "birth_date");
+  if (birth && !isValidIsoDate(birth)) return { error: t("date") };
+  const attributes: PetAttributes = {
+    species: isSpecies(species) ? species : undefined,
+    breed: oneLine(fd, "breed") || undefined,
+    birth_date: birth || undefined,
+    chip: oneLine(fd, "chip") || undefined,
+  };
+  const clean = Object.fromEntries(Object.entries(attributes).filter(([, v]) => v !== undefined));
+  // The list line ("Cat · 4 years") is worked out when shown, since age changes.
+  return { data: { name, subtitle: null, attributes: clean } };
+}
+
+export async function createPet(_: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = await parsePet(fd);
+  if ("error" in parsed) return parsed;
+  const supabase = await createClient();
+  const { householdId } = await getHouseholdContext(supabase);
+  const { data, error } = await supabase
+    .from("entities")
+    .insert({ household_id: householdId, kind: "pet", ...parsed.data })
+    .select("id")
+    .single();
+  if (error) return { error: (await errors())("save") };
+  refresh();
+  redirect(thingPath("pet", data.id));
+}
+
+export async function updatePet(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  if (!UUID.test(id)) return { error: t("notFound") };
+  const parsed = await parsePet(fd);
+  if ("error" in parsed) return parsed;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("entities").update(parsed.data).eq("id", id).eq("kind", "pet").select("id");
+  if (error) return { error: t("save") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect(thingPath("pet", id));
 }
 
 // ---------- reminders ----------
@@ -128,9 +191,12 @@ async function parseReminder(fd: FormData) {
   };
 }
 
-// After saving: back to the car's page when the form was opened there (`return_to=car`), else to Life.
-const back = (fd: FormData, entityId: string | null) =>
-  field(fd, "return_to") === "car" && entityId ? `/life/cars/${entityId}` : "/life";
+// After saving: back to the thing's page the form was opened from (`return_to`, checked to be one,
+// and still the reminder's thing), else to Life.
+function back(fd: FormData, entityId: string | null) {
+  const to = field(fd, "return_to");
+  return entityId && isThingPagePath(to) && to.endsWith(`/${entityId}`) ? to : "/life";
+}
 
 export async function createReminder(_: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = await parseReminder(fd);
