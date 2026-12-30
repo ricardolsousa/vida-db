@@ -11,15 +11,16 @@ export const REMINDER_ROW_SELECT = "id, title, due_on, repeat_frequency, entitie
 export type ReminderListRow = { id: string; title: string; due_on: string; repeat_frequency: Frequency | null; entities: { name: string } | null };
 
 // One open reminder: tick to mark it done, tap to edit it, chip with when it's due.
-// `fromCar` keeps the car page as the place to come back to after editing.
-export async function ReminderRow({ r, today, fromCar = false }: { r: ReminderListRow; today: string; fromCar?: boolean }) {
+// `onThing` (on a car's or animal's page) hides the thing's name and keeps that page as the place
+// to come back to after editing.
+export async function ReminderRow({ r, today, onThing = false }: { r: ReminderListRow; today: string; onThing?: boolean }) {
   const [t, tt] = await Promise.all([getTranslations("Life"), getTranslations("Tasks")]);
-  const subtitle = [fromCar ? null : r.entities?.name, r.repeat_frequency ? tt(`repeat.${r.repeat_frequency}`) : null].filter(Boolean).join(" · ");
+  const subtitle = [onThing ? null : r.entities?.name, r.repeat_frequency ? tt(`repeat.${r.repeat_frequency}`) : null].filter(Boolean).join(" · ");
   return (
     <div className="flex items-center">
       <DoneCheck id={r.id} done={false} label={t("markDone", { title: r.title })} action={setReminderDone} />
       <ListRow
-        href={`/life/reminders/${r.id}${fromCar ? "?from=car" : ""}`}
+        href={`/life/reminders/${r.id}${onThing ? "?from=thing" : ""}`}
         className="min-w-0 flex-1"
         title={r.title}
         subtitle={subtitle || undefined}

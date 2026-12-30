@@ -24,32 +24,31 @@ export type ReminderFormValues = {
 
 const WARN_CHOICES = [0, 1, 3, 7, 14, 30, 60];
 
-// New reminder or edit one. `things` = what it can be linked to (optional); `fromCar` sends the
-// user back to the car's page after saving (else to Life).
+// New reminder or edit one. `things` = what it can be linked to (optional); `returnTo` (the page of
+// the car or animal it was opened from) is where saving and deleting go back to (else Life).
 export function ReminderForm({
   id,
   initial,
   things,
-  fromCar,
+  returnTo,
 }: {
   id?: string;
   initial: ReminderFormValues;
   things: { id: string; name: string }[];
-  fromCar: boolean;
+  returnTo?: string;
 }) {
   const t = useTranslations("Life");
   const tt = useTranslations("Tasks");
   const [state, onSubmit, pending] = useFormAction(id ? updateReminder.bind(null, id) : createReminder);
-  const close = fromCar && initial.entityId ? `/life/cars/${initial.entityId}` : "/life";
+  const close = returnTo ?? "/life";
   const warnChoices = WARN_CHOICES.includes(initial.warnDays) ? WARN_CHOICES : [...WARN_CHOICES, initial.warnDays].sort((a, b) => a - b);
-  const returnTo = fromCar ? <input type="hidden" name="return_to" value="car" /> : null;
 
   return (
     <main className="flex flex-col gap-3.5">
       <EntryHeader title={id ? t("reminder.editTitle") : t("reminder.titleNew")} href={close} />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
-        {returnTo}
+        {returnTo && <input type="hidden" name="return_to" value={returnTo} />}
         <Card className="gap-0 py-1">
           <FieldRow label={t("reminder.title")}>
             <input
@@ -113,7 +112,7 @@ export function ReminderForm({
         <ConfirmDeleteButton
           action={deleteReminder}
           id={id}
-          hidden={fromCar ? { return_to: "car" } : undefined}
+          hidden={returnTo ? { return_to: returnTo } : undefined}
           labels={{ idle: t("reminder.delete"), armed: t("reminder.confirmDelete"), pending: t("reminder.deleting") }}
         />
       )}
