@@ -7,7 +7,7 @@ import { ListRow } from "@/components/vida/list-row";
 import { addDays, todayIn } from "@/lib/format";
 import { isReached, isTargetReached, loadGoals, loadPersonalGoals } from "@/lib/goals";
 import { getHouseholdContext } from "@/lib/household";
-import { REMINDER_WINDOW_DAYS, THING_KINDS, type ThingKind } from "@/lib/life";
+import { PETS_ENABLED, REMINDER_WINDOW_DAYS, THING_KINDS, type ThingKind } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import { REMINDER_ROW_SELECT, ReminderRow } from "./reminder-row";
 import { ThingTile } from "./thing-tile";
@@ -17,7 +17,12 @@ export const dynamic = "force-dynamic";
 // Life: open reminders due in the next 60 days (overdue ones too), Goals, then the sections
 // (cars, animals; more later), each with its own page.
 export default async function Life() {
-  const [t, tg, supabase] = await Promise.all([getTranslations("Life"), getTranslations("Goals"), createClient()]);
+  const [t, tg, tc, supabase] = await Promise.all([
+    getTranslations("Life"),
+    getTranslations("Goals"),
+    getTranslations("Common"),
+    createClient(),
+  ]);
   const { timezone } = await getHouseholdContext(supabase);
   const today = todayIn(timezone);
   const [reminders, things, savings, targets] = await Promise.all([
@@ -82,7 +87,7 @@ export default async function Life() {
           icon={THING_KINDS.pet.icon}
           tone={THING_KINDS.pet.tone}
           title={t("sections.pets")}
-          subtitle={t("sections.petsCount", { count: count("pet") })}
+          subtitle={PETS_ENABLED ? t("sections.petsCount", { count: count("pet") }) : tc("comingSoon")}
         />
       </nav>
     </main>

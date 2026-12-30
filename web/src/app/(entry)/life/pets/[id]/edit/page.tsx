@@ -1,14 +1,15 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { UUID } from "@/lib/form";
 import { getHouseholdContext } from "@/lib/household";
-import { petAttributes } from "@/lib/life";
+import { PETS_ENABLED, petAttributes } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import { PetForm } from "../../pet-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditPet({ params }: { params: Promise<{ id: string }> }) {
+  if (!PETS_ENABLED) redirect("/life/pets"); // animals are paused (see lib/life.ts)
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();

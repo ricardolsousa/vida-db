@@ -1,11 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/i18n/locales";
 import { UUID } from "@/lib/form";
 import { dayMonth, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
-import { petAttributes } from "@/lib/life";
+import { PETS_ENABLED, petAttributes } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import { ThingPage } from "../../thing-page";
 import { petAge, petLine } from "../pet-line";
@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 // An animal: species, breed, birth date, age and microchip, then its reminders and expenses.
 export default async function PetPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!PETS_ENABLED) redirect("/life/pets"); // animals are paused (see lib/life.ts)
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const [t, locale, supabase] = await Promise.all([getTranslations("Life"), getLocale(), createClient()]);
