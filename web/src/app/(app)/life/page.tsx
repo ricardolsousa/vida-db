@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { Card } from "@/components/ui/card";
 import { icons } from "@/components/vida/icons";
 import { ListRow } from "@/components/vida/list-row";
-import type { Locale } from "@/i18n/locales";
-import { addDays, money, todayIn } from "@/lib/format";
-import { loadGoals } from "@/lib/goals";
+import { addDays, todayIn } from "@/lib/format";
+import { isReached, isTargetReached, loadGoals, loadPersonalGoals } from "@/lib/goals";
 import { getHouseholdContext } from "@/lib/household";
 import { REMINDER_WINDOW_DAYS } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
@@ -17,10 +16,10 @@ export const dynamic = "force-dynamic";
 // Life: open reminders due in the next 60 days (overdue ones too), Goals, then the household's cars.
 // Other kinds of things (home, pets…) come in later parts; their reminders already show here.
 export default async function Life() {
-  const [t, tg, locale, supabase] = await Promise.all([getTranslations("Life"), getTranslations("Goals"), getLocale(), createClient()]);
+  const [t, tg, supabase] = await Promise.all([getTranslations("Life"), getTranslations("Goals"), createClient()]);
   const { timezone } = await getHouseholdContext(supabase);
   const today = todayIn(timezone);
-  const [reminders, cars, goals] = await Promise.all([
+  const [reminders, cars, savings, targets] = await Promise.all([
     supabase
       .from("reminders")
       .select(REMINDER_ROW_SELECT)
@@ -29,11 +28,13 @@ export default async function Life() {
       .order("due_on"),
     supabase.from("entities").select("id, name, subtitle").eq("kind", "vehicle").is("archived_at", null).order("created_at"),
     loadGoals(supabase),
+    loadPersonalGoals(supabase),
   ]);
   if (reminders.error || cars.error) throw new Error("Could not load the Life tab.");
   const Car = icons.car;
   const Plus = icons.plus;
   const Forward = icons.forward;
+  const openGoals = savings.filter((g) => !isReached(g)).length + targets.filter((g) => !isTargetReached(g)).length;
 
   return (
     <main className="space-y-4">
@@ -63,15 +64,7 @@ export default async function Life() {
           icon="coin"
           tone="ok"
           title={tg("title")}
-          subtitle={
-            goals.length
-              ? tg("hint", {
-                  count: goals.length,
-                  saved: money(goals.reduce((s, g) => s + g.saved, 0), locale as Locale),
-                  target: money(goals.reduce((s, g) => s + g.target, 0), locale as Locale),
-                })
-              : tg("none")
-          }
+          subtitle={openGoals ? tg("hint", { count: openGoals }) : tg("none")}
           end={<Forward aria-hidden className="size-5 text-muted-foreground" />}
         />
       </Card>

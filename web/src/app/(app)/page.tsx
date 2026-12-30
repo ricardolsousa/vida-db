@@ -9,6 +9,7 @@ import { PRIORITY_TONE } from "@/components/vida/tones";
 import type { Locale } from "@/i18n/locales";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { loadAttention, type AttentionItem } from "@/lib/attention";
+import { formatQuantity } from "@/lib/goals";
 import { addDays, money, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,13 @@ import { TaskCheck } from "./tasks/task-check";
 export const dynamic = "force-dynamic";
 
 export default async function Today() {
-  const [t, tt, locale, supabase] = await Promise.all([getTranslations("Today"), getTranslations("Tasks"), getLocale(), createClient()]);
+  const [t, tt, tg, locale, supabase] = await Promise.all([
+    getTranslations("Today"),
+    getTranslations("Tasks"),
+    getTranslations("Goals"),
+    getLocale(),
+    createClient(),
+  ]);
   const context = await getHouseholdContext(supabase);
   const today = todayIn(context.timezone);
   const [accounts, budgets, attention, tasks] = await Promise.all([
@@ -66,6 +73,22 @@ export default async function Today() {
             tone="blue"
             title={item.title}
             subtitle={t(item.kind)}
+            end={due(item.days)}
+          />
+        );
+      case "goal":
+        return (
+          <ListRow
+            key={key}
+            href={`/life/goals/personal/${item.id}`}
+            icon="flame"
+            tone="ok"
+            title={item.title}
+            subtitle={tg("targets.progress", {
+              done: formatQuantity(item.done, locale as Locale),
+              target: formatQuantity(item.target, locale as Locale),
+              unit: item.unit,
+            })}
             end={due(item.days)}
           />
         );

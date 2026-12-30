@@ -1043,6 +1043,79 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_goal_logs: {
+        Row: {
+          amount: number
+          created_at: string
+          goal_id: string
+          id: string
+          logged_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          goal_id: string
+          id?: string
+          logged_on?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          goal_id?: string
+          id?: string
+          logged_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_goal_logs_goal_id_user_id_fkey"
+            columns: ["goal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "personal_goals"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      personal_goals: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          target_date: string | null
+          target_value: number
+          title: string
+          unit: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          target_date?: string | null
+          target_value: number
+          title: string
+          unit: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          target_date?: string | null
+          target_value?: number
+          title?: string
+          unit?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -1855,6 +1928,15 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      v_personal_goal_progress: {
+        Row: {
+          done: number | null
+          goal_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
       v_today_alerts: {
         Row: {

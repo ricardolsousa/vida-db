@@ -7,7 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/locales";
 import { field, UUID } from "@/lib/form";
 import { isValidIsoDate, todayIn } from "@/lib/format";
-import { GOAL_NAME_MAX } from "@/lib/goals";
+import { GOAL_NAME_MAX, TARGET_TITLE_MAX, TARGET_UNIT_MAX } from "@/lib/goals";
 import { getHouseholdContext } from "@/lib/household";
 import { parseMoneyInput } from "@/lib/money-input";
 import { createClient } from "@/lib/supabase/server";
@@ -102,6 +102,84 @@ export async function addContribution(goalId: string, _: ActionState, fd: FormDa
   const { error } = await supabase
     .from("goal_contributions")
     .insert({ household_id: householdId, goal_id: goalId, amount: sign * amount, contributed_on: todayIn(timezone) });
+  if (error) return { error: error.code === "23503" ? t("notFound") : t("save") };
+  refresh();
+  return { ok: true };
+}
+
+// ---------- personal goals (a number and a unit) ----------
+// Personal: RLS limits them to the signed-in person (user_id defaults to auth.uid()), and the
+// (goal_id, user_id) foreign key rejects a log on someone else's goal.
+
+const targetErrors = () => getTranslations("Goals.targets.errors");
+
+async function parseTarget(fd: FormData) {
+  const [t, locale] = await Promise.all([targetErrors(), getLocale()]);
+  const title = field(fd, "title").replace(/\s+/g, " ");
+  if (!title) return { error: t("name") };
+  if (title.length > TARGET_TITLE_MAX) return { error: t("tooLong", { max: TARGET_TITLE_MAX }) };
+  const target = parseMoneyInput(field(fd, "target_value"), locale as Locale);
+  if (!target || target <= 0) return { error: t("target") };
+  const unit = field(fd, "unit").replace(/\s+/g, " ");
+  if (!unit) return { error: t("unit") };
+  if (unit.length > TARGET_UNIT_MAX) return { error: t("tooLong", { max: TARGET_UNIT_MAX }) };
+  const date = field(fd, "target_date");
+  if (date && !isValidIsoDate(date)) return { error: t("date") };
+  return { data: { title, target_value: target, unit, target_date: date || null } };
+}
+
+export async function createTarget(_: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = await parseTarget(fd);
+  if ("error" in parsed) return parsed;
+  const supabase = await createClient();
+  await getHouseholdContext(supabase); // signed in
+  const { data, error } = await supabase.from("personal_goals").insert(parsed.data).select("id").single();
+  if (error) return { error: (await targetErrors())("save") };
+  refresh();
+  redirect(`/life/goals/personal/${data.id}`);
+}
+
+export async function updateTarget(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await targetErrors();
+  if (!UUID.test(id)) return { error: t("notFound") };
+  const parsed = await parseTarget(fd);
+  if ("error" in parsed) return parsed;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("personal_goals").update(parsed.data).eq("id", id).select("id");
+  if (error) return { error: t("save") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect(`/life/goals/personal/${id}`);
+}
+
+export async function archiveTarget(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await targetErrors();
+  const id = field(fd, "id");
+  if (!UUID.test(id)) return { error: t("notFound") };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("personal_goals")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+  if (error) return { error: t("save") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect("/life/goals");
+}
+
+// Logs progress (a negative number fixes a mistake), dated today in the household's time zone.
+export async function logTarget(goalId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const [t, locale] = await Promise.all([targetErrors(), getLocale()]);
+  if (!UUID.test(goalId)) return { error: t("notFound") };
+  const value = parseMoneyInput(field(fd, "amount"), locale as Locale); // accepts "-1" to fix a mistake
+  if (!value) return { error: t("amount") };
+
+  const supabase = await createClient();
+  const { timezone } = await getHouseholdContext(supabase);
+  const { error } = await supabase
+    .from("personal_goal_logs")
+    .insert({ goal_id: goalId, amount: value, logged_on: todayIn(timezone) });
   if (error) return { error: error.code === "23503" ? t("notFound") : t("save") };
   refresh();
   return { ok: true };

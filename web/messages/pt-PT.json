@@ -545,7 +545,7 @@
   },
   "Goals": {
     "title": "Objetivos",
-    "hint": "{count, plural, =1 {1 poupança} other {# poupanças}} · {saved} de {target}",
+    "hint": "{count, plural, =1 {1 objetivo} other {# objetivos}} em curso",
     "none": "Poupa para uma viagem, um carro ou um imprevisto",
     "savings": "Poupanças",
     "empty": "Ainda não tens objetivos. Adiciona um com + e vê quando lá chegas.",
@@ -594,6 +594,50 @@
       "amount": "Escreve um valor acima de zero.",
       "save": "Não foi possível guardar. Tenta outra vez.",
       "notFound": "Este objetivo já não existe."
+    },
+    "targets": {
+      "section": "Metas",
+      "progress": "{done} de {target} {unit}",
+      "left": "Faltam {amount} {unit}",
+      "reached": "Meta atingida",
+      "needed": "Até {month}: {amount} {unit} por mês para lá chegares.",
+      "late": "A data já passou: faltam {amount} {unit}.",
+      "log": "Quanto?",
+      "logButton": "Registar",
+      "logs": "Progresso",
+      "logsEmpty": "Ainda não registaste nada.",
+      "undo": "Para corrigir um engano, regista um número negativo, como -1.",
+      "kind": "Tipo",
+      "kindSavings": "Poupança",
+      "kindTarget": "Meta",
+      "form": {
+        "titleNew": "Nova meta",
+        "editTitle": "Editar meta",
+        "name": "Nome",
+        "namePlaceholder": "ex.: Ler 12 livros",
+        "target": "Meta",
+        "unit": "Unidade",
+        "unitPlaceholder": "ex.: livros, km",
+        "targetDate": "Até",
+        "optional": "Opcional",
+        "create": "Criar meta",
+        "save": "Guardar",
+        "saving": "A guardar…",
+        "archive": "Arquivar meta",
+        "confirmArchive": "Toca outra vez para arquivar",
+        "archiving": "A arquivar…",
+        "archiveHint": "As metas arquivadas saem da lista; o que registaste fica guardado."
+      },
+      "errors": {
+        "name": "Escreve um nome.",
+        "tooLong": "Usa no máximo {max} caracteres.",
+        "target": "Escreve uma meta acima de zero, como 12.",
+        "unit": "Escreve uma unidade, como livros ou km.",
+        "date": "Escolhe uma data válida.",
+        "amount": "Escreve um número diferente de zero, como 1 ou 8,5.",
+        "save": "Não foi possível guardar. Tenta outra vez.",
+        "notFound": "Esta meta já não existe."
+      }
     }
   }
 }
