@@ -2025,6 +2025,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_recurring_paid: {
+        Args: { p_account: string; p_amount: number; p_due: string; p_id: string; p_on: string }
+        Returns: string
+      }
       normalize_locale: { Args: { tag: string }; Returns: string }
       search_all: {
         Args: { lim?: number; q: string }

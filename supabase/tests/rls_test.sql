@@ -42,6 +42,19 @@ begin
   perform create_transfer(h,a1,a2,100);
   perform _assert('account balance = 1000-50+200-100', (select balance from v_account_balances where account_id=a1) = 1050);
   perform _assert('savings balance = 100', (select balance from v_account_balances where account_id=a2) = 100);
+  -- recurring payment (migration 20261231000001): paying creates the expense and moves the date on; a stale date is refused
+  insert into recurring_items (id,household_id,kind,name,amount,account_id,category_id,frequency,next_due_on)
+    values ('ffffffff-0000-0000-0000-000000000001',h,'bill','Power',40,a1,c,'monthly','2027-01-31');
+  tid := mark_recurring_paid('ffffffff-0000-0000-0000-000000000001','2027-01-31',42.5,'2027-01-30',a1);
+  perform _assert('paying creates a signed expense linked to the item',
+    (select amount = -42.5 and kind = 'expense' and recurring_id = 'ffffffff-0000-0000-0000-000000000001' and category_id = c and description = 'Power' from transactions where id = tid));
+  perform _assert('paying moves the date one month on (short month)', (select next_due_on from recurring_items where id='ffffffff-0000-0000-0000-000000000001') = '2027-02-28');
+  begin perform mark_recurring_paid('ffffffff-0000-0000-0000-000000000001','2027-01-31',42.5,'2027-01-30',a1); perform _assert('paying twice is refused', false);
+  exception when sqlstate 'VR001' then perform _assert('paying twice is refused', (select count(*) from transactions where recurring_id='ffffffff-0000-0000-0000-000000000001') = 1); end;
+  insert into recurring_items (id,household_id,kind,name,amount,account_id,frequency,next_due_on)
+    values ('ffffffff-0000-0000-0000-000000000002',h,'income','Pay',1000,a1,'monthly','2027-01-25');
+  tid := mark_recurring_paid('ffffffff-0000-0000-0000-000000000002','2027-01-25',1000,'2027-01-25',a1);
+  perform _assert('receiving creates positive income', (select amount = 1000 and kind = 'income' from transactions where id = tid));
   -- invalid sign
   begin insert into transactions (household_id,account_id,kind,amount) values (h,a1,'expense',10); perform _assert('positive expense rejected', false);
   exception when check_violation then perform _assert('positive expense rejected', true); end;
@@ -138,6 +151,8 @@ begin
   perform _assert('another household sees no reminders', (select count(*) from reminders) = 0);
   perform _assert('another household sees no savings goals', (select count(*) from savings_goals) = 0);
   perform _assert('another person sees no personal goals', (select count(*) from personal_goals) = 0);
+  begin perform mark_recurring_paid('ffffffff-0000-0000-0000-000000000001','2027-02-28',1,current_date,gen_random_uuid()); perform _assert('cannot pay another household''s payment', false);
+  exception when no_data_found then perform _assert('cannot pay another household''s payment', true); end;
   perform _assert('another person sees no goal progress', (select count(*) from v_personal_goal_progress) = 0);
   begin insert into personal_goal_logs (goal_id, amount) values ('eeeeeeee-0000-0000-0000-000000000001', 1); perform _assert('cannot log on someone else''s goal', false);
   exception when foreign_key_violation or insufficient_privilege then perform _assert('cannot log on someone else''s goal', true); end;
@@ -175,6 +190,8 @@ select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002','rui@x.pt');
 do $$ begin
   begin insert into accounts (household_id,name,type) select h,'v','cash' from ha; perform _assert('viewer cannot write', false);
   exception when insufficient_privilege then perform _assert('viewer cannot write', true); end;
+  begin perform mark_recurring_paid('ffffffff-0000-0000-0000-000000000001','2027-02-28',1,current_date,(select id from accounts limit 1)); perform _assert('viewer cannot mark a payment paid', false);
+  exception when no_data_found or insufficient_privilege then perform _assert('viewer cannot mark a payment paid', (select next_due_on from recurring_items where id='ffffffff-0000-0000-0000-000000000001') = '2027-02-28'); end;
 end $$;
 
 -- 6. storage
@@ -262,6 +279,8 @@ do $$ begin
   exception when insufficient_privilege then perform _assert('anon cannot read the context', true); end;
   begin perform count(*) from public.personal_goals; perform _assert('anon cannot read personal goals', false);
   exception when insufficient_privilege then perform _assert('anon cannot read personal goals', true); end;
+  begin perform public.mark_recurring_paid(gen_random_uuid(), current_date, 1, current_date, gen_random_uuid()); perform _assert('anon cannot mark payments paid', false);
+  exception when insufficient_privilege then perform _assert('anon cannot mark payments paid', true); end;
   begin perform public.search_all('x', 5); perform _assert('anon cannot call functions', false);
   exception when insufficient_privilege then perform _assert('anon cannot call functions', true); end;
 end $$;
