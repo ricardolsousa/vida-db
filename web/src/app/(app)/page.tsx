@@ -54,7 +54,7 @@ export default async function Today() {
         return (
           <ListRow
             key={key}
-            className="px-2 py-1.5"
+            href={`/finance/recurring/${item.id}`}
             icon="coin"
             tone="amber"
             title={item.title}

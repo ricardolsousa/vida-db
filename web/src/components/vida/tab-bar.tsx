@@ -23,13 +23,14 @@ const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "acc
 // The most specific path comes first (the first match wins).
 const quickAdd: Record<string, string> = {
   "/finance/budgets": "/finance/budgets/new",
+  "/finance/recurring": "/finance/recurring/new",
   "/finance": "/finance/add",
   "/tasks/habits": "/tasks/habits/new",
   "/tasks/notes": "/tasks/notes/new",
   "/tasks": "/tasks/new",
   "/life/goals": "/life/goals/new",
 };
-const ownAdd = ["/tasks/shopping", "/life/goals/"]; // a goal's page has its own "put aside" form
+const ownAdd = ["/tasks/shopping", "/life/goals/", "/finance/recurring/"]; // a goal's page has its own "put aside" form, a payment's its "mark as paid"
 export function TabBar({ addHref }: { addHref?: string }) {
   const t = useTranslations("Nav");
   const path = usePathname();

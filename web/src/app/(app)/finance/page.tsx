@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/vida/page-header";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
 import { money, monthName, monthRange, todayIn } from "@/lib/format";
 import { getHouseholdContext } from "@/lib/household";
+import { isActive } from "@/lib/recurring";
 import { createClient } from "@/lib/supabase/server";
 import { SpendingBreakdown } from "./spending-breakdown";
 import { TRANSACTION_ROW_SELECT, TransactionRow } from "./transaction-row";
@@ -19,12 +20,18 @@ export const dynamic = "force-dynamic";
 // Finance summary, top to bottom: how much there is (balance), where to go (accounts,
 // transactions), where the money went this month (spending, budgets) and what happened last.
 export default async function Finance() {
-  const [t, tb, locale, supabase] = await Promise.all([getTranslations("Finance"), getTranslations("Budgets"), getLocale(), createClient()]);
+  const [t, tb, tr, locale, supabase] = await Promise.all([
+    getTranslations("Finance"),
+    getTranslations("Budgets"),
+    getTranslations("Recurring"),
+    getLocale(),
+    createClient(),
+  ]);
   const { householdId, timezone } = await getHouseholdContext(supabase);
   const month = todayIn(timezone).slice(0, 7); // "today" in the profile's time zone, not UTC
   const range = monthRange(month);
 
-  const [accounts, spending, budgets, latest] = await Promise.all([
+  const [accounts, spending, budgets, latest, recurring] = await Promise.all([
     loadAccountsWithBalances(supabase),
     supabase.rpc("spending_by_category", { p_household: householdId, p_from: range.start, p_to: range.end }),
     // Current-month budgets, most used first. (The view takes "this month" from the database clock, UTC.)
@@ -35,10 +42,17 @@ export default async function Finance() {
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(3),
+    // Payments still to pay this month (overdue included), for the Payments row.
+    supabase
+      .from("recurring_items")
+      .select("id, kind, next_due_on, ends_on, paused_at, frequency, interval_count")
+      .neq("kind", "income")
+      .lt("next_due_on", range.end),
   ]);
-  if (spending.error || budgets.error || latest.error) throw new Error("Could not load the finance summary.");
+  if (spending.error || budgets.error || latest.error || recurring.error) throw new Error("Could not load the finance summary.");
 
   const activeCount = accounts.filter((a) => !a.archived_at).length;
+  const dueCount = recurring.data.filter(isActive).length;
   const Forward = icons.forward;
   const chevron = <Forward className="size-5 text-muted-foreground" aria-hidden />;
 
@@ -72,6 +86,14 @@ export default async function Finance() {
           subtitle={budgets.data.length ? tb("hint") : tb("none")}
           end={chevron}
           href="/finance/budgets"
+        />
+        <ListRow
+          icon="repeat"
+          tone="info"
+          title={tr("title")}
+          subtitle={dueCount ? tr("dueThisMonth", { count: dueCount }) : tr("hint")}
+          end={chevron}
+          href="/finance/recurring"
         />
       </Card>
 
