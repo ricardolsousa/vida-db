@@ -8,6 +8,7 @@
     "finance": "Finance",
     "tasks": "Tasks",
     "life": "Life",
+    "search": "Search",
     "account": "Account",
     "add": "Add"
   },
@@ -53,6 +54,27 @@
     "overBudget": "Over budget",
     "habitsLeft": "{count, plural, =1 {1 habit to do today} other {# habits to do today}}",
     "openTasks": "All tasks"
+  },
+  "Search": {
+    "title": "Search",
+    "placeholder": "Search everything",
+    "hint": "Write at least 2 letters, or an amount like 48.70.",
+    "nothing": "Nothing found for “{q}”.",
+    "clear": "Clear",
+    "searching": "Searching…",
+    "sections": {
+      "transaction": "Transactions",
+      "payment": "Payments",
+      "task": "Tasks",
+      "shopping": "Shopping",
+      "note": "Notes",
+      "reminder": "Reminders",
+      "goal": "Goals",
+      "entity": "Cars",
+      "account": "Accounts"
+    },
+    "done": "Done",
+    "untitled": "Untitled"
   },
   "Finance": {
     "title": "Finance",

@@ -8,6 +8,7 @@
     "finance": "Finanças",
     "tasks": "Tarefas",
     "life": "Vida",
+    "search": "Pesquisar",
     "account": "Conta",
     "add": "Adicionar"
   },
@@ -53,6 +54,27 @@
     "overBudget": "Acima do orçamento",
     "habitsLeft": "{count, plural, =1 {1 hábito por fazer hoje} other {# hábitos por fazer hoje}}",
     "openTasks": "Todas as tarefas"
+  },
+  "Search": {
+    "title": "Pesquisar",
+    "placeholder": "Pesquisar em tudo",
+    "hint": "Escreve pelo menos 2 letras, ou um valor como 48,70.",
+    "nothing": "Nada encontrado para “{q}”.",
+    "clear": "Limpar",
+    "searching": "A pesquisar…",
+    "sections": {
+      "transaction": "Movimentos",
+      "payment": "Pagamentos",
+      "task": "Tarefas",
+      "shopping": "Compras",
+      "note": "Notas",
+      "reminder": "Lembretes",
+      "goal": "Objetivos",
+      "entity": "Carros",
+      "account": "Contas"
+    },
+    "done": "Feita",
+    "untitled": "Sem título"
   },
   "Finance": {
     "title": "Finanças",
