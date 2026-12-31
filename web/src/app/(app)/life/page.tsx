@@ -7,33 +7,38 @@ import { ListRow } from "@/components/vida/list-row";
 import { addDays, todayIn } from "@/lib/format";
 import { isReached, isTargetReached, loadGoals, loadPersonalGoals } from "@/lib/goals";
 import { getHouseholdContext } from "@/lib/household";
-import { REMINDER_WINDOW_DAYS } from "@/lib/life";
+import { PETS_ENABLED, REMINDER_WINDOW_DAYS, THING_KINDS, type ThingKind } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import { REMINDER_ROW_SELECT, ReminderRow } from "./reminder-row";
+import { ThingTile } from "./thing-tile";
 
 export const dynamic = "force-dynamic";
 
-// Life: open reminders due in the next 60 days (overdue ones too), Goals, then the household's cars.
-// Other kinds of things (home, pets…) come in later parts; their reminders already show here.
+// Life: open reminders due in the next 60 days (overdue ones too), Goals, then the sections
+// (cars, animals; more later), each with its own page.
 export default async function Life() {
-  const [t, tg, supabase] = await Promise.all([getTranslations("Life"), getTranslations("Goals"), createClient()]);
+  const [t, tg, tc, supabase] = await Promise.all([
+    getTranslations("Life"),
+    getTranslations("Goals"),
+    getTranslations("Common"),
+    createClient(),
+  ]);
   const { timezone } = await getHouseholdContext(supabase);
   const today = todayIn(timezone);
-  const [reminders, cars, savings, targets] = await Promise.all([
+  const [reminders, things, savings, targets] = await Promise.all([
     supabase
       .from("reminders")
       .select(REMINDER_ROW_SELECT)
       .is("completed_at", null)
       .lte("due_on", addDays(today, REMINDER_WINDOW_DAYS))
       .order("due_on"),
-    supabase.from("entities").select("id, name, subtitle").eq("kind", "vehicle").is("archived_at", null).order("created_at"),
+    supabase.from("entities").select("kind").in("kind", ["vehicle", "pet"]).is("archived_at", null),
     loadGoals(supabase),
     loadPersonalGoals(supabase),
   ]);
-  if (reminders.error || cars.error) throw new Error("Could not load the Life tab.");
-  const Car = icons.car;
-  const Plus = icons.plus;
+  if (reminders.error || things.error) throw new Error("Could not load the Life tab.");
   const Forward = icons.forward;
+  const count = (kind: ThingKind) => things.data.filter((e) => e.kind === kind).length;
   const openGoals = savings.filter((g) => !isReached(g)).length + targets.filter((g) => !isTargetReached(g)).length;
 
   return (
@@ -69,34 +74,22 @@ export default async function Life() {
         />
       </Card>
 
-      <section aria-labelledby="cars" className="space-y-2">
-        <h2 id="cars" className="type-headline">
-          {t("cars")}
-        </h2>
-        {cars.data.length === 0 && <p className="type-body text-muted-foreground">{t("noCars")}</p>}
-        <div className="grid grid-cols-2 gap-2">
-          {cars.data.map((c) => (
-            <Link
-              key={c.id}
-              href={`/life/cars/${c.id}`}
-              className="rounded-2xl bg-card p-3 outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
-            >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-blue-tint text-blue-ink">
-                <Car aria-hidden className="size-5" />
-              </span>
-              <div className="type-headline mt-2 truncate">{c.name}</div>
-              {c.subtitle && <div className="type-caption truncate text-muted-foreground">{c.subtitle}</div>}
-            </Link>
-          ))}
-          <Link
-            href="/life/cars/new"
-            className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Plus aria-hidden className="size-5" />
-            <span className="type-caption">{t("addCar")}</span>
-          </Link>
-        </div>
-      </section>
+      <nav aria-label={t("sections.label")} className="grid grid-cols-2 gap-2">
+        <ThingTile
+          href="/life/cars"
+          icon={THING_KINDS.vehicle.icon}
+          tone={THING_KINDS.vehicle.tone}
+          title={t("sections.cars")}
+          subtitle={t("sections.carsCount", { count: count("vehicle") })}
+        />
+        <ThingTile
+          href="/life/pets"
+          icon={THING_KINDS.pet.icon}
+          tone={THING_KINDS.pet.tone}
+          title={t("sections.pets")}
+          subtitle={PETS_ENABLED ? t("sections.petsCount", { count: count("pet") }) : tc("comingSoon")}
+        />
+      </nav>
     </main>
   );
 }

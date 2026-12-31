@@ -12,7 +12,7 @@
     "add": "Add"
   },
   "Common": {
-    "comingSoon": "Coming soon.",
+    "comingSoon": "Coming soon",
     "close": "Close",
     "back": "Back",
     "language": "Language",
@@ -459,14 +459,12 @@
     "upcoming": "Next reminders",
     "upcomingEmpty": "Nothing in the next 60 days.",
     "newReminder": "New reminder",
-    "cars": "Your cars",
     "addCar": "Add car",
-    "noCars": "Add your car to keep its inspection, insurance and expenses together.",
     "details": "Details",
     "reminders": "Reminders",
     "remindersEmpty": "No reminders yet.",
     "expenses": "Expenses",
-    "expensesEmpty": "No expenses linked to this car yet. Pick it in an expense's “Link to” field.",
+    "expensesEmpty": "No expenses linked to {name} yet. Pick it in an expense's “Link to” field.",
     "seeAll": "See all",
     "edit": "Edit",
     "markDone": "Mark “{title}” as done",
@@ -540,8 +538,47 @@
       "entity": "Choose something from the list.",
       "save": "Couldn't save. Try again.",
       "delete": "Couldn't delete. Try again.",
-      "notFound": "This no longer exists."
-    }
+      "notFound": "This no longer exists.",
+      "species": "Choose a species."
+    },
+    "sections": {
+      "label": "Sections",
+      "cars": "Cars",
+      "pets": "Animals",
+      "carsCount": "{count, plural, =0 {No cars yet} =1 {1 car} other {# cars}}",
+      "petsCount": "{count, plural, =0 {No animals yet} =1 {1 animal} other {# animals}}"
+    },
+    "addPet": "Add animal",
+    "noPets": "Add your animals to keep their vaccines, vet visits and expenses together.",
+    "pet": {
+      "titleNew": "New animal",
+      "editTitle": "Edit animal",
+      "name": "Name",
+      "namePlaceholder": "e.g. Luna",
+      "species": "Species",
+      "breed": "Breed",
+      "birthDate": "Born",
+      "age": "Age",
+      "chip": "Microchip",
+      "create": "Add animal",
+      "save": "Save",
+      "saving": "Saving…",
+      "archive": "Archive animal",
+      "confirmArchive": "Tap again to archive",
+      "archiving": "Archiving…",
+      "archiveHint": "Archived animals leave the list; their expenses stay in Finance.",
+      "years": "{count, plural, =1 {1 year} other {# years}}",
+      "months": "{count, plural, =0 {Under a month} =1 {1 month} other {# months}}"
+    },
+    "species": {
+      "dog": "Dog",
+      "cat": "Cat",
+      "bird": "Bird",
+      "rabbit": "Rabbit",
+      "fish": "Fish",
+      "other": "Other"
+    },
+    "noCars": "Add your car to keep its inspection, insurance and expenses together."
   },
   "Goals": {
     "title": "Goals",

@@ -2,13 +2,20 @@ import { notFound } from "next/navigation";
 
 import { UUID } from "@/lib/form";
 import { getHouseholdContext } from "@/lib/household";
+import { isThingKind, thingPath } from "@/lib/life";
 import { createClient } from "@/lib/supabase/server";
 import { ReminderForm } from "../reminder-form";
 import { loadThings } from "../things";
 
 export const dynamic = "force-dynamic";
 
-// `?from=car` (opened from a car's page) returns there after saving or deleting.
+// `?from=thing` (opened from a car's or animal's page) returns there after saving or deleting.
+// The page of the reminder's thing, when it has one of a kind with a page.
+function thingReturn(things: { id: string; kind: string }[], entityId: string | null) {
+  const thing = things.find((e) => e.id === entityId);
+  return thing && isThingKind(thing.kind) ? thingPath(thing.kind, thing.id) : undefined;
+}
+
 export default async function EditReminder({
   params,
   searchParams,
@@ -36,7 +43,7 @@ export default async function EditReminder({
     <ReminderForm
       id={r.id}
       things={things}
-      fromCar={from === "car" && Boolean(r.entity_id)}
+      returnTo={from === "thing" ? thingReturn(things, r.entity_id) : undefined}
       initial={{
         title: r.title,
         category: r.category,

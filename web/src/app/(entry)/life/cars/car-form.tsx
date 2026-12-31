@@ -10,7 +10,7 @@ import { FormError } from "@/components/vida/form-error";
 import { SubmitButton } from "@/components/vida/pending";
 import { FUELS, type CarAttributes } from "@/lib/life";
 import { useFormAction } from "@/lib/use-form-action";
-import { archiveCar, createCar, updateCar } from "../actions";
+import { archiveThing, createCar, updateCar } from "../actions";
 
 // New car (no `id`) or edit one: name, make, model, year, plate, fuel; archive when editing.
 export function CarForm({ id, name = "", attributes = {} }: { id?: string; name?: string; attributes?: CarAttributes }) {
@@ -34,7 +34,7 @@ export function CarForm({ id, name = "", attributes = {} }: { id?: string; name?
 
   return (
     <main className="flex flex-col gap-3.5">
-      <EntryHeader title={id ? t("car.editTitle") : t("car.titleNew")} href={id ? `/life/cars/${id}` : "/life"} />
+      <EntryHeader title={id ? t("car.editTitle") : t("car.titleNew")} href={id ? `/life/cars/${id}` : "/life/cars"} />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <Card className="gap-0 py-1">
@@ -73,7 +73,7 @@ export function CarForm({ id, name = "", attributes = {} }: { id?: string; name?
         <>
           <p className="type-caption px-1 text-muted-foreground">{t("car.archiveHint")}</p>
           <ConfirmDeleteButton
-            action={archiveCar}
+            action={archiveThing}
             id={id}
             labels={{ idle: t("car.archive"), armed: t("car.confirmArchive"), pending: t("car.archiving") }}
           />

@@ -215,6 +215,8 @@ GitHub → Settings → Rules → Rulesets → new branch ruleset for `master` �
 
 Vercel, from the `web/` folder (Root Directory = `web`). Environment variables: only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
+**Analytics**: `<Analytics />` from `@vercel/analytics` in `web/src/app/layout.tsx` counts page views (no cookies). It only collects once Web Analytics is turned on for the project in Vercel (project → Analytics → Enable); outside Vercel it does nothing.
+
 **Region**: `web/vercel.json` runs the server functions in `dub1` (Dublin), next to the Supabase project (`eu-west-1`, see the host in `supabase/.temp/pooler-url`). Every page makes a few requests to the database one after another, so the two must stay in the same region; if the Supabase project ever moves, change `regions` to the nearest [Vercel region](https://vercel.com/docs/edge-network/regions).
 In Supabase: Authentication → URL Configuration → add `<domain>/auth/callback` to the redirect URLs.
 
