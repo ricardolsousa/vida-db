@@ -32,10 +32,6 @@ export const REMINDER_TITLE_MAX = 120;
 // ---------- things by kind ----------
 
 /** The kinds of things the Life tab shows, each with its own section (list and pages). */
-// Animals are paused for now: /life/pets shows "Coming soon" and their other pages go back there.
-// Their code, data and reminders stay as they are. Set to true to bring them back.
-export const PETS_ENABLED = false;
-
 export const THING_KINDS = {
   // Tones from the design system (components/vida/tones.ts): car amber, pets info.
   vehicle: { path: "cars", icon: "car", tone: "amber" },

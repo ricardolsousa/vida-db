@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/vida/icons";
 import type { Tone } from "@/components/vida/tones";
-import { isThingKind, THING_KINDS, thingPath, PETS_ENABLED } from "@/lib/life";
+import { isThingKind, THING_KINDS, thingPath } from "@/lib/life";
 
 // Global search (the Search tab): `search_all` in the database finds the rows; this file says in
 // which order the kinds show, where each one opens and how it looks.
@@ -26,7 +26,7 @@ export const SEARCH_LOOK: Record<SearchSection, { icon: IconName; tone: Tone }> 
   account: { icon: "coin", tone: "blue" },
 };
 
-/** Where a result opens, or null when it has no screen (a paused or not yet built kind of thing). */
+/** Where a result opens, or null when it has no screen (a kind of thing not built yet, like appliances). */
 export function searchHref(kind: string, id: string, extra: string | null): string | null {
   switch (kind) {
     case "transaction":
@@ -48,7 +48,7 @@ export function searchHref(kind: string, id: string, extra: string | null): stri
     case "account":
       return `/finance/accounts/${id}`;
     case "entity":
-      if (!extra || !isThingKind(extra) || (extra === "pet" && !PETS_ENABLED)) return null;
+      if (!extra || !isThingKind(extra)) return null;
       return thingPath(extra, id);
     default:
       return null;
