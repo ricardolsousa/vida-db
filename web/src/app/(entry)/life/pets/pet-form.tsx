@@ -10,9 +10,9 @@ import { FormError } from "@/components/vida/form-error";
 import { SubmitButton } from "@/components/vida/pending";
 import { SPECIES, type PetAttributes } from "@/lib/life";
 import { useFormAction } from "@/lib/use-form-action";
-import { archiveThing, createPet, updatePet } from "../actions";
+import { archiveThing, createPet, deletePet, updatePet } from "../actions";
 
-// New animal (no `id`) or edit one: name, species, breed, birth date, microchip; archive when editing.
+// New animal (no `id`) or edit one: name, species, breed, birth date, microchip; archive or delete when editing.
 export function PetForm({ id, name = "", attributes = {} }: { id?: string; name?: string; attributes?: PetAttributes }) {
   const t = useTranslations("Life");
   const [state, onSubmit, pending] = useFormAction(id ? updatePet.bind(null, id) : createPet);
@@ -72,6 +72,12 @@ export function PetForm({ id, name = "", attributes = {} }: { id?: string; name?
             action={archiveThing}
             id={id}
             labels={{ idle: t("pet.archive"), armed: t("pet.confirmArchive"), pending: t("pet.archiving") }}
+          />
+          <p className="type-caption px-1 text-muted-foreground">{t("pet.deleteHint")}</p>
+          <ConfirmDeleteButton
+            action={deletePet}
+            id={id}
+            labels={{ idle: t("pet.delete"), armed: t("pet.confirmDelete"), pending: t("pet.deleting") }}
           />
         </>
       )}

@@ -110,6 +110,20 @@ export async function archiveThing(_: ActionState, fd: FormData): Promise<Action
 
 // ---------- animals ----------
 
+// Delete an animal for good. The database removes its reminders, health records and medications
+// with it (on delete cascade); its transactions stay in Finance, no longer linked (set null).
+export async function deletePet(_: ActionState, fd: FormData): Promise<ActionState> {
+  const t = await errors();
+  const id = field(fd, "id");
+  if (!UUID.test(id)) return { error: t("notFound") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("entities").delete().eq("id", id).eq("kind", "pet").select("id");
+  if (error) return { error: t("delete") };
+  if (!data?.length) return { error: t("notFound") };
+  refresh();
+  redirect(thingPath("pet"));
+}
+
 async function parsePet(fd: FormData) {
   const t = await errors();
   const name = oneLine(fd, "name");
