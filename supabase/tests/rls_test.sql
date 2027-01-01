@@ -98,6 +98,12 @@ begin
   perform _assert('streak 3', habit_streak(g) = 3);
   -- search
   perform _assert('search finds it', (select count(*) from search_all('pingo')) = 1);
+  -- search v2 (migration 20261231000002): accents and case don't matter, amounts match, a limit per kind
+  insert into tasks (household_id,title) values (h,'Comprar Água'),(h,'Lamp one'),(h,'Lamp two'),(h,'Lamp three');
+  perform _assert('search ignores accents and case', exists (select 1 from search_all('AGUA') where kind='task' and title='Comprar Água'));
+  perform _assert('search finds a transaction by amount', exists (select 1 from search_all('50,00') where kind='transaction' and amount=-50));
+  perform _assert('search keeps at most per_kind of each kind', (select count(*) from search_all('lamp', 2) where kind='task') = 2);
+  perform _assert('search needs 2 letters', (select count(*) from search_all('l')) = 0);
 end $$;
 
 -- 3. composite FK: referencing another household's account fails

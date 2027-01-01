@@ -11,6 +11,9 @@ alter default privileges in schema public grant all on tables    to anon, authen
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 create schema auth; create schema storage;
+-- Like Supabase: the extensions schema exists and the API roles can use it.
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
 grant usage on schema auth, storage to authenticated;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;

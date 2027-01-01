@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 import { type IconName } from "./icons";
 import { LinkIcon } from "./pending";
 
-const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "account"; icon: IconName }[] = [
+const tabs: { href: string; label: "today" | "finance" | "tasks" | "life" | "search"; icon: IconName }[] = [
   { href: "/", label: "today", icon: "home" },
   { href: "/finance", label: "finance", icon: "coin" },
   { href: "/tasks", label: "tasks", icon: "check" },
   { href: "/life", label: "life", icon: "grid" },
-  { href: "/account", label: "account", icon: "person" },
+  { href: "/search", label: "search", icon: "search" },
 ];
 
 // Five fixed tabs. With `addHref` the coral + button floats at the bottom right, above the bar

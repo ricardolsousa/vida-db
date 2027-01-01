@@ -2031,13 +2031,15 @@ export type Database = {
       }
       normalize_locale: { Args: { tag: string }; Returns: string }
       search_all: {
-        Args: { lim?: number; q: string }
+        Args: { per_kind?: number; q: string }
         Returns: {
-          household_id: string
+          amount: number | null
+          extra: string | null
           id: string
           kind: string
-          snippet: string
-          title: string
+          on_date: string | null
+          snippet: string | null
+          title: string | null
         }[]
       }
       seed_default_categories: {

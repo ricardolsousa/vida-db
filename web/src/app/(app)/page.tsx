@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DueBadge } from "@/components/vida/due-badge";
 import { HeroCard } from "@/components/vida/hero-card";
 import { ListRow } from "@/components/vida/list-row";
+import { LinkIcon } from "@/components/vida/pending";
 import { PRIORITY_TONE } from "@/components/vida/tones";
 import type { Locale } from "@/i18n/locales";
 import { activeTotal, loadAccountsWithBalances } from "@/lib/accounts";
@@ -18,10 +21,11 @@ import { TaskCheck } from "./tasks/task-check";
 export const dynamic = "force-dynamic";
 
 export default async function Today() {
-  const [t, tt, tg, locale, supabase] = await Promise.all([
+  const [t, tt, tg, nav, locale, supabase] = await Promise.all([
     getTranslations("Today"),
     getTranslations("Tasks"),
     getTranslations("Goals"),
+    getTranslations("Nav"),
     getLocale(),
     createClient(),
   ]);
@@ -120,9 +124,17 @@ export default async function Today() {
 
   return (
     <main className="space-y-4">
-      <header className="min-w-0">
-        <p className="type-caption truncate text-muted-foreground">{name ? t("greetingNamed", { name }) : t("greeting")}</p>
-        <h1 className="type-title">{t("title")}</h1>
+      <header className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="type-caption truncate text-muted-foreground">{name ? t("greetingNamed", { name }) : t("greeting")}</p>
+          <h1 className="type-title">{t("title")}</h1>
+        </div>
+        {/* The account (email, language, sign out) lives here since Search took its tab. */}
+        <Button asChild variant="ghost" size="icon" className="bg-card" aria-label={nav("account")}>
+          <Link href="/account">
+            <LinkIcon icon="person" />
+          </Link>
+        </Button>
       </header>
 
       <HeroCard

@@ -11,7 +11,7 @@ import { signOut } from "../../login/actions";
 
 export const dynamic = "force-dynamic";
 
-// Account tab: email and name of the signed-in user, language and sign out.
+// Account (opened from the icon at the top of Today): email and name of the signed-in user, language and sign out.
 export default async function Account() {
   const [t, nav, common, supabase] = await Promise.all([
     getTranslations("Account"),
@@ -24,7 +24,7 @@ export default async function Account() {
 
   return (
     <main className="space-y-4">
-      <PageHeader title={nav("account")} />
+      <PageHeader backHref="/" title={nav("account")} />
 
       <Card className="gap-0 py-1">
         <FieldRow label={t("email")}>
